@@ -4787,7 +4787,7 @@
         '<td>' + (w.tier === 'high' ? '高' : '低') + '</td>' +
         '<td>' + esc(w.sched.dueDate) + '</td>' +
         '<td class="sent-cell" title="' + esc(sourceOf(w)) + '">' + esc(sourceOf(w)) + '</td>' +
-        '<td class="check-cell">过关<input type="checkbox"> 不过关<input type="checkbox"></td></tr>';
+        '<td class="check-cell">过关<input type="checkbox" aria-label="' + esc('过关：' + id) + '"> 不过关<input type="checkbox" aria-label="' + esc('不过关：' + id) + '"></td></tr>';
     });
     return h + '</tbody></table>';
   }
