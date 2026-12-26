@@ -1,0 +1,2 @@
+window.WB_ECDICT_SHARDS = window.WB_ECDICT_SHARDS || {};
+window.WB_ECDICT_SHARDS["hj"] = {"hj":{"translation":"abbr. （拉）hic jacet","bnc":"40328","frq":"0"},"hjelle":{"translation":"[地名] [挪威] 耶勒","bnc":"0","frq":"0"},"hjelmite":{"phonetic":"'jel,mait","translation":"钙钽钇矿(原译名钙铌钽矿)","bnc":"0","frq":"0"},"hjelmslevian":{"phonetic":"hjelmz'leviәn","translation":"a. (20世纪丹麦语言学家) 叶尔姆斯莱夫","bnc":"0","frq":"0"},"hjort":{"translation":"[人名] 约尔特","bnc":"0","frq":"0"}};

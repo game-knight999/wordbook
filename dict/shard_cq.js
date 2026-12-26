@@ -1,0 +1,2 @@
+window.WB_ECDICT_SHARDS = window.WB_ECDICT_SHARDS || {};
+window.WB_ECDICT_SHARDS["cq"] = {"cq":{"translation":"abbr. 内务值班（charge of quarters）；广播开始信号（Call to Quarters）","bnc":"0","frq":"0"},"cqc":{"translation":"abbr. 全公司范围的品质管理（ Companywide Quality Control）；中国质量认证中心；中国进出口质量认证中心","bnc":"0","frq":"0"},"cqi":{"translation":"[医]continous quality improvement 持续质量改进","bnc":"0","frq":"0"},"cqr":{"translation":"abbr. secure anchor (British short form for a plowshare-shaped single-fluke anchor) 安全锚（英国短形犁头形单锚爪锚）（代号）","bnc":"0","frq":"0"}};

@@ -1,0 +1,2 @@
+window.WB_ECDICT_SHARDS = window.WB_ECDICT_SHARDS || {};
+window.WB_ECDICT_SHARDS["mx"] = {"mx":{"phonetic":"'em'eks","definition":"n a cgs unit of magnetic flux equal to the flux perpendicular to an area of 1 square centimeter in a magnetic field of 1 gauss","translation":"abbr. 麦克斯韦（maxwell, 磁通量单位）；中性（Middlesex）","bnc":"30433","frq":"0"},"mxd":{"translation":"abbr. mixed 混合的","bnc":"0","frq":"0"}};

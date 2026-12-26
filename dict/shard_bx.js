@@ -1,0 +1,2 @@
+window.WB_ECDICT_SHARDS = window.WB_ECDICT_SHARDS || {};
+window.WB_ECDICT_SHARDS["bx"] = {"bx":{"translation":"abbr. 军营杂货店（Base Exchange）；[医]活组织检查（biopsy）","bnc":"41153","frq":"0"},"bx cable bx":{"translation":"[电] 电缆","bnc":"0","frq":"0"},"bx factor":{"translation":"[医] Bx因子, 对氨基苯甲酸","bnc":"0","frq":"0"},"bx-c":{"translation":"[医]双胸复合体","bnc":"0","frq":"0"},"bxa":{"translation":"[计]（美国）商务部出口管理局","bnc":"0","frq":"0"}};

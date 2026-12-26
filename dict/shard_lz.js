@@ -1,0 +1,2 @@
+window.WB_ECDICT_SHARDS = window.WB_ECDICT_SHARDS || {};
+window.WB_ECDICT_SHARDS["lz"] = {"lz":{"translation":"abbr. 登陆区（Landing Zone）","bnc":"0","frq":"0"},"lzar's reagent":{"translation":"[医] 伊扎氏试剂(等量亚油酸和蓖麻油酸)","bnc":"0","frq":"0"},"lzd":{"translation":"[计]= Launch Zone Display,发射区显示（器）","bnc":"0","frq":"0"},"lzh":{"translation":"n. LHARC或LHA等的压缩文件","bnc":"0","frq":"0"},"lzy \"h\" antenna":{"translation":"[电] 工形天线","bnc":"0","frq":"0"}};

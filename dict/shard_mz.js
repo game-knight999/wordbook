@@ -1,0 +1,2 @@
+window.WB_ECDICT_SHARDS = window.WB_ECDICT_SHARDS || {};
+window.WB_ECDICT_SHARDS["mz"] = {"mz":{"translation":"abbr. 平均粒度（Mean Grain Size）；地中海区域（Mediterranean Zone）；中带（Middle Zone）；莫桑比克（Mozambique）","bnc":"0","frq":"0"},"mza":{"translation":"abbr. monozygotic twins reared apart 单卵双胎分开抚养","bnc":"0","frq":"0"},"mzee":{"phonetic":"әmzei","translation":"<东非英语>n.老人","bnc":"0","frq":"0"},"mzungu":{"phonetic":"әm'zjŋ^u:","translation":"n. <东非英语>白人","bnc":"0","frq":"0"}};

@@ -1,0 +1,2 @@
+window.WB_ECDICT_SHARDS = window.WB_ECDICT_SHARDS || {};
+window.WB_ECDICT_SHARDS["rz"] = {"rz":{"translation":"[计] 归零制","bnc":"0","frq":"0"},"rza":{"translation":"abbr. Religious Zionists of America 美国的宗教复国运动者","bnc":"0","frq":"0"},"rzhev":{"translation":"[地名] [俄罗斯] 勒热夫","bnc":"0","frq":"0"},"rzr":{"translation":"abbr. Ramsar; Iran 伊朗; 拉姆萨尔机场（代码）; return-to-zero record 归零制记录","bnc":"0","frq":"0"}};

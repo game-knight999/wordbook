@@ -1,0 +1,2 @@
+window.WB_ECDICT_SHARDS = window.WB_ECDICT_SHARDS || {};
+window.WB_ECDICT_SHARDS["nz"] = {"nz":{"translation":"[计] 非零\\n[经] 新西兰","bnc":"26020","frq":"0"},"nzima":{"phonetic":"n'zi:mә","translation":"n. 恩济马语(西非国家加纳的一种语言)","bnc":"0","frq":"0"},"nzo":{"translation":"abbr. Nzoia, Kenya 肯尼亚，恩佐亚机场（代码）","bnc":"0","frq":"0"},"nzrfu":{"translation":"abbr. New Zealand Rugby Football Union 新西兰橄榄球联盟","bnc":"0","frq":"0"}};

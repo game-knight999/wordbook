@@ -1,0 +1,2 @@
+window.WB_ECDICT_SHARDS = window.WB_ECDICT_SHARDS || {};
+window.WB_ECDICT_SHARDS["pq"] = {"pq":{"translation":"abbr. 魁北克省（Province of Quebec）；渗透系数（Permeability Quotient）","bnc":"0","frq":"0"},"pqe":{"translation":"abbr. post-qualification education 合格后教育","bnc":"0","frq":"0"},"pqli":{"translation":"abbr. Physical Quality of Life Index 身体素质标准索引","bnc":"0","frq":"0"},"pqrs":{"phonetic":"'pi:kj'u:'ɑ:r'es","translation":"abbr. productivity increases;  quality control;  robotization;  and savings 生产能力增长","bnc":"0","frq":"0"}};

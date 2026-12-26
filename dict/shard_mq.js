@@ -1,0 +1,2 @@
+window.WB_ECDICT_SHARDS = window.WB_ECDICT_SHARDS || {};
+window.WB_ECDICT_SHARDS["mq"] = {"mq":{"translation":"abbr. 乘数-商寄存器（Memory Quotient）；[域]马提尼克岛（法属）（Martinique）","bnc":"0","frq":"0"},"mqorality":{"phonetic":"mә'ræliti","translation":"道德, 道义","bnc":"0","frq":"0"},"mqr":{"translation":"[计]= Multiplier-Quotient Register,乘商寄存器","bnc":"0","frq":"0"},"mqt":{"translation":"[化] 多量子跃迁","bnc":"0","frq":"0"}};

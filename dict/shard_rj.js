@@ -1,0 +1,2 @@
+window.WB_ECDICT_SHARDS = window.WB_ECDICT_SHARDS || {};
+window.WB_ECDICT_SHARDS["rj"] = {"rj":{"translation":"abbr. 交叉路口（road junction）","bnc":"36100","frq":"0"},"rj-11":{"translation":"[计] RJ-11型标准电话连接器","bnc":"0","frq":"0"},"rje":{"translation":"[计] 远程作业输入","bnc":"0","frq":"0"},"rjep":{"translation":"[计] 远程作业输入协议","bnc":"0","frq":"0"},"rjr":{"translation":"abbr. Radio Jamaica Ltd. 牙买加广播公司; RJ Reynolds RJ 雷诺兹","bnc":"0","frq":"0"},"rjs":{"translation":"abbr. reaction jet system 反作用射流控制系统; remote job service 远程作业服务","bnc":"0","frq":"0"}};

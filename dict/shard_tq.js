@@ -1,0 +1,2 @@
+window.WB_ECDICT_SHARDS = window.WB_ECDICT_SHARDS || {};
+window.WB_ECDICT_SHARDS["tq"] = {"tq":{"translation":"abbr. 洽谈通（网上沟通软件）；关断时间；全人智商（Triune Intelligence）","bnc":"0","frq":"0"},"tqc":{"translation":"[化] 全面质量管理","bnc":"0","frq":"0"},"tqe":{"phonetic":"t'kə","translation":"abbr. technical quality evaluation 技术质量评价","bnc":"0","frq":"0"},"tqm":{"translation":"abbr. 全面质量管理total quality management","bnc":"30257","frq":"0"}};

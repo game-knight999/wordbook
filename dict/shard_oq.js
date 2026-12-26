@@ -1,0 +1,2 @@
+window.WB_ECDICT_SHARDS = window.WB_ECDICT_SHARDS || {};
+window.WB_ECDICT_SHARDS["oq"] = {"oq":{"translation":"abbr. oil quench 油淬火的; overmation quotient 过量信息份额","bnc":"0","frq":"0"},"oqpst":{"translation":"[化] 克泻痢宁","bnc":"0","frq":"0"},"oquassa":{"phonetic":"әu'kwæsә","definition":"n. A small, handsome trout (Salvelinus oquassa), found in\\n   some of the lakes in Maine; -- called also blueback trout.","translation":"n. [鱼]蓝背红点鲑(产于美国缅因州西部奥夸萨湖)","bnc":"0","frq":"0"},"oquawka":{"translation":"[地名] [美国] 奥阔卡","bnc":"0","frq":"0"}};
