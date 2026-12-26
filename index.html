@@ -1215,6 +1215,41 @@
     <div class="read-layout">
       <div class="panel">
         <div class="toolbar">
+          <div class="toolbar-row lib-entry-row">
+            <button class="btn primary" type="button" id="btn-lib-open">文章库 / 学习目录</button>
+            <button class="btn" type="button" id="btn-mark-learned" hidden>标记已学</button>
+          </div>
+          <div id="lib-panel" class="lib-panel" hidden>
+            <div class="lib-head">
+              <div>
+                <strong id="lib-folder-name">系统文章</strong>
+                <span class="lib-progress-txt" id="lib-progress-txt">已学 0 / 0 · 0%</span>
+              </div>
+              <button class="btn" type="button" id="btn-lib-close">收起</button>
+            </div>
+            <div class="lib-progress-bar"><i id="lib-progress-bar"></i></div>
+            <div class="lib-cols">
+              <div class="lib-folders">
+                <div class="lib-subhead">学习目录</div>
+                <div class="lib-folder-list" id="lib-folder-list"></div>
+                <div class="lib-new-folder">
+                  <input type="text" id="lib-new-folder-name" placeholder="新建目录名称" maxlength="40">
+                  <button class="btn" type="button" id="btn-lib-new-folder">新建目录</button>
+                </div>
+              </div>
+              <div class="lib-articles">
+                <div class="lib-subhead">目录文章 <span id="lib-article-count"></span></div>
+                <div class="lib-article-list" id="lib-article-list"></div>
+                <div class="lib-tools" id="lib-tools">
+                  <label class="file-label">上传 txt<input type="file" id="lib-txt-input" accept=".txt,text/plain"></label>
+                  <div id="lib-builtin-add" class="lib-builtin-add" hidden>
+                    <select id="lib-builtin-select" aria-label="选择内置文章"></select>
+                    <button class="btn" type="button" id="btn-lib-add-builtin">加入目录</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
           <div class="toolbar-row">
             <div style="flex:1">
               <label for="article-input">粘贴英文文章（点“载入文章”后按段落渲染并保存）</label>
@@ -1454,6 +1489,16 @@
   <button type="button" id="intro-skip" aria-label="跳过开机动画">CLICK TO SKIP / 跳过</button>
 </div>
 <div id="toast"></div>
+<div id="lib-modal" class="lib-modal" hidden>
+  <div class="lib-modal-box">
+    <div class="lib-modal-title" id="lib-modal-title">自定义标题</div>
+    <input type="text" id="lib-modal-input" placeholder="输入标题">
+    <div class="lib-modal-actions">
+      <button class="btn" type="button" id="btn-lib-modal-cancel">取消</button>
+      <button class="btn primary" type="button" id="btn-lib-modal-ok">确定</button>
+    </div>
+  </div>
+</div>
 
 <style id="p11-style">
   /* P11：朗读按钮、音标、选词弹层释义、词典来源 */
@@ -1484,13 +1529,74 @@
   .wb-dict-detail { margin-top: 6px; font-size: 12px; color: var(--muted, #72797c); }
   .wb-dict-detail summary { cursor: pointer; }
   .wb-dict-detail > div { padding: 4px 0 0 8px; line-height: 1.5; }
+  /* P13：先回忆后核对的释义展开区 */
+  .wb-reveal-box { margin: 10px 0 0; padding: 10px 12px; border: 1px solid var(--line, #d9d6ce); border-radius: 6px; background: var(--tag, #f7f6f2); font-size: 14px; line-height: 1.6; }
+  .wb-reveal-box[hidden] { display: none; }
+  .wb-reveal-meaning { color: var(--ink, #2f3437); white-space: pre-line; }
+  .wb-reveal-ph { color: var(--muted, #72797c); font-family: Georgia, serif; margin-right: 6px; }
+  .wb-reveal-src { color: var(--muted, #72797c); font-size: 12px; margin-left: 6px; }
+  .wb-reveal-btn { min-height: 42px; }
   @media (max-width: 768px) {
     #side-speak, #source-speak, #sent-speak, .speak-btn { min-height: 42px; }
+  }
+
+  /* ==================== P14：文章库 / 学习目录 ==================== */
+  .lib-entry-row { gap: 10px; margin-bottom: 12px; }
+  #btn-mark-learned { margin-left: auto; }
+  .lib-panel { margin: 0 0 16px; padding: 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--input-bg); }
+  .lib-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .lib-head strong { font-size: 16px; color: var(--ink); }
+  .lib-progress-txt { margin-left: 10px; font-size: 12px; color: var(--muted); }
+  .lib-progress-bar { height: 6px; border-radius: 6px; background: var(--line); margin: 10px 0 14px; overflow: hidden; }
+  .lib-progress-bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s ease; }
+  .lib-cols { display: grid; grid-template-columns: minmax(190px, 1fr) minmax(0, 2fr); gap: 14px; }
+  .lib-subhead { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+  .lib-folders, .lib-articles { min-width: 0; }
+  .lib-folder-list { display: flex; flex-direction: column; gap: 6px; }
+  .lib-folder-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .lib-folder-main { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; text-align: left; background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; color: var(--ink); cursor: pointer; font-size: 13px; }
+  .lib-folder-main.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .lib-folder-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lib-folder-pct { margin-left: auto; flex: none; font-size: 12px; color: var(--muted); }
+  .lib-mini-btn { flex: none; padding: 6px 8px; font-size: 12px; min-height: 34px; }
+  .lib-new-folder { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .lib-new-folder input { flex: 1 1 110px; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--input-bg); color: var(--ink); font-size: 13px; }
+  .lib-article-list { display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow-y: auto; }
+  .lib-article-row { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+  .lib-article-main { flex: 1 1 auto; min-width: 0; text-align: left; background: transparent; border: none; padding: 0; color: var(--ink); cursor: pointer; }
+  .lib-article-title { display: block; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lib-article-meta { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .lib-badge { display: inline-block; padding: 2px 6px; border-radius: 999px; font-size: 11px; background: var(--accent-soft); color: var(--accent); margin-right: 6px; }
+  .lib-badge.learned, .lib-badge.custom { background: var(--tag); color: var(--muted); }
+  .lib-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  .lib-builtin-add { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; min-width: 0; flex: 1 1 220px; }
+  .lib-builtin-add select { flex: 1 1 140px; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--input-bg); color: var(--ink); font-size: 13px; }
+  .lib-group { font-size: 12px; font-weight: 700; color: var(--accent); padding: 8px 2px 2px; border-top: 1px solid var(--line); margin-top: 4px; }
+  .lib-group:first-child { border-top: none; margin-top: 0; padding-top: 0; }
+  .lib-empty { padding: 14px; font-size: 13px; color: var(--muted); border: 1px dashed var(--line); border-radius: 8px; }
+  .lib-modal { position: fixed; inset: 0; z-index: 80; background: rgba(15,23,42,.45); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .lib-modal[hidden] { display: none !important; }
+  .lib-modal-box { width: 100%; max-width: 380px; padding: 18px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 12px 40px rgba(0,0,0,.2); }
+  .lib-modal-title { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 12px; }
+  .lib-modal-box input { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--input-bg); color: var(--ink); font-size: 15px; }
+  .lib-modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+  @media (max-width: 768px) {
+    .lib-cols { grid-template-columns: 1fr; }
+    .lib-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 55; max-height: 78vh; overflow-y: auto; border-radius: 14px 14px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 26px rgba(30,40,38,.16); }
+    .lib-panel[hidden] { display: none !important; }
+    .lib-panel .btn, .lib-panel .file-label, .lib-panel input, .lib-panel select, .lib-folder-main, #btn-mark-learned { min-height: 42px; }
+    .lib-article-list { max-height: 38vh; }
+  }
+  @media print {
+    #lib-panel, #lib-modal, .lib-entry-row { display: none !important; }
   }
 </style>
 
 <script src="dict.js"></script>
 <script src="dict/manifest.js"></script>
+<script src="articles/pack.js"></script>
+<script src="articles/pack_gk.js"></script>
+<script src="articles/pack_sim.js"></script>
 <script>
 /* ==================== P11：内置词典查询（window.WB_DICT） ==================== */
 /* 查词顺序：wb:words 已存释义 → dict/ 分片 → lemma 原型反查 → 简单词形规则 → dict.js 兜底 → 待补充 */
@@ -1820,6 +1926,103 @@
 })();
 </script>
 <script>
+/* ==================== P13：统一「显示释义」核对组件（不改任何存储键与数据结构） ==================== */
+(function () {
+  'use strict';
+  var uid = 0;
+
+  function labelOf(res) {
+    if (!res || !res.meaning) return '待补充';
+    if (res.source === 'stored') {
+      if (window.WB_P6 && typeof window.WB_P6.meaningSourceOf === 'function') {
+        return window.WB_P6.meaningSourceOf({ meaning: res.meaning, meaningSource: res.meaningSource });
+      }
+      return res.meaningSource === 'manual' ? '手填' : '内置词典';
+    }
+    return '内置词典';
+  }
+
+  // create(word, { actAttr: 'data-act' | 'data-p4act', act: 'toggle-meaning' })
+  // 返回 { button, box, sync(open) }；展开态由调用方以内存态维护，点击由各自事件代理处理
+  function create(word, opts) {
+    opts = opts || {};
+    var id = ++uid;
+    var slot = 'reveal:' + id;
+    var w = String(word == null ? '' : word).trim().toLowerCase();
+    var open = false;
+    var token = 0;
+
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn wb-reveal-btn';
+    button.setAttribute(opts.actAttr || 'data-act', opts.act || 'toggle-meaning');
+    button.textContent = '显示释义';
+
+    var box = document.createElement('div');
+    box.className = 'wb-reveal-box';
+    box.hidden = true;
+
+    function render(res) {
+      box.textContent = '';
+      box.hidden = false;
+      var meaning = res && res.meaning ? res.meaning : '待补充';
+      var label = labelOf(res);
+      if (res && res.phonetic) {
+        var ph = document.createElement('span');
+        ph.className = 'wb-reveal-ph';
+        ph.textContent = '/' + res.phonetic + '/';
+        box.appendChild(ph);
+      }
+      var m = document.createElement('span');
+      m.className = 'wb-reveal-meaning';
+      m.textContent = meaning;
+      box.appendChild(m);
+      var src = document.createElement('span');
+      src.className = 'wb-reveal-src';
+      src.textContent = '（' + label + '）';
+      box.appendChild(src);
+      if (window.WB_DICT) {
+        var inf = res && window.WB_DICT.inflectTag(res.base, w);
+        if (inf) box.appendChild(inf);
+        var det = res && window.WB_DICT.detailNode(res.detail);
+        if (det) box.appendChild(det);
+      }
+    }
+
+    function load() {
+      if (!window.WB_DICT || !window.WB_DICT.lookupAsync) {
+        render(null);
+        return;
+      }
+      token = window.WB_DICT.nextToken(slot);
+      box.textContent = '';
+      box.hidden = false;
+      box.appendChild(window.WB_DICT.loadingNode());
+      window.WB_DICT.lookupAsync(w, { slot: slot, token: token }).then(function (res) {
+        if (!open || !window.WB_DICT.isCurrent(slot, token) || !box.isConnected) return;
+        render(res);
+      });
+    }
+
+    function sync(nextOpen) {
+      open = !!nextOpen;
+      button.textContent = open ? '收起释义' : '显示释义';
+      if (!open) {
+        box.hidden = true;
+        box.textContent = '';
+        if (window.WB_DICT) window.WB_DICT.nextToken(slot); // 丢弃在途查词
+        return;
+      }
+      load(); // lookupAsync 统一处理 wb:words 优先、分片缓存与加载态
+    }
+
+    return { button: button, box: box, sync: sync };
+  }
+
+  window.WB_REVEAL = { create: create };
+})();
+</script>
+<script>
 /* ==================== P11：系统语音朗读（window.WB_SPEAK） ==================== */
 (function () {
   'use strict';
@@ -1962,6 +2165,7 @@
     writeJSON(K_META, meta);
     writeJSON(K_PASSAGES, passages);
     writeJSON(K_WORDS, words);
+    if (window.WB_LIBRARY && typeof window.WB_LIBRARY.reload === 'function') window.WB_LIBRARY.reload();
   }
 
   // 保护常见缩写中的句点，再按句末标点切句
@@ -2469,8 +2673,10 @@
     writeJSON(K_META, meta);
     renderArticle();
     renderSidebar();
+    if (window.WB_LIBRARY && typeof window.WB_LIBRARY.onExternalLoad === 'function') window.WB_LIBRARY.onExternalLoad(text, title);
     toast('文章已载入并保存');
   }
+  window.WB_LOAD_ARTICLE = loadArticle;
 
   // P6：导出绝不包含任何 API Key 字段（含 wb:settings.translation.apiKey）
   function stripApiKey(v) {
@@ -2691,6 +2897,18 @@
   var unitData = null;
   var msg = '';
   var msgErr = false;
+  var p13Reveal = {}; // P13：释义展开态仅存内存，不写入 wb:units / wb:words
+  function revealKey(unit, st, suffix) {
+    return [unit.createdAt, unit.stepIndex, st.phase, st.pos != null ? st.pos : '', suffix || ''].join('|');
+  }
+  function makeReveal(word, isOpen, actAttr, key) {
+    var r = window.WB_REVEAL ? window.WB_REVEAL.create(word, { actAttr: actAttr || 'data-act' }) : null;
+    if (r) {
+      if (key) r.button.dataset.revealKey = key;
+      r.sync(isOpen);
+    }
+    return r;
+  }
 
   function todayStr() {
     var d = new Date();
@@ -2992,31 +3210,37 @@
         if (!ph) { ph = el('div', 'study-phonetic', ''); body.insertBefore(ph, extra); }
         ph.textContent = '/' + hit.phonetic + '/';
       }
-      if (m && !meaning && allow && hit && hit.meaning) {
-        m.textContent = hit.meaning;
-        m.className = 'study-meaning';
+      if (showMeaning) { // 检测页不预显释义与变形提示，统一交给「显示释义」核对
+        if (m && !meaning && allow && hit && hit.meaning) {
+          m.textContent = hit.meaning;
+          m.className = 'study-meaning';
+        }
+        extra.textContent = '';
+        var inf = hit && window.WB_DICT.inflectTag(hit.base, word);
+        if (inf) extra.appendChild(inf);
+        var det = hit && window.WB_DICT.detailNode(hit.detail);
+        if (det) extra.appendChild(det);
       }
-      extra.textContent = '';
-      var inf = hit && window.WB_DICT.inflectTag(hit.base, word);
-      if (inf) extra.appendChild(inf);
-      var det = hit && window.WB_DICT.detailNode(hit.detail);
-      if (det) extra.appendChild(det);
     }
     paint(dj);
-    if (allow && !dj && window.WB_DICT && window.WB_DICT.lookupAsync) {
+    if (showMeaning && allow && !dj && window.WB_DICT && window.WB_DICT.lookupAsync) {
       extra.appendChild(window.WB_DICT.loadingNode());
       window.WB_DICT.lookupAsync(word, { slot: 'study:' + word, token: token }).then(paint);
     }
     return w;
   }
 
-  function renderChecks(body, checks) {
+  function renderChecks(body, checks, word, key) {
+    var rev = makeReveal(word, !!(key && p13Reveal[key]), 'data-act', key);
+    if (rev) body.appendChild(rev.box);
     var ctrls = el('div', 'study-controls');
+    if (rev) ctrls.appendChild(rev.button);
     ctrls.appendChild(btn('会读', 'toggle-read', 'toggle-btn' + (checks.read ? ' on' : '')));
     ctrls.appendChild(btn('会认', 'toggle-know', 'toggle-btn' + (checks.know ? ' on' : '')));
     ctrls.appendChild(btn('确认过关', 'pass', 'primary'));
     ctrls.appendChild(btn('不会', 'fail', 'danger'));
     body.appendChild(ctrls);
+    body.appendChild(el('div', 'study-tip', '先自行回忆，再点「显示释义」核对，再勾会读/会认；显示释义不会自动标记会认。'));
     body.appendChild(el('div', 'msg-line' + (msgErr ? ' err' : ''), msg));
   }
 
@@ -3098,7 +3322,11 @@
       ta.placeholder = '输入整句翻译，或口述后自评';
       ta.value = entry.translation || '';
       item.appendChild(ta);
+      var ck = revealKey(unit, st, 'ctx:' + idx);
+      var rev = makeReveal(entry.wordId, !!p13Reveal[ck], 'data-act', ck);
+      if (rev) item.appendChild(rev.box);
       var c = el('div', 'ctx-actions');
+      if (rev) c.appendChild(rev.button);
       var bRight = btn('翻对', 'ctx-right');
       bRight.dataset.idx = String(idx);
       var bWrong = btn('翻错', 'ctx-wrong', 'danger');
@@ -3164,7 +3392,11 @@
       ta.placeholder = '重新翻译该句，或口述后自评';
       ta.value = item.translation || '';
       box.appendChild(ta);
+      var rk2 = revealKey(unit, st, 'retry:' + qidx);
+      var rev = makeReveal(item.wordId, !!p13Reveal[rk2], 'data-act', rk2);
+      if (rev) box.appendChild(rev.box);
       var c = el('div', 'ctx-actions');
+      if (rev) c.appendChild(rev.button);
       var bRight = btn('翻对', 'retry-right');
       bRight.dataset.qidx = String(qidx);
       var bWrong = btn('翻错', 'retry-wrong', 'danger');
@@ -3205,7 +3437,11 @@
     ta.placeholder = '重新翻译该句，或口述后自评';
     ta.value = (st.stubbornTrans && st.stubbornTrans[item.wordId]) || '';
     box.appendChild(ta);
+    var sk = revealKey(unit, st, 'stubborn:' + pos);
+    var rev = makeReveal(item.wordId, !!p13Reveal[sk], 'data-act', sk);
+    if (rev) box.appendChild(rev.box);
     var c = el('div', 'ctx-actions');
+    if (rev) c.appendChild(rev.button);
     var bRight = btn('翻对', 'stubborn-right', 'primary');
     bRight.dataset.sidx = String(pos);
     var bWrong = btn('翻错', 'stubborn-wrong', 'danger');
@@ -3299,7 +3535,7 @@
       c.appendChild(btn('下一个', 'learn-next'));
       c.appendChild(btn('开始快闪检测', 'learn-to-flash', 'primary'));
       body.appendChild(c);
-      body.appendChild(el('div', 'study-tip', '过关标准：看到英文会读 + 看到英文知道中文意思，两项都过才算过关。'));
+      body.appendChild(el('div', 'study-tip', '过关标准：看到英文会读 + 看到英文知道中文意思，两项都过才算过关；进入检测后先自行回忆，再点「显示释义」核对，再勾会读/会认。'));
       return;
     }
 
@@ -3315,7 +3551,7 @@
         var badge = el('span', 'study-badge repeat', isFlash ? '本组复测' : '本轮复测');
         body.querySelector('.study-word').appendChild(badge);
       }
-      renderChecks(body, st.checks);
+      renderChecks(body, st.checks, cur, revealKey(unit, st, 'check'));
       return;
     }
 
@@ -3375,6 +3611,17 @@
     var st = unit.stepState;
     msg = '';
     msgErr = false;
+
+    var rk = target.dataset.revealKey ||
+      ((st.phase === 'flash' || st.phase === 'mix') ? revealKey(unit, st, 'check') : '');
+    if (act === 'toggle-meaning') {
+      if (rk) p13Reveal[rk] = !p13Reveal[rk];
+      renderStudy();
+      return;
+    }
+    if (rk && !p13Reveal[rk] && (act === 'toggle-read' || act === 'toggle-know' || act === 'pass')) {
+      msg = '先自行回忆再核对';
+    }
 
     if (act === 'learn-prev') {
       st.learnPos = Math.max(0, st.learnPos - 1);
@@ -3645,6 +3892,7 @@
   var focusId = null;
   var checkRead = false;
   var checkKnow = false;
+  var revealCheck = false; // P13：释义展开态仅存内存，不改任何存储结构
   var p4msg = '';
   var p4err = false;
 
@@ -3940,42 +4188,23 @@
     var cw = el('div', 'rev-word-wrap');
     var cb = el('button', 'btn speak-btn', '听发音'); cb.type = 'button'; cb.setAttribute('data-act', 'speak'); cb.setAttribute('data-speak-text', id);
     cw.appendChild(cb);
-    var tokenC = window.WB_DICT ? window.WB_DICT.nextToken('rev-check') : 0;
     var dm = (dictOn() && window.WB_DICT) ? window.WB_DICT.cachedLookup(id) : null;
-    var phC = null;
-    if (dm && dm.phonetic) { phC = el('span', 'side-phonetic', '/' + dm.phonetic + '/'); cw.appendChild(phC); }
+    if (dm && dm.phonetic) cw.appendChild(el('span', 'side-phonetic', '/' + dm.phonetic + '/'));
     card.appendChild(cw);
-    var meanNode = el('div', 'rev-check-meaning', '');
-    card.appendChild(meanNode);
-    var extraC = el('div', 'wb-dict-extra', '');
-    card.appendChild(extraC);
-    function paintCheck(hit) {
-      if (!window.WB_DICT.isCurrent('rev-check', tokenC)) return;
-      if (hit && hit.phonetic) {
-        if (!phC) { phC = el('span', 'side-phonetic', ''); cw.appendChild(phC); }
-        phC.textContent = '/' + hit.phonetic + '/';
-      }
-      var txt = w.meaning || (hit ? hit.meaning : '');
-      meanNode.textContent = txt ? ('释义：' + txt) : '释义：待补充';
-      extraC.textContent = '';
-      var inf = hit && window.WB_DICT.inflectTag(hit.base, id);
-      if (inf) extraC.appendChild(inf);
-      var det = hit && window.WB_DICT.detailNode(hit.detail);
-      if (det) extraC.appendChild(det);
-    }
-    paintCheck(dm);
-    if (dictOn() && !dm && window.WB_DICT && window.WB_DICT.lookupAsync) {
-      extraC.appendChild(window.WB_DICT.loadingNode());
-      window.WB_DICT.lookupAsync(id, { slot: 'rev-check', token: tokenC }).then(paintCheck);
+    var rev = window.WB_REVEAL ? window.WB_REVEAL.create(id, { actAttr: 'data-p4act' }) : null;
+    if (rev) {
+      rev.sync(dictOn() && revealCheck);
+      card.appendChild(rev.box);
     }
     var prog = s.track === 'high' ? ('高频 · 21天/10次') : ('低频 · 7天/4次');
     card.appendChild(el('div', 'rev-check-meta',
       prog + ' · 进度 ' + s.reviewsDone + '/' + t.length + ' · 下次复习 ' + s.dueDate +
       ' · 逾期 ' + Math.max(0, diffDays(s.dueDate, today)) + ' 天 · 复现遗忘 ' + s.lapses + ' 次' +
       (s.graduated ? ' · 长间隔抽查' : '')));
-    card.appendChild(el('div', 'study-tip', '看到英文会读 + 看到英文知道中文义，两项都过才算通过；固定间隔不自动缩短或延长。'));
+    card.appendChild(el('div', 'study-tip', '先自行回忆，再点「显示释义」核对，再勾会读/会认；两项都过才算通过，显示释义不会自动标记会认。'));
 
     var ctrls = el('div', 'study-controls');
+    if (rev) ctrls.appendChild(rev.button);
     var bRead = btn('会读', 'toggle-read', 'toggle-btn' + (checkRead ? ' on' : ''));
     var bKnow = btn('会认', 'toggle-know', 'toggle-btn' + (checkKnow ? ' on' : ''));
     ctrls.appendChild(bRead);
@@ -4095,12 +4324,12 @@
     var words = readWords();
     if (act === 'focus') {
       focusId = t.dataset.word || null;
-      checkRead = false; checkKnow = false; p4msg = ''; p4err = false;
+      checkRead = false; checkKnow = false; revealCheck = false; p4msg = ''; p4err = false;
       renderBoard();
       return;
     }
     if (act === 'back') {
-      focusId = null; checkRead = false; checkKnow = false; p4msg = ''; p4err = false;
+      focusId = null; checkRead = false; checkKnow = false; revealCheck = false; p4msg = ''; p4err = false;
       renderBoard();
       return;
     }
@@ -4109,9 +4338,11 @@
     var w = words[id];
     var s = w.sched;
     var tbl = tableOf(s.track);
-    if (act === 'toggle-read') { checkRead = !checkRead; p4msg = ''; renderBoard(); return; }
-    if (act === 'toggle-know') { checkKnow = !checkKnow; p4msg = ''; renderBoard(); return; }
+    if (act === 'toggle-meaning') { revealCheck = !revealCheck; p4msg = ''; p4err = false; renderBoard(); return; }
+    if (act === 'toggle-read') { checkRead = !checkRead; p4msg = revealCheck ? '' : '先自行回忆再核对'; p4err = false; renderBoard(); return; }
+    if (act === 'toggle-know') { checkKnow = !checkKnow; p4msg = revealCheck ? '' : '先自行回忆再核对'; p4err = false; renderBoard(); return; }
     if (act === 'pass') {
+      if (!revealCheck) { p4msg = '先自行回忆再核对'; p4err = false; }
       if (!checkRead || !checkKnow) {
         p4msg = '需同时勾选“会读”和“会认”，只勾一项不放行';
         p4err = true;
@@ -4133,7 +4364,7 @@
       s.lastReviewedAt = today;
       saveWords(words);
       recordLog(today, id, 'pass');
-      focusId = null; checkRead = false; checkKnow = false; p4msg = ''; p4err = false;
+      focusId = null; checkRead = false; checkKnow = false; revealCheck = false; p4msg = ''; p4err = false;
       renderBoard();
       return;
     }
@@ -4158,7 +4389,7 @@
       recordLog(today, id, 'fail');
       p4msg = id + ' 未通过：复现遗忘 ' + (already ? '本次已记过，不重复累加' : '+1（共 ' + s.lapses + ' 次）') + '，进度回退一步，下次复习提前到明天，留在今日列表直到通过';
       p4err = true;
-      focusId = null; checkRead = false; checkKnow = false;
+      focusId = null; checkRead = false; checkKnow = false; revealCheck = false;
       renderBoard();
     }
   }
@@ -5804,7 +6035,7 @@
     row('06', '数据与备份', '数据只保存在本机浏览器；换设备或清缓存前请先导出备份。', dataBtns);
 
     /* 07 快捷键 */
-    row('07', '桌面端快捷键', '空格 下一词 / 确认 · 1 会读 · 2 会认 · Esc 退出专注；输入框聚焦时不生效。',
+    row('07', '桌面端快捷键', '空格 下一词 / 确认 · 1 会读 · 2 会认 · H 或 ? 显示/收起释义 · Esc 退出专注；检测页先回忆再核对，输入框聚焦时不生效。',
       toggle(c.shortcuts !== false, function (v) { setS({ shortcuts: v }); }));
     /* 08 关于 */
     var about = el('div', 'set-note', '版本 1.1 · 本地记忆版。包含：阅读划词与来源句、内置词典释义与音标、5 词 9 组 16 步背词、会读会认双项检测、语境补测、低频 7 天 / 高频 21 天抗遗忘排期、今日复习、备份与复习包导出、学习统计与三套主题。纯本地离线可用。');
@@ -5881,10 +6112,11 @@
       e.preventDefault(); return;
     }
     var c = cfg();
-    if (c.shortcuts === false || activeTab() !== 'study') return;
+    var tab = activeTab();
+    if (c.shortcuts === false || (tab !== 'study' && tab !== 'review')) return;
     var t = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
     if (t === 'input' || t === 'textarea' || (e.target && e.target.isContentEditable)) return;
-    var body = document.getElementById('study-body');
+    var body = tab === 'study' ? document.getElementById('study-body') : document.getElementById('review-board');
     if (!body) return;
     function clickAct(acts) {
       for (var i = 0; i < acts.length; i++) {
@@ -5893,6 +6125,14 @@
       }
       return false;
     }
+    if (e.key === 'h' || e.key === 'H' || e.key === '?') {
+      var revealBtns = body.querySelectorAll('button[data-act="toggle-meaning"], button[data-p4act="toggle-meaning"]');
+      for (var ri = 0; ri < revealBtns.length; ri++) {
+        if (!revealBtns[ri].disabled) { revealBtns[ri].click(); e.preventDefault(); break; }
+      }
+      return;
+    }
+    if (tab !== 'study') return;
     if (e.code === 'Space') {
       if (clickAct(['learn-next','learn-to-flash','pass','ctx-continue','commit-step','new-unit'])) e.preventDefault();
     } else if (e.key === '1') { clickAct(['toggle-read']); }
@@ -6751,7 +6991,527 @@
   }
   window.WB_P10 = { refreshBg: renderBg, renderHubCurve: renderHubCurve };
 })();
+</script>
 
+<script>
+/* ==================== P14：文章库 / 学习目录（window.WB_LIBRARY） ==================== */
+/* 只读内置文章包 window.WB_BUILTIN_ARTICLES，学习状态单独存 wb:library（schemaVersion:1） */
+(function () {
+  'use strict';
+  var K_LIB = 'wb:library';
+  var K_PASSAGES = 'wb:passages';
+  var BUILTIN = Array.isArray(window.WB_BUILTIN_ARTICLES) ? window.WB_BUILTIN_ARTICLES : [];
+  var BUILTIN_MAP = {};
+  BUILTIN.forEach(function (a) { if (a && typeof a.id === 'string') BUILTIN_MAP[a.id] = a; });
+  var BUILTIN_FOLDERS = [
+    { id: 'sys-folder', name: '系统文章', prefix: 'sys-' },
+    { id: 'gk-folder', name: '高考真题', prefix: 'gk-' },
+    { id: 'sim-folder', name: '各省模拟', prefix: 'sim-' }
+  ];
+
+  var lib = null;
+  var currentFolderId = 'sys-folder';
+  var currentArticleId = null; // 仅内存态，刷新后由 wb:passages 反查
+  var modalCb = null;
+  var toastTimer = null;
+
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function uid(prefix) {
+    return prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+  }
+  function normText(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
+  function wordCount(text) {
+    return (String(text || '').match(/[A-Za-z]+(?:['’\-][A-Za-z]+)*/g) || []).length;
+  }
+  function toast(msg) {
+    var el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.style.display = 'block';
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.style.display = 'none'; }, 3000);
+  }
+  function save() {
+    try {
+      localStorage.setItem(K_LIB, JSON.stringify(lib));
+      return true;
+    } catch (e) {
+      toast('本地存储空间不足：请先导出 JSON 备份，已载入文章内容不受影响');
+      return false;
+    }
+  }
+  function getArticle(id) {
+    if (!id) return null;
+    var list = lib && lib.customArticles ? lib.customArticles : [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return BUILTIN_MAP[id] || null;
+  }
+  function isBuiltinArticle(id) { return !!BUILTIN_MAP[id]; }
+  function isLearned(id) {
+    if (isBuiltinArticle(id)) {
+      var st = lib && lib.builtinState ? lib.builtinState[id] : null;
+      return !!(st && st.learned);
+    }
+    var a = getArticle(id);
+    return !!(a && a.learned);
+  }
+  function setLearned(id, learned) {
+    if (!getArticle(id)) return false;
+    var at = learned ? todayStr() : '';
+    if (isBuiltinArticle(id)) {
+      if (!lib.builtinState[id]) lib.builtinState[id] = { learned: false, learnedAt: '', lastReadAt: '' };
+      lib.builtinState[id].learned = learned;
+      lib.builtinState[id].learnedAt = at;
+    } else {
+      var a = getArticle(id);
+      a.learned = learned;
+      a.learnedAt = at;
+    }
+    return save();
+  }
+  function touchRead(id) {
+    if (!id || !getArticle(id)) return;
+    if (isBuiltinArticle(id)) {
+      if (!lib.builtinState[id]) lib.builtinState[id] = { learned: false, learnedAt: '', lastReadAt: '' };
+      lib.builtinState[id].lastReadAt = todayStr();
+    } else {
+      getArticle(id).lastReadAt = todayStr();
+    }
+    save();
+  }
+  function currentFolder() {
+    var list = lib ? lib.folders : [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === currentFolderId) return list[i];
+    return list[0] || null;
+  }
+  function folderArticles(folder) {
+    if (!folder) return [];
+    var out = [], seen = {};
+    (folder.articleIds || []).forEach(function (id) {
+      if (seen[id]) return;
+      var a = getArticle(id);
+      if (a) { seen[id] = true; out.push(a); }
+    });
+    return out;
+  }
+  function folderProgress(folder) {
+    var list = folderArticles(folder);
+    var total = list.length, done = 0;
+    list.forEach(function (a) { if (isLearned(a.id)) done++; });
+    return { learned: done, total: total, pct: total ? Math.round(done / total * 100) : 0 };
+  }
+  function syncCurrentArticleFromPassage() {
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem(K_PASSAGES) || '[]'); } catch (e) {}
+    var cur = Array.isArray(raw) ? raw[0] : null;
+    if (!cur || !cur.text) { currentArticleId = null; return; }
+    var needle = normText(cur.text);
+    var found = null;
+    for (var i = 0; i < lib.customArticles.length && !found; i++) {
+      if (normText(lib.customArticles[i].text) === needle) found = lib.customArticles[i].id;
+    }
+    for (var j = 0; j < BUILTIN.length && !found; j++) {
+      if (normText(BUILTIN[j].text) === needle) found = BUILTIN[j].id;
+    }
+    currentArticleId = found;
+  }
+
+  function init() {
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem(K_LIB) || 'null'); } catch (e) {}
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) raw = {};
+    lib = {
+      schemaVersion: 1,
+      folders: Array.isArray(raw.folders) ? raw.folders : [],
+      customArticles: Array.isArray(raw.customArticles) ? raw.customArticles : [],
+      builtinState: (raw.builtinState && typeof raw.builtinState === 'object' && !Array.isArray(raw.builtinState)) ? raw.builtinState : {}
+    };
+    lib.folders = lib.folders.filter(function (f) { return f && typeof f === 'object' && f.id; }).map(function (f) {
+      return {
+        id: String(f.id),
+        name: String(f.name || '未命名目录'),
+        builtin: !!f.builtin,
+        articleIds: Array.isArray(f.articleIds) ? f.articleIds.filter(function (x) { return typeof x === 'string'; }) : [],
+        createdAt: f.createdAt || todayStr()
+      };
+    });
+    lib.customArticles = lib.customArticles.filter(function (a) { return a && a.id && typeof a.text === 'string'; }).map(function (a) {
+      return {
+        id: String(a.id), title: String(a.title || '未命名文章'), text: String(a.text),
+        createdAt: a.createdAt || todayStr(), learned: !!a.learned, learnedAt: a.learnedAt || '',
+        lastReadAt: a.lastReadAt || '', wordCount: Number(a.wordCount) || wordCount(a.text)
+      };
+    });
+    // P15：分类只读目录由 pack*.js 生成；用户自建目录与 articleIds 原样保留
+    var builtinIds = {};
+    BUILTIN_FOLDERS.forEach(function (def) {
+      builtinIds[def.id] = BUILTIN.filter(function (a) {
+        return a && typeof a.id === 'string' && a.id.indexOf(def.prefix) === 0;
+      }).map(function (a) { return a.id; });
+    });
+    lib.folders = lib.folders.filter(function (f) {
+      return !BUILTIN_FOLDERS.some(function (d) { return d.id === f.id; });
+    });
+    var sysFolders = BUILTIN_FOLDERS.map(function (def) {
+      return {
+        id: def.id, name: def.name, builtin: true,
+        articleIds: sortBuiltinIds(def.prefix, builtinIds[def.id]),
+        createdAt: todayStr()
+      };
+    });
+    lib.folders = sysFolders.concat(lib.folders);
+    currentFolderId = 'sys-folder';
+    save();
+    syncCurrentArticleFromPassage();
+  }
+
+  function sortBuiltinIds(prefix, ids) {
+    var list = [];
+    ids.forEach(function (id) { var a = getArticle(id); if (a) list.push(a); });
+    if (prefix === 'gk-') {
+      list.sort(function (a, b) {
+        return (Number(b.year) || 0) - (Number(a.year) || 0) ||
+          String(a.title).localeCompare(String(b.title), 'zh');
+      });
+    } else if (prefix === 'sim-') {
+      list.sort(function (a, b) {
+        var pa = String(a.province || '其他模拟'), pb = String(b.province || '其他模拟');
+        return pa.localeCompare(pb, 'zh') || (Number(b.year) || 0) - (Number(a.year) || 0) ||
+          String(a.title).localeCompare(String(b.title), 'zh');
+      });
+    }
+    return list.map(function (a) { return a.id; });
+  }
+
+  function renderMarkBtn() {
+    var btn = document.getElementById('btn-mark-learned');
+    if (!btn) return;
+    if (!currentArticleId || !getArticle(currentArticleId)) {
+      btn.hidden = true;
+      return;
+    }
+    var done = isLearned(currentArticleId);
+    btn.hidden = false;
+    btn.textContent = done ? '✓ 已学（点击取消）' : '标记已学';
+    btn.classList.toggle('primary', !done);
+  }
+
+  function render() {
+    if (!lib) return;
+    var folder = currentFolder();
+    var pg = folderProgress(folder);
+    var nameEl = document.getElementById('lib-folder-name');
+    var txtEl = document.getElementById('lib-progress-txt');
+    var barEl = document.getElementById('lib-progress-bar');
+    var cntEl = document.getElementById('lib-article-count');
+    if (nameEl) nameEl.textContent = folder ? folder.name : '暂无目录';
+    if (txtEl) txtEl.textContent = '已学 ' + pg.learned + ' / ' + pg.total + ' · ' + pg.pct + '%';
+    if (barEl) barEl.style.width = pg.pct + '%';
+    if (cntEl) cntEl.textContent = '（' + pg.total + ' 篇）';
+
+    var fBox = document.getElementById('lib-folder-list');
+    if (fBox) {
+      var fh = '';
+      lib.folders.forEach(function (f) {
+        var fp = folderProgress(f);
+        fh += '<div class="lib-folder-row" data-folder-id="' + esc(f.id) + '">';
+        fh += '<button type="button" class="lib-folder-main' + (folder && f.id === folder.id ? ' active' : '') + '" data-lib-act="fold" data-folder-id="' + esc(f.id) + '">';
+        fh += '<span class="lib-folder-name">' + esc(f.name) + (f.builtin ? ' · 内置' : '') + '</span>';
+        fh += '<span class="lib-folder-pct">' + fp.pct + '%</span></button>';
+        if (!f.builtin) {
+          fh += '<button type="button" class="btn lib-mini-btn" data-lib-act="rename" data-folder-id="' + esc(f.id) + '">重命名</button>';
+          fh += '<button type="button" class="btn danger lib-mini-btn" data-lib-act="delete" data-folder-id="' + esc(f.id) + '">删除</button>';
+        }
+        fh += '</div>';
+      });
+      fBox.innerHTML = fh;
+    }
+
+    var aBox = document.getElementById('lib-article-list');
+    if (aBox) {
+      var articles = folderArticles(folder);
+      if (!articles.length) {
+        aBox.innerHTML = '<div class="lib-empty">' + (BUILTIN.length ? '当前目录暂无文章：可上传 txt 或从内置文章添加。' : '暂无内置文章（articles/pack.js 未加载）：可新建目录并上传 txt。') + '</div>';
+      } else {
+        var ah = '', lastProvince = '';
+        var grouped = folder && folder.id === 'sim-folder';
+        articles.forEach(function (a) {
+          var builtin = isBuiltinArticle(a.id);
+          var done = isLearned(a.id);
+          if (grouped) {
+            var prov = String(a.province || '其他模拟');
+            if (prov !== lastProvince) {
+              lastProvince = prov;
+              ah += '<div class="lib-group">' + esc(prov) + '</div>';
+            }
+          }
+          ah += '<div class="lib-article-row" data-article-id="' + esc(a.id) + '">';
+          ah += '<button type="button" class="lib-article-main" data-lib-act="load" data-article-id="' + esc(a.id) + '">';
+          ah += '<span class="lib-article-title">' + esc(a.title) + '</span>';
+          ah += '<span class="lib-article-meta"><span class="lib-badge' + (builtin ? '' : ' custom') + '">' + (builtin ? '系统' : '自建') + '</span>';
+          ah += '<span class="lib-badge' + (done ? ' learned' : '') + '">' + (done ? '已学' : '未学') + '</span>';
+          var pieces = [];
+          if (a.year) pieces.push(String(a.year));
+          if (a.category) pieces.push(String(a.category));
+          if (a.difficulty) pieces.push(String(a.difficulty));
+          pieces.push(wordCount(a.text) + ' 词');
+          ah += esc(pieces.join(' · ')) + '</span></button>';
+          ah += '<button type="button" class="btn lib-mini-btn" data-lib-act="learn" data-article-id="' + esc(a.id) + '">' + (done ? '取消已学' : '标记已学') + '</button>';
+          ah += '</div>';
+        });
+        aBox.innerHTML = ah;
+      }
+    }
+
+    var addBox = document.getElementById('lib-builtin-add');
+    var sel = document.getElementById('lib-builtin-select');
+    if (addBox && sel) {
+      addBox.hidden = !folder || folder.builtin || !BUILTIN.length;
+      if (addBox.hidden) {
+        sel.innerHTML = '';
+      } else {
+        var ids = folder.articleIds || [];
+        var opts = '<option value="">选择内置文章…</option>';
+        BUILTIN_FOLDERS.forEach(function (def) {
+          var group = BUILTIN.filter(function (a) {
+            return a && a.id.indexOf(def.prefix) === 0 && ids.indexOf(a.id) < 0;
+          });
+          if (!group.length) return;
+          opts += '<optgroup label="' + esc(def.name) + '">';
+          group.forEach(function (a) {
+            opts += '<option value="' + esc(a.id) + '">' + esc(a.title) + '</option>';
+          });
+          opts += '</optgroup>';
+        });
+        sel.innerHTML = opts;
+      }
+    }
+    renderMarkBtn();
+  }
+
+  function openPanel() {
+    var p = document.getElementById('lib-panel');
+    if (!p) return;
+    render();
+    p.hidden = false;
+    p.classList.add('open');
+  }
+  function closePanel() {
+    var p = document.getElementById('lib-panel');
+    if (!p) return;
+    p.hidden = true;
+    p.classList.remove('open');
+  }
+  function showPrompt(title, initial, placeholder, cb) {
+    document.getElementById('lib-modal-title').textContent = title;
+    var inp = document.getElementById('lib-modal-input');
+    inp.value = initial || '';
+    inp.placeholder = placeholder || '';
+    modalCb = cb;
+    document.getElementById('lib-modal').hidden = false;
+    inp.focus();
+    inp.select();
+  }
+  function closeModal() {
+    document.getElementById('lib-modal').hidden = true;
+    modalCb = null;
+  }
+  function confirmModal() {
+    var inp = document.getElementById('lib-modal-input');
+    var v = inp.value.trim();
+    if (!v) { toast('请输入名称'); inp.focus(); return; }
+    var cb = modalCb;
+    closeModal();
+    if (cb) cb(v);
+  }
+
+  function loadArticleById(id) {
+    var a = getArticle(id);
+    if (!a || typeof window.WB_LOAD_ARTICLE !== 'function') { toast('无法载入该文章'); return; }
+    window.WB_LOAD_ARTICLE(a.text, a.title);
+    currentArticleId = id;
+    touchRead(id);
+    render();
+    if (window.matchMedia && window.matchMedia('(max-width: 768px)').matches) closePanel();
+    toast('已载入：' + a.title);
+  }
+  function toggleLearned(id) {
+    if (!getArticle(id)) return;
+    var next = !isLearned(id);
+    if (setLearned(id, next)) {
+      render();
+      toast((next ? '已标记已学：' : '已取消已学：') + getArticle(id).title);
+    }
+  }
+  function findFolder(id) {
+    for (var i = 0; i < lib.folders.length; i++) if (lib.folders[i].id === id) return lib.folders[i];
+    return null;
+  }
+  function renameFolder(id) {
+    var f = findFolder(id);
+    if (!f || f.builtin) return;
+    showPrompt('重命名目录', f.name, '输入新目录名称', function (name) {
+      if (lib.folders.some(function (x) { return x.id !== id && x.name === name; })) { toast('目录名称已存在'); return; }
+      f.name = name;
+      if (save()) { render(); toast('目录已重命名为：' + name); }
+    });
+  }
+  function deleteFolder(id) {
+    var f = findFolder(id);
+    if (!f || f.builtin) return;
+    if (!window.confirm('确定删除目录“' + f.name + '”？不会删除词库或其他目录。')) return;
+    lib.folders = lib.folders.filter(function (x) { return x.id !== id; });
+    if (currentFolderId === id) {
+      var bf = lib.folders.filter(function (x) { return x.builtin; })[0] || lib.folders[0];
+      currentFolderId = bf ? bf.id : '';
+    }
+    if (save()) { render(); toast('目录已删除：' + f.name); }
+  }
+  function newFolder(name) {
+    name = String(name || '').trim();
+    if (!name) { toast('请输入目录名称'); return; }
+    if (lib.folders.some(function (x) { return x.name === name; })) { toast('目录名称已存在'); return; }
+    var f = { id: uid('folder'), name: name, builtin: false, articleIds: [], createdAt: todayStr() };
+    lib.folders.push(f);
+    if (!save()) { lib.folders.pop(); return; }
+    currentFolderId = f.id;
+    render();
+    toast('已新建目录：' + name);
+  }
+  function handleTxt(file) {
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) { toast('文件过大（上限 2MB），请拆分后再上传'); return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var text = String(reader.result || '');
+      if (!text.trim()) { toast('文件内容为空，未添加'); return; }
+      var folder = currentFolder();
+      if (!folder) { toast('请先选择一个目录'); return; }
+      var defTitle = file.name.replace(/\.txt$/i, '') || '自建文章';
+      showPrompt('为上传的文章命名', defTitle, '输入自定义标题', function (title) {
+        var a = {
+          id: uid('usr'), title: title, text: text, createdAt: todayStr(),
+          learned: false, learnedAt: '', lastReadAt: '', wordCount: wordCount(text)
+        };
+        lib.customArticles.push(a);
+        if (folder.articleIds.indexOf(a.id) < 0) folder.articleIds.push(a.id);
+        if (!save()) {
+          lib.customArticles.pop();
+          folder.articleIds = folder.articleIds.filter(function (x) { return x !== a.id; });
+          return;
+        }
+        currentArticleId = a.id;
+        if (typeof window.WB_LOAD_ARTICLE === 'function') window.WB_LOAD_ARTICLE(a.text, a.title);
+        render();
+        toast('已添加并载入：' + title);
+      });
+    };
+    reader.readAsText(file, 'UTF-8');
+  }
+
+  function bind() {
+    var openBtn = document.getElementById('btn-lib-open');
+    var closeBtn = document.getElementById('btn-lib-close');
+    var markBtn = document.getElementById('btn-mark-learned');
+    if (openBtn) openBtn.addEventListener('click', function () {
+      var p = document.getElementById('lib-panel');
+      if (p && !p.hidden) closePanel(); else openPanel();
+    });
+    if (closeBtn) closeBtn.addEventListener('click', closePanel);
+    if (markBtn) markBtn.addEventListener('click', function () {
+      if (currentArticleId) toggleLearned(currentArticleId);
+    });
+    var panel = document.getElementById('lib-panel');
+    if (panel) panel.addEventListener('click', function (e) {
+      var el = e.target.closest('[data-lib-act]');
+      if (!el) return;
+      var act = el.dataset.libAct;
+      var fid = el.dataset.folderId;
+      var aid = el.dataset.articleId;
+      if (act === 'fold') { currentFolderId = fid; render(); }
+      else if (act === 'rename') renameFolder(fid);
+      else if (act === 'delete') deleteFolder(fid);
+      else if (act === 'load') loadArticleById(aid);
+      else if (act === 'learn') toggleLearned(aid);
+    });
+    var newBtn = document.getElementById('btn-lib-new-folder');
+    var newInput = document.getElementById('lib-new-folder-name');
+    if (newBtn) newBtn.addEventListener('click', function () { newFolder(newInput.value); });
+    if (newInput) newInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); newFolder(newInput.value); }
+    });
+    var addBtn = document.getElementById('btn-lib-add-builtin');
+    if (addBtn) addBtn.addEventListener('click', function () {
+      var sel = document.getElementById('lib-builtin-select');
+      var id = sel ? sel.value : '';
+      var folder = currentFolder();
+      if (!id || !folder || !BUILTIN_MAP[id]) { toast('请选择内置文章'); return; }
+      if (folder.articleIds.indexOf(id) >= 0) { toast('该文章已在当前目录'); return; }
+      folder.articleIds.push(id);
+      if (save()) { render(); toast('已加入当前目录：' + BUILTIN_MAP[id].title); }
+    });
+    var txtInput = document.getElementById('lib-txt-input');
+    if (txtInput) txtInput.addEventListener('change', function () {
+      var f = this.files && this.files[0];
+      this.value = '';
+      handleTxt(f);
+    });
+    var modal = document.getElementById('lib-modal');
+    if (modal) {
+      document.getElementById('btn-lib-modal-ok').addEventListener('click', confirmModal);
+      document.getElementById('btn-lib-modal-cancel').addEventListener('click', closeModal);
+      document.getElementById('lib-modal-input').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); confirmModal(); }
+      });
+      modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && modal && !modal.hidden) closeModal();
+    });
+    var tabs = document.querySelectorAll('.tab');
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].addEventListener('click', function () {
+        if (this.dataset.tab === 'read') render();
+      });
+    }
+  }
+
+  window.WB_LIBRARY = {
+    init: init,
+    reload: function () { init(); render(); },
+    render: render,
+    open: openPanel,
+    close: closePanel,
+    onExternalLoad: function () { syncCurrentArticleFromPassage(); render(); },
+    markLearned: toggleLearned,
+    loadArticleById: loadArticleById,
+    newFolder: newFolder,
+    folderProgress: folderProgress,
+    getState: function () {
+      return {
+        schemaVersion: lib ? lib.schemaVersion : 1,
+        folders: lib ? lib.folders : [],
+        customArticles: lib ? lib.customArticles : [],
+        builtinState: lib ? lib.builtinState : {},
+        currentFolderId: currentFolderId,
+        currentArticleId: currentArticleId,
+        builtinCount: BUILTIN.length
+      };
+    }
+  };
+
+  init();
+  bind();
+  render();
+})();
 </script>
 </body>
 </html>
