@@ -1194,6 +1194,109 @@
     #ai-drawer .btn, #ai-drawer input, #ai-drawer .ai-chips button, #ai-drawer .ai-navs button { min-height: 42px; }
   }
   @media print { #ai-fab, #ai-drawer { display: none !important; } }
+  /* ==================== P19：调试模式 / 身份校准 / 08 内核校准工作台 ==================== */
+  .dbg-only { display: none !important; }
+  body.wb-debug-on .dbg-only { display: inline-flex !important; }
+  body.wb-debug-on .dbg-only-block { display: block !important; }
+  .dbg-only-block { display: none !important; }
+  #debug-fx-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; opacity: 0; transition: opacity .4s ease; }
+  body.wb-debug-on #debug-fx-canvas { opacity: .26; }
+  .dbg-mini { padding: 4px 9px; font-size: 11px; min-height: 30px; line-height: 1.3; }
+  .dbg-toggle-bar { display: flex; justify-content: center; padding: 0 0 14px; }
+  .dbg-toggle-btn { min-height: 42px; font-size: 13px; letter-spacing: .4px; }
+  #debug-sim-banner { position: fixed; left: 50%; top: 10px; transform: translateX(-50%); z-index: 1200; display: none;
+    align-items: center; gap: 10px; padding: 8px 14px; border-radius: 999px; background: #0b2531; color: #7bf4d4;
+    border: 1px solid #2ad5a8; box-shadow: 0 8px 26px rgba(0,0,0,.35); font-size: 12px; max-width: calc(100vw - 24px); }
+  body.wb-sandbox-on #debug-sim-banner { display: flex; }
+  #debug-sim-banner .btn { min-height: 34px; padding: 4px 10px; font-size: 12px; }
+  .dbg-cal-mask { position: fixed; inset: 0; z-index: 1500; display: none; align-items: center; justify-content: center;
+    background: #02070e; padding: 18px; box-sizing: border-box; overflow: auto; }
+  .dbg-cal-mask.open { display: flex; }
+  #debug-stream { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  .dbg-cal-card { position: relative; z-index: 1; width: min(640px, 100%); padding: 34px 30px; border-radius: 16px;
+    background: rgba(5, 16, 28, .78); border: 1px solid rgba(56, 232, 190, .35); color: #d8fff4;
+    box-shadow: 0 0 60px rgba(16, 215, 172, .16), inset 0 0 40px rgba(16, 215, 172, .05);
+    backdrop-filter: blur(6px); text-align: center; }
+  .dbg-cal-card h2 { margin: 0 0 12px; font-size: 22px; font-weight: 600; letter-spacing: 2px; color: #8dfce0; }
+  .dbg-cal-text { margin: 0 0 18px; font-size: 14px; line-height: 1.9; color: #c9f2e8; text-align: left; }
+  .dbg-cal-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .dbg-cal-row input { flex: 1 1 220px; min-width: 0; max-width: 320px; min-height: 46px; padding: 8px 14px;
+    border-radius: 9px; border: 1px solid rgba(80, 238, 200, .45); background: rgba(3, 12, 22, .9); color: #eafff9;
+    font-family: var(--mono); font-size: 16px; letter-spacing: 3px; text-align: center; }
+  .dbg-cal-row .btn { min-height: 46px; padding: 8px 20px; background: rgba(18, 210, 168, .18); color: #9fffe5;
+    border-color: rgba(80, 238, 200, .6); font-weight: 600; letter-spacing: 1px; }
+  .dbg-cal-row .btn:hover { background: rgba(18, 210, 168, .32); }
+  .dbg-cal-err { display: none; margin-top: 16px; }
+  .dbg-cal-err.show { display: block; }
+  .dbg-bang { font-size: 118px; line-height: 1; font-weight: 900; color: #ff273d;
+    text-shadow: 0 0 24px rgba(255, 30, 50, .9), 0 0 60px rgba(255, 0, 30, .55);
+    animation: dbgBangBlink .16s steps(2, end) infinite, dbgBangPulse .7s ease-in-out infinite alternate; }
+  .dbg-cal-err p { margin: 8px 0 0; font-size: 16px; font-weight: 700; color: #ff5c6c; letter-spacing: .5px; }
+  .dbg-cal-mask.glitch .dbg-cal-card { animation: dbgShake .35s linear 5; }
+  .dbg-cal-mask.glitch::after { content: ''; position: fixed; inset: 0; z-index: 2; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(255,0,60,.08) 0 2px, transparent 2px 6px);
+    animation: dbgBangBlink .1s steps(2, end) 18; }
+  @keyframes dbgBangBlink { 0%, 100% { opacity: 1; } 50% { opacity: .12; } }
+  @keyframes dbgBangPulse { from { transform: scale(.94); } to { transform: scale(1.12); } }
+  @keyframes dbgShake { 0% { transform: translate(0,0); } 20% { transform: translate(-9px,3px) skewX(-2deg); }
+    40% { transform: translate(8px,-4px) skewX(2deg); } 60% { transform: translate(-6px,-2px); }
+    80% { transform: translate(7px,3px); } 100% { transform: translate(0,0); } }
+  #tab-debug .dbg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  #tab-debug .dbg-card { padding: 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper); }
+  #tab-debug .dbg-card.wide { grid-column: 1 / -1; }
+  #tab-debug .dbg-card h3 { margin: 0 0 10px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  #tab-debug .dbg-card h3 small { font-size: 11px; font-weight: 400; color: var(--muted); }
+  #tab-debug .dbg-bar { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 10px; }
+  #tab-debug .dbg-bar .btn { min-height: 34px; padding: 4px 10px; font-size: 12px; }
+  #tab-debug .dbg-bar input, #tab-debug .dbg-bar select { min-height: 34px; padding: 4px 8px; border-radius: 7px;
+    border: 1px solid var(--line); background: var(--input-bg); color: var(--ink); font-size: 12px; }
+  #tab-debug textarea, #tab-debug .dbg-log { width: 100%; box-sizing: border-box; min-height: 160px; padding: 10px;
+    border-radius: 8px; border: 1px solid var(--line); background: var(--input-bg); color: var(--ink);
+    font-family: var(--mono); font-size: 12px; line-height: 1.55; resize: vertical; }
+  #tab-debug .dbg-log { height: 190px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
+  #tab-debug .dbg-log .lvl-warn { color: var(--warn, #a47132); }
+  #tab-debug .dbg-log .lvl-error { color: #d64550; }
+  #tab-debug .dbg-kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 8px; font-size: 12px; }
+  #tab-debug .dbg-kv div { padding: 7px 9px; border-radius: 7px; background: var(--tag); }
+  #tab-debug .dbg-kv b { display: block; margin-top: 2px; font-size: 13px; }
+  #tab-debug .dbg-keys { max-height: 180px; overflow: auto; display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+  #tab-debug .dbg-key { display: flex; justify-content: space-between; gap: 8px; padding: 6px 9px; border-radius: 6px;
+    border: 1px solid transparent; cursor: pointer; background: var(--tag); }
+  #tab-debug .dbg-key.on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  #tab-debug .dbg-note { font-size: 12px; color: var(--muted); line-height: 1.6; margin: 6px 0 0; }
+  #tab-debug .dbg-sandbox-tag { font-weight: 700; }
+  #tab-debug .dbg-sandbox-tag.real { color: #2f9e6b; }
+  #tab-debug .dbg-sandbox-tag.sim { color: #d64550; }
+  #debug-pick-hint { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 1400; display: none;
+    padding: 9px 16px; border-radius: 999px; background: #0b2531; color: #7bf4d4; border: 1px solid #2ad5a8; font-size: 12px; }
+  body.wb-picking #debug-pick-hint { display: block; }
+  body.wb-picking * { cursor: crosshair !important; }
+  .debug-pick-outline { position: fixed; z-index: 1390; pointer-events: none; outline: 2px solid #2ad5a8;
+    background: rgba(42, 213, 168, .1); border-radius: 4px; }
+  .vocab-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .vocab-bulk-bar { display: none; padding: 10px 18px; border-bottom: 1px solid var(--line); background: var(--tag); }
+  .vocab-bulk-bar.open { display: block; }
+  .vocab-bulk-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .vocab-bulk-row .btn { min-height: 34px; padding: 4px 10px; font-size: 12px; }
+  .vocab-check { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px;
+    flex: none; margin-right: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--input-bg);
+    color: var(--accent); font-size: 16px; font-weight: 700; cursor: pointer; vertical-align: middle; }
+  .vocab-check.checked { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .entry-word-wrap { display: inline-flex; align-items: center; }
+  .dbg-toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 1600; display: none;
+    padding: 9px 16px; border-radius: 8px; background: #0b2531; color: #a8ffe8; font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+  @media (max-width: 768px) {
+    #tab-debug .dbg-grid { grid-template-columns: 1fr; }
+    #tab-debug .dbg-bar .btn, #tab-debug .dbg-bar input, #tab-debug .dbg-bar select,
+    .vocab-bulk-row .btn, .vocab-check, #debug-sim-banner .btn, .dbg-mini { min-height: 42px; }
+    .dbg-cal-card { padding: 24px 16px; }
+    .dbg-bang { font-size: 92px; }
+    #debug-sim-banner { flex-wrap: wrap; justify-content: center; border-radius: 12px; }
+  }
+  @media print {
+    #debug-fx-canvas, #debug-sim-banner, .dbg-cal-mask, #tab-debug, .dbg-only, .dbg-only-block,
+    .vocab-bulk-bar, .vocab-check, #debug-pick-hint, .dbg-toast { display: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -1210,6 +1313,7 @@
     <button class="tab" data-tab="review"><span class="nav-no">05</span>今日复习<span class="tab-badge zero" id="review-badge">0</span></button>
     <button class="tab" data-tab="stats"><span class="nav-no">06</span>统计</button>
     <button class="tab" data-tab="settings"><span class="nav-no">07</span>设置</button>
+    <button class="tab dbg-only" data-tab="debug"><span class="nav-no">08</span>内核校准</button>
   </div>
 </nav>
 <div class="topbar">
@@ -1279,6 +1383,7 @@
         <div class="thin-bar"><i id="hub-low-bar"></i></div>
       </div>
     </div>
+    <div class="dbg-toggle-bar"><button class="btn dbg-toggle-btn" type="button" id="btn-debug-toggle">开启调试模式</button></div>
   </section>
 
   <section id="tab-read" data-panel="read" hidden>
@@ -1372,8 +1477,13 @@
       <div class="vocab-head">
         <h2>生词本</h2>
         <span id="vocab-count">共 0 词</span>
+        <button class="btn dbg-only" type="button" id="btn-vocab-bulk">编辑 / 批量转移</button>
       </div>
       <div class="vocab-filters" id="vocab-filters"></div>
+      <div class="vocab-bulk-bar" id="vocab-bulk-bar">
+        <div class="vocab-bulk-row" id="vocab-bulk-controls"></div>
+        <div class="vocab-bulk-row" id="vocab-bulk-targets"></div>
+      </div>
       <div class="vocab-list" id="vocab-list"></div>
     </div>
   </section>
@@ -1474,7 +1584,108 @@
       </div>
     </div></div>
   </section>
+
+  <section id="tab-debug" data-panel="debug" hidden>
+    <div class="dbg-grid">
+      <div class="dbg-card wide">
+        <h3>沙箱控制 <small>所有模拟默认运行在隔离沙箱，真实数据只读</small></h3>
+        <div class="dbg-bar">
+          <span>当前状态：<b class="dbg-sandbox-tag real" id="dbg-sandbox-state">真实数据</b></span>
+          <button class="btn" type="button" id="dbg-sandbox-enter">启用模拟沙箱</button>
+          <button class="btn primary" type="button" id="dbg-sandbox-exit">恢复真实数据并退出模拟</button>
+          <button class="btn" type="button" id="dbg-snap-export">导出沙箱快照</button>
+          <button class="btn" type="button" id="dbg-snap-import">导入沙箱快照</button>
+          <input type="file" id="dbg-snap-file" accept=".json,application/json" hidden>
+        </div>
+        <p class="dbg-note">进入沙箱时会把真实 wb:* 键复制为内存快照；模拟期间的写入只落在快照上，退出或刷新页面均不会改动真实个人词库与学习进度。</p>
+      </div>
+
+      <div class="dbg-card">
+        <h3>状态与存储检查器 <small>warn: 编辑真实数据前请先确认</small></h3>
+        <div class="dbg-bar">
+          <button class="btn" type="button" id="dbg-store-refresh">刷新</button>
+          <button class="btn" type="button" id="dbg-store-apply">应用编辑</button>
+          <button class="btn" type="button" id="dbg-store-copy">复制 JSON</button>
+          <button class="btn" type="button" id="dbg-store-export">导出快照</button>
+        </div>
+        <div class="dbg-keys" id="dbg-keys"></div>
+        <textarea id="dbg-json" spellcheck="false" placeholder="选择上方 wb:* 键后可查看 / 编辑 JSON"></textarea>
+      </div>
+
+      <div class="dbg-card">
+        <h3>控制台与错误日志 <small>最近 200 条</small></h3>
+        <div class="dbg-bar">
+          <button class="btn" type="button" id="dbg-log-clear">清空</button>
+          <button class="btn" type="button" id="dbg-log-copy">复制日志</button>
+          <span id="dbg-log-count">0 条</span>
+        </div>
+        <div class="dbg-log" id="dbg-log"></div>
+      </div>
+
+      <div class="dbg-card wide">
+        <h3>状态模拟器 <small>日期推进 / 排期重算 / 词条 / 查词 / 翻译 / 主题 / AI / 导出打印</small></h3>
+        <div class="dbg-bar">
+          <label>模拟日期：<input type="date" id="dbg-date-input"></label>
+          <button class="btn" type="button" id="dbg-date-plus1">+1 天</button>
+          <button class="btn" type="button" id="dbg-date-set">设定日期</button>
+          <button class="btn" type="button" id="dbg-date-reset">恢复今日</button>
+          <button class="btn" type="button" id="dbg-recalibrate">强制排期重算并刷新今日复习</button>
+        </div>
+        <div class="dbg-bar">
+          <input type="text" id="dbg-word-input" placeholder="词条，如 matrix">
+          <input type="text" id="dbg-due-input" placeholder="到期日 YYYY-MM-DD">
+          <button class="btn" type="button" id="dbg-word-add">增减词条</button>
+          <button class="btn" type="button" id="dbg-word-due">修改 dueDate</button>
+          <button class="btn" type="button" id="dbg-lookup">ECDICT 查词测试</button>
+          <button class="btn" type="button" id="dbg-trans">模拟翻译测试</button>
+          <button class="btn" type="button" id="dbg-theme">切换主题</button>
+          <button class="btn" type="button" id="dbg-anim">动画开关</button>
+          <button class="btn" type="button" id="dbg-ai">AI 助手模拟对话</button>
+          <button class="btn" type="button" id="dbg-export-test">导出 / 打印测试</button>
+          <button class="btn" type="button" id="dbg-refresh">刷新渲染</button>
+        </div>
+        <div class="dbg-log" id="dbg-sim-out" style="height:110px"></div>
+      </div>
+
+      <div class="dbg-card">
+        <h3>环境与性能信息</h3>
+        <div class="dbg-kv" id="dbg-env"></div>
+        <p class="dbg-note" id="dbg-perf">FPS 采样中…</p>
+      </div>
+
+      <div class="dbg-card">
+        <h3>DOM / 元素检查</h3>
+        <div class="dbg-bar">
+          <input type="text" id="dbg-selector" placeholder="CSS selector，如 #btn-new-unit">
+          <button class="btn" type="button" id="dbg-select">检查</button>
+          <button class="btn" type="button" id="dbg-pick">点击页面拾取</button>
+        </div>
+        <div class="dbg-log" id="dbg-dom-out" style="height:118px"></div>
+      </div>
+    </div>
+  </section>
 </div>
+
+<canvas id="debug-fx-canvas" aria-hidden="true"></canvas>
+<div id="debug-sim-banner"><span>调试模拟中 · 真实数据已隔离</span><button class="btn" type="button" id="btn-debug-exit-sim">退出调试 / 重置</button></div>
+<div class="dbg-cal-mask" id="debug-cal-mask" role="dialog" aria-modal="true" aria-label="身份校准">
+  <canvas id="debug-stream" aria-hidden="true"></canvas>
+  <div class="dbg-cal-card">
+    <h2>内核校准域 / IDENTITY GATE</h2>
+    <p class="dbg-cal-text">尊贵的记忆架构师，欢迎接入词觉中枢，请提交你的身份校准码，以解除表层记忆封锁，进入内核调试域。<br>校准码：</p>
+    <div class="dbg-cal-row">
+      <input type="text" id="debug-cal-input" placeholder="请输入校准码" autocomplete="off" inputmode="numeric">
+      <button class="btn" type="button" id="debug-cal-ok">提交校准</button>
+      <button class="btn" type="button" id="debug-cal-back">返回</button>
+    </div>
+    <div class="dbg-cal-err" id="debug-cal-err">
+      <div class="dbg-bang">!</div>
+      <p>错误：身份核验失败，封锁等级提升。</p>
+    </div>
+  </div>
+</div>
+<div id="debug-pick-hint">点击任意页面元素以检查 · Esc 取消</div>
+<div class="dbg-toast" id="dbg-toast"></div>
 
 <div id="popover">
   <div class="pop-word" id="pop-word"></div>
@@ -2325,6 +2536,7 @@
   var skipClickOnce = false;
   var toastTimer = null;
   var vocabFilter = 'all';
+  var bulkMode = false, bulkPicked = {};
 
   function todayStr() {
     var d = new Date();
@@ -2712,6 +2924,54 @@
     return b;
   }
 
+  function renderBulkBar(shown, F) {
+    var bar = document.getElementById('vocab-bulk-bar');
+    var ctrls = document.getElementById('vocab-bulk-controls');
+    var targets = document.getElementById('vocab-bulk-targets');
+    if (!bar || !ctrls || !targets) return;
+    bar.classList.toggle('open', !!bulkMode);
+    if (!bulkMode) return;
+    ctrls.textContent = ''; targets.textContent = '';
+    var picked = shown.filter(function (id) { return !!bulkPicked[id]; });
+    var bAll = makeBtn('全选当前筛选', '', function () {
+      shown.forEach(function (id) { bulkPicked[id] = true; });
+      renderVocab();
+    });
+    var bNone = makeBtn('取消全选', '', function () {
+      shown.forEach(function (id) { delete bulkPicked[id]; });
+      renderVocab();
+    });
+    ctrls.appendChild(bAll); ctrls.appendChild(bNone);
+    ctrls.appendChild(el('span', 'entry-meta', '已选 ' + picked.length + ' 词'));
+    var trackSel = document.createElement('select');
+    trackSel.className = 'dbg-bulk-track';
+    [['', '待强化：按自身周期'], ['low', '待强化：低频周期'], ['high', '待强化：高频周期']].forEach(function (t) {
+      var o = document.createElement('option'); o.value = t[0]; o.textContent = t[1]; trackSel.appendChild(o);
+    });
+    var defs = [['unmastered', '批量转移到：未掌握'], ['reinforce', '批量转移到：待强化'],
+      ['mastered', '批量转移到：已掌握'], ['graduated', '批量转移到：已毕业']];
+    defs.forEach(function (d) {
+      var valid = picked.filter(function (id) { return (F ? F.statusOf(words[id]) : 'unmastered') !== d[0]; });
+      if (!picked.length || !valid.length) return;
+      var b = makeBtn(d[1] + '（' + valid.length + '）', d[0] === 'unmastered' ? 'primary' : '', function () {
+        var track = d[0] === 'reinforce' ? (trackSel ? trackSel.value : '') : '';
+        var ok = 0;
+        valid.forEach(function (id) { if (F && F.transfer(id, d[0], track)) { delete bulkPicked[id]; ok++; } });
+        toast('已批量转移 ' + ok + ' 词到' + (F ? F.statusLabel(d[0]) : d[0]) + '并重新计时');
+        renderVocab();
+      });
+      targets.appendChild(b);
+    });
+    if (picked.length) targets.appendChild(trackSel);
+    if (picked.length && !targets.children.length) toast('所选词均已在目标分类，未做无效操作');
+    if (!picked.length) targets.appendChild(el('span', 'entry-meta', '请勾选要转移的单词'));
+  }
+  function el(tag, cls, txt) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt !== undefined) e.textContent = String(txt);
+    return e;
+  }
   function renderVocab() {
     var list = document.getElementById('vocab-list');
     var filterBox = document.getElementById('vocab-filters');
@@ -2738,6 +2998,7 @@
     var shown = vocabFilter === 'all' ? ids : ids.filter(function (id) {
       return (F ? F.statusOf(words[id]) : 'unmastered') === vocabFilter;
     });
+    if (bulkMode) renderBulkBar(shown, F);
     if (!shown.length) {
       var e = document.createElement('div');
       e.className = 'empty-list';
@@ -2753,10 +3014,25 @@
 
       var top = document.createElement('div');
       top.className = 'entry-top';
+      var wordWrap = document.createElement('span');
+      wordWrap.className = 'entry-word-wrap';
+      if (bulkMode) {
+        var cb = document.createElement('button');
+        cb.type = 'button';
+        cb.className = 'vocab-check' + (bulkPicked[id] ? ' checked' : '');
+        cb.textContent = bulkPicked[id] ? '√' : '';
+        cb.setAttribute('aria-label', '选择 ' + id);
+        cb.addEventListener('click', function () {
+          if (bulkPicked[id]) delete bulkPicked[id]; else bulkPicked[id] = true;
+          renderVocab();
+        });
+        wordWrap.appendChild(cb);
+      }
       var word = document.createElement('span');
       word.className = 'entry-word';
       word.textContent = id;
-      top.appendChild(word);
+      wordWrap.appendChild(word);
+      top.appendChild(wordWrap);
       var tokenV = window.WB_DICT ? window.WB_DICT.nextToken('vocab:' + id) : 0;
       var djV = window.WB_DICT ? window.WB_DICT.cachedLookup(id) : null;
       var phV = null;
@@ -2871,27 +3147,30 @@
         var sel = document.createElement('select');
         sel.className = 'vocab-move';
         sel.title = '手动转移分类并重新计时';
-        [
-          ['', '转移至…'],
-          ['unmastered', '转未掌握'],
-          ['reinforce-own', '转待强化（按自身周期）'],
-          ['reinforce-low', '转待强化（低频周期）'],
-          ['reinforce-high', '转待强化（高频周期）'],
-          ['mastered', '转已掌握'],
-          ['graduated', '转已毕业']
-        ].forEach(function (opt) {
-          var o = document.createElement('option');
-          o.value = opt[0]; o.textContent = opt[1];
-          sel.appendChild(o);
-        });
-        sel.addEventListener('change', function () {
-          var v = sel.value;
-          if (!v) return;
-          var target = v.indexOf('reinforce') === 0 ? 'reinforce' : v;
-          var track = v === 'reinforce-low' ? 'low' : (v === 'reinforce-high' ? 'high' : '');
-          if (F.transfer(id, target, track)) toast(id + ' 已转入' + F.statusLabel(target) + '并重新计时');
-        });
-        actions.appendChild(sel);
+        var opts = [['', '转移至…']];
+        if (st !== 'unmastered') opts.push(['unmastered', '转未掌握']);
+        if (st !== 'reinforce') {
+          opts.push(['reinforce-own', '转待强化（按自身周期）']);
+          opts.push(['reinforce-low', '转待强化（低频周期）']);
+          opts.push(['reinforce-high', '转待强化（高频周期）']);
+        }
+        if (st !== 'mastered') opts.push(['mastered', '转已掌握']);
+        if (st !== 'graduated') opts.push(['graduated', '转已毕业']);
+        if (opts.length > 1) {
+          opts.forEach(function (opt) {
+            var o = document.createElement('option');
+            o.value = opt[0]; o.textContent = opt[1];
+            sel.appendChild(o);
+          });
+          sel.addEventListener('change', function () {
+            var v = sel.value;
+            if (!v) return;
+            var target = v.indexOf('reinforce') === 0 ? 'reinforce' : v;
+            var track = v === 'reinforce-low' ? 'low' : (v === 'reinforce-high' ? 'high' : '');
+            if (F.transfer(id, target, track)) toast(id + ' 已转入' + F.statusLabel(target) + '并重新计时');
+          });
+          actions.appendChild(sel);
+        }
       }
       actions.appendChild(makeBtn('删除', 'danger', function () {
         if (!window.confirm('确定从生词本删除 “' + id + '”？此操作不可撤销。')) return;
@@ -3105,6 +3384,14 @@
   // P6 增量桥接：暴露既有内存态与渲染入口，不改变任何数据结构
   window.WB_P1 = {
     getWords: function () { return words; },
+    setBulkMode: function (on) {
+      bulkMode = !!on;
+      bulkPicked = {};
+      var bar = document.getElementById('vocab-bulk-bar');
+      if (bar) bar.classList.toggle('open', bulkMode);
+      renderVocab();
+    },
+    isBulkMode: function () { return bulkMode; },
     getMeta: function () { return meta; },
     saveWords: function () { writeJSON(K_WORDS, words); },
     saveMeta: function () { writeJSON(K_META, meta); },
@@ -4179,7 +4466,10 @@
       for (var p = 0; p < panels.length; p++) panels[p].hidden = panels[p].dataset.panel !== 'study';
     }
   }
-  window.WB_P2 = { createUnit: createUnit, exitUnit: exitUnit, render: renderStudy, getActiveUnit: getActiveUnit };
+  window.WB_P2 = {
+    createUnit: createUnit, exitUnit: exitUnit, render: renderStudy, getActiveUnit: getActiveUnit,
+    reload: function () { loadUnits(); renderStudy(); }
+  };
   initP2();
 })();
 </script>
@@ -7902,13 +8192,14 @@
     '网站入口与操作步骤：',
     '1 首页中枢：查看今日待复习、高频/低频进度、连续天数，快捷入口有开始背词、今日复习、导入文章、导出复习包；右上角或侧栏「设置」进入设置中枢。',
     '2 阅读区：粘贴英文文章或点「加载本地 .txt」载入；点「文章库 / 学习目录」可选系统文章、高考真题、各省模拟或自建目录、上传 txt、标记已学；单击单词查释义，双击或划选单词弹「加入生词本」，点句子设为来源句快照，开启「句子翻译」后点句子或「译」显示译文。',
-    '3 生词本：按未掌握、待强化、已掌握、已毕业四类筛选查看，显示释义、来源句与下次复习日；可用「转移至」下拉把任意词手动转入任意一类并重新计时，层级（高频/低频）仅手动维护。',
+    '3 生词本：按未掌握、待强化、已掌握、已毕业四类筛选查看，显示释义、来源句与下次复习日；可用「转移至」下拉把任意词手动转入其他分类并重新计时（下拉自动隐藏当前分类冗余项），层级（高频/低频）仅手动维护。',
     '4 背词：自选 1–15 词（默认优先高频词，可在设置关闭或在「手动选词生成单元」勾选，选词数大于实际未掌握数时按实际数学习并提示），1–5 词一组按指定序列学习（1/2/3/4/5 词分别 1/4/8/13/21 步）+ 语境复习；单组再做 2 轮随机检测，多组按组间混合随机检测。所有检测统一为「过关 / 不过关」，可直接判定，不要求先展开释义；「显示释义」仅用于核对，不自动判定过关。随机检测卡默认只显示单词与来源句（英文目标词高亮），点「显示释义」才展开单词释义与整句参考译文（匹配时高亮），再点收起；每轮先完整过一遍，不过关标红并记入本轮重测队列，轮末统一重测，过关移出、仍不过进入下一轮重测，直到全过或点「退出本次学习」。整组完整学完并通过检测后全部进入待强化（含不足 5 词的组），仅中途退出时未完成组回到未掌握。快捷键：空格下一词、1 过关、2 不过关、H 或 ? 显示/收起释义、Esc 退出专注。',
     '5 今日复习与导出区：先看今日待复习预览（待强化词 + 到期已掌握词），确认后进入抗遗忘；按逾期天数降序、同逾期高频优先，逐词看来源句回忆 → 显示释义与整句译文 → 过关/不过关，第一遍后只重测不过关词，顶部有进度条，可点「退出抗遗忘」保留进度。已掌握词默认 21 天复习一次，连续 3 轮到期过关转入已毕业（间隔与轮数可在设置修改）。页面下方「导出复习包」支持今日/未来3天/未来5天/未来7天清单、打印 A4、下载离线复习页。若问「怎么导出未来5天」，回答步骤：进入今日复习页 → 找到「导出复习包」→ 点击「未来5天」→ 打印或下载离线复习页。',
     '6 统计：累计词数、已掌握词、连续天数、高频/低频窗口完成度、21 天热力矩阵。',
     '7 设置：主题/字号/密度/动效、遗忘曲线校准（含已掌握复习间隔与已毕业连续过关轮数）、词觉规则、阅读与翻译、界面与音效、数据与备份（导出 JSON 备份 / 导入备份 / 清空个人学习数据）、快捷键、关于、AI 助手。',
     '8 数据备份：换设备或清缓存前，到「设置 → 数据与备份」点「导出备份」下载 JSON，恢复时点「导入备份」。导出备份会自动排除 API Key；API Key 只存本机浏览器。',
     '9 学习规划与保姆级教程：当用户给出目标、每天分钟数、可用天数，或问「第一次怎么用」「怎么背词」「怎么导出带去学校」「今日计划 / 本周计划」时，按步骤回答：先清理逾期与高频词，再安排低频词与阅读；推荐具体文章标题与目录来源（只能使用提供的站内聚合摘要，不得编造标题）；给每一步配导航按钮标记。',
+    '10 调试模式（可选）：首页「复习曲线」下方可开启/关闭调试模式；开启后导航出现「08 内核校准」，需通过身份校准码进入内核调试域，提供状态检查、日志、沙箱模拟与批量转移；模拟数据仅存于隔离沙箱，不改动真实个人数据，关闭调试模式后入口隐藏。',
     '输出规则：用简洁中文分步骤回答，不超过 8 步；在需要跳转的每一条步骤后单独一行写 [NAV:键名]，键名只能是 hub/read/vocab/study/review/stats/settings/open-library/open-settings-assistant/focus-export 之一，不要编造其他键名。不要声称替用户执行了删除、清空、提交背词或修改排期，所有操作由用户点击按钮自行完成。不确定时建议用户去对应页面查看，不要猜测具体数值或功能。'
   ].join('\n');
 
@@ -8288,6 +8579,739 @@
     open: openDrawer, close: closeDrawer, send: send, clear: clearHistory,
     nav: nav, cfg: getCfg, summary: collectSummary,
     reload: function () { fillSettingsForm(); renderHistory(); }
+  };
+})();
+</script>
+<script>
+/* ==================== P19：调试模式 / 身份校准 / 08 内核校准工作台 / 沙箱隔离 ==================== */
+(function () {
+  'use strict';
+  var CAL_CODE = '114514', MAX_LOGS = 200;
+  var S = {
+    debug: false, verified: false, sandbox: false, realSnapshot: null, box: null,
+    dateOffset: 0, logs: [], selectedKey: '', picking: false, pickEl: null, beforeSimTab: '',
+    fps: 0, frameMs: 0, renderMs: 0, lastTick: 0, frames: 0, lastFpsAt: 0
+  };
+  function $(sel) { return document.querySelector(sel); }
+  function $$(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+  function el(tag, cls, txt) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (txt !== undefined && txt !== null) n.textContent = String(txt);
+    return n;
+  }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function fmtDate(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function todayStr() { return fmtDate(new Date()); }
+  function nativeToday() { return fmtDate(new NativeDate()); }
+  function addDays(base, n) { var d = new Date(base + 'T00:00:00'); d.setDate(d.getDate() + n); return fmtDate(d); }
+  function isWb(k) { return typeof k === 'string' && k.indexOf('wb:') === 0; }
+  function toast(msg) {
+    var t = $('#dbg-toast'); if (!t) return;
+    t.textContent = msg; t.style.display = 'block';
+    clearTimeout(toast._t); toast._t = setTimeout(function () { t.style.display = 'none'; }, 2600);
+  }
+  function fmtArg(v) {
+    if (typeof v === 'string') return v;
+    try { return JSON.stringify(v); } catch (e) { return String(v); }
+  }
+
+  /* ---------- 日期垫片：模拟日期推进，只影响无参 new Date() 与 Date.now() ---------- */
+  var NativeDate = window.Date;
+  function DebugDate() {
+    if (!(this instanceof DebugDate)) {
+      return new NativeDate(NativeDate.now() + S.dateOffset * 86400000).toString();
+    }
+    if (!arguments.length) return new NativeDate(NativeDate.now() + S.dateOffset * 86400000);
+    return new (Function.prototype.bind.apply(NativeDate, [null].concat(Array.prototype.slice.call(arguments))))();
+  }
+  DebugDate.prototype = NativeDate.prototype;
+  DebugDate.now = function () { return NativeDate.now() + S.dateOffset * 86400000; };
+  DebugDate.parse = NativeDate.parse;
+  DebugDate.UTC = NativeDate.UTC;
+  window.Date = DebugDate;
+
+  /* ---------- 存储沙箱：仅重定向 wb:*，真实 localStorage 全程零写入 ---------- */
+  var SP = Storage.prototype;
+  var orig = {
+    getItem: SP.getItem, setItem: SP.setItem, removeItem: SP.removeItem,
+    key: SP.key, clear: SP.clear, length: Object.getOwnPropertyDescriptor(SP, 'length')
+  };
+  function realKeys() {
+    var out = [], n = orig.length.get.call(localStorage);
+    for (var i = 0; i < n; i++) out.push(orig.key.call(localStorage, i));
+    return out;
+  }
+  function visibleKeys() {
+    var out = [];
+    if (S.sandbox) {
+      realKeys().forEach(function (k) { if (!isWb(k)) out.push(k); });
+      Object.keys(S.box || {}).forEach(function (k) { if (isWb(k)) out.push(k); });
+    } else out = realKeys();
+    return out;
+  }
+  SP.getItem = function (k) {
+    if (S.sandbox && this === localStorage && isWb(k)) {
+      return Object.prototype.hasOwnProperty.call(S.box || {}, k) ? S.box[k] : null;
+    }
+    return orig.getItem.call(this, k);
+  };
+  SP.setItem = function (k, v) {
+    if (S.sandbox && this === localStorage && isWb(k)) { S.box[k] = String(v); return; }
+    return orig.setItem.call(this, k, v);
+  };
+  SP.removeItem = function (k) {
+    if (S.sandbox && this === localStorage && isWb(k)) { delete S.box[k]; return; }
+    return orig.removeItem.call(this, k);
+  };
+  SP.key = function (i) {
+    if (S.sandbox && this === localStorage) { var ks = visibleKeys(); return (i >= 0 && i < ks.length) ? ks[i] : null; }
+    return orig.key.call(this, i);
+  };
+  SP.clear = function () {
+    if (S.sandbox && this === localStorage) {
+      visibleKeys().forEach(function (k) { if (!isWb(k)) orig.removeItem.call(localStorage, k); });
+      S.box = {};
+      return;
+    }
+    return orig.clear.call(this);
+  };
+  Object.defineProperty(SP, 'length', {
+    configurable: true,
+    get: function () {
+      if (S.sandbox && this === localStorage) return visibleKeys().length;
+      return orig.length.get.call(this);
+    }
+  });
+  function snapshotReal() {
+    var snap = {};
+    realKeys().forEach(function (k) { if (isWb(k)) snap[k] = orig.getItem.call(localStorage, k); });
+    return snap;
+  }
+  function refreshViews() {
+    var t0 = performance.now();
+    try { if (window.WB_FLOW && WB_FLOW.refreshAll) WB_FLOW.refreshAll(); } catch (e) { addLog('ERROR', 'refreshAll: ' + e.message); }
+    try { if (window.WB_P2 && WB_P2.reload) WB_P2.reload(); } catch (e) { addLog('ERROR', 'P2.reload: ' + e.message); }
+    try { if (window.WB_LIBRARY && WB_LIBRARY.reload) WB_LIBRARY.reload(); } catch (e) {}
+    try { if (window.WB_ASSISTANT && WB_ASSISTANT.reload) WB_ASSISTANT.reload(); } catch (e) {}
+    try { if (window.WB_P10 && WB_P10.refreshBg) WB_P10.refreshBg(); } catch (e) {}
+    S.renderMs = Math.round((performance.now() - t0) * 100) / 100;
+    if (S.debug) { renderStore(); renderEnv(); }
+  }
+  function enterSandbox(force) {
+    if (!S.sandbox || force) {
+      if (!S.realSnapshot || force) S.realSnapshot = snapshotReal();
+      S.box = {};
+      Object.keys(S.realSnapshot).forEach(function (k) { S.box[k] = S.realSnapshot[k]; });
+      S.sandbox = true;
+      S.dateOffset = 0;
+    }
+    document.body.classList.add('wb-sandbox-on');
+    updateSandboxUI();
+    refreshViews();
+  }
+  function exitSandbox() {
+    S.sandbox = false; S.box = null; S.realSnapshot = null; S.dateOffset = 0;
+    document.body.classList.remove('wb-sandbox-on');
+    updateSandboxUI();
+    refreshViews();
+    toast('已恢复真实数据并退出模拟沙箱');
+  }
+  function updateSandboxUI() {
+    var tag = $('#dbg-sandbox-state');
+    if (tag) {
+      tag.textContent = S.sandbox ? '模拟沙箱（真实数据已隔离）' : '真实数据';
+      tag.className = 'dbg-sandbox-tag ' + (S.sandbox ? 'sim' : 'real');
+    }
+  }
+
+  /* ---------- 控制台与错误日志 ---------- */
+  function addLog(level, text) {
+    S.logs.push({ level: level, text: String(text), at: new Date().toLocaleTimeString() });
+    if (S.logs.length > MAX_LOGS) S.logs.splice(0, S.logs.length - MAX_LOGS);
+    renderLog();
+  }
+  function renderLog() {
+    var box = $('#dbg-log'); if (!box) return;
+    box.textContent = '';
+    S.logs.forEach(function (r) {
+      var d = el('div', 'lvl-' + r.level.toLowerCase(), '[' + r.at + '] ' + r.level + ' ' + r.text);
+      box.appendChild(d);
+    });
+    box.scrollTop = box.scrollHeight;
+    var cnt = $('#dbg-log-count'); if (cnt) cnt.textContent = S.logs.length + ' 条';
+  }
+  ['log', 'warn', 'error'].forEach(function (lv) {
+    var f = console[lv];
+    console[lv] = function () {
+      var args = Array.prototype.slice.call(arguments).map(fmtArg).join(' ');
+      addLog(lv.toUpperCase(), args);
+      return f.apply(console, arguments);
+    };
+  });
+  window.addEventListener('error', function (e) {
+    addLog('ERROR', (e.message || 'Script error') + (e.filename ? ' @ ' + e.filename + ':' + e.lineno : ''));
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    addLog('ERROR', 'Unhandled rejection: ' + fmtArg(e.reason));
+  });
+
+  /* ---------- 动态 Canvas 代码/单词流（身份校准 + 调试背景） ---------- */
+  var GLYPHS = '01010101ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz{}[]<>/=+-*:;_$#memorywordlexicon';
+  var WORDS = ['memory', 'lexicon', 'recall', 'syntax', 'signal', 'kernel', 'echo', 'trace', 'flow', 'core', 'delta', 'node'];
+  var streams = {};
+  function setupStream(canvas, opt) {
+    var ctx = canvas.getContext('2d'), w = window.innerWidth, h = window.innerHeight;
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var step = opt.step, cols = Math.ceil(w / step), drops = [];
+    for (var i = 0; i < cols; i++) {
+      drops.push({
+        y: -Math.random() * h, speed: (opt.minSpeed + Math.random() * opt.speedRange),
+        len: 6 + Math.floor(Math.random() * 16), seed: Math.random() * 100,
+        bright: Math.random() < .18
+      });
+    }
+    var particles = [];
+    for (var p = 0; p < opt.particles; p++) {
+      particles.push({ x: Math.random() * w, p: Math.random() * Math.PI * 2, sp: .4 + Math.random() * 1.1, r: .6 + Math.random() * 1.6 });
+    }
+    return { canvas: canvas, ctx: ctx, w: w, h: h, dpr: dpr, step: step, cols: cols, drops: drops, particles: particles, opt: opt, tick: 0 };
+  }
+  function drawStream(st, running) {
+    var ctx = st.ctx, w = st.w, h = st.h, opt = st.opt;
+    ctx.fillStyle = opt.trail;
+    ctx.fillRect(0, 0, w, h);
+    ctx.font = opt.font;
+    ctx.textBaseline = 'top';
+    st.tick++;
+    for (var i = 0; i < st.drops.length; i++) {
+      var d = st.drops[i], x = i * st.step + 2;
+      if (running) d.y += d.speed;
+      if (d.y - d.len * st.step > h) { d.y = -Math.random() * 120; d.speed = opt.minSpeed + Math.random() * opt.speedRange; }
+      for (var j = 0; j < d.len; j++) {
+        var y = d.y - j * st.step;
+        if (y < -st.step || y > h) continue;
+        var code = Math.floor((Math.abs(Math.sin(st.tick * .06 + d.seed + j * 3.7)) * 9999) + st.tick * (j + 1) * .13);
+        var ch = (j === 0 && d.bright && (st.tick % 5 === 0))
+          ? WORDS[Math.floor(Math.abs(Math.sin(d.seed + st.tick * .01)) * WORDS.length)]
+          : GLYPHS.charAt(code % GLYPHS.length);
+        if (j === 0) { ctx.fillStyle = opt.head; ctx.shadowBlur = opt.glow; ctx.shadowColor = opt.head; }
+        else { ctx.fillStyle = d.bright ? opt.green : opt.blue; ctx.shadowBlur = j < 3 ? opt.glow * .5 : 0; }
+        ctx.globalAlpha = Math.max(.05, 1 - j / d.len) * (opt.alpha || 1);
+        ctx.fillText(ch, x, y);
+      }
+    }
+    ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+    // 底部灰白/青蓝粒子波浪涌动（参考图 3）
+    var base = h * .84;
+    for (var p = 0; p < st.particles.length; p++) {
+      var q = st.particles[p];
+      if (running) q.p += .018 * q.sp;
+      var px = q.x + Math.sin(q.p) * 14;
+      var py = base - Math.sin(q.x * .008 + q.p * .7) * (h * .12) - Math.abs(Math.cos(q.x * .013 + q.p)) * 18;
+      ctx.fillStyle = p % 3 === 0 ? opt.waveHi : opt.waveLo;
+      ctx.globalAlpha = .18 + .45 * (0.5 + 0.5 * Math.sin(q.p * 2));
+      ctx.beginPath(); ctx.arc(px, py, q.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  function startStreams() {
+    var cal = $('#debug-stream'), fx = $('#debug-fx-canvas');
+    if (cal && !streams.cal) streams.cal = setupStream(cal, {
+      step: 18, font: '13px monospace', minSpeed: 1.8, speedRange: 4.2, particles: 90,
+      trail: 'rgba(2,8,16,.16)', green: '#17f29a', blue: '#199be8', head: '#c8fff1',
+      waveHi: '#dff6ff', waveLo: '#48b9ff', glow: 10, alpha: 1
+    });
+    if (fx && !streams.fx) streams.fx = setupStream(fx, {
+      step: 28, font: '11px monospace', minSpeed: .6, speedRange: 1.8, particles: 35,
+      trail: 'rgba(2,8,16,.08)', green: '#17f29a', blue: '#199be8', head: '#c8fff1',
+      waveHi: '#dff6ff', waveLo: '#48b9ff', glow: 4, alpha: .65
+    });
+    if (!S.raf) S.raf = requestAnimationFrame(loop);
+  }
+  function loop(ts) {
+    var calOpen = $('#debug-cal-mask').classList.contains('open');
+    var anim = !(window.WB_P9 && window.WB_P9.cfg && window.WB_P9.cfg().animEnabled === false);
+    if (calOpen && streams.cal) drawStream(streams.cal, anim);
+    if (S.debug && !calOpen && streams.fx) drawStream(streams.fx, anim);
+    if (S.lastTick) {
+      S.frameMs = S.frameMs * .85 + (ts - S.lastTick) * .15;
+      S.frames++;
+      if (ts - S.lastFpsAt >= 600) { S.fps = Math.round(S.frames * 1000 / (ts - S.lastFpsAt)); S.frames = 0; S.lastFpsAt = ts; renderEnv(); }
+    }
+    S.lastTick = ts;
+    if (S.debug || calOpen) S.raf = requestAnimationFrame(loop);
+    else { S.raf = 0; S.lastTick = 0; }
+  }
+  window.addEventListener('resize', function () {
+    streams.cal = null; streams.fx = null;
+    if ($('#debug-cal-mask').classList.contains('open') || S.debug) startStreams();
+  });
+
+  /* ---------- 身份校准 ---------- */
+  function openCalibration() {
+    var m = $('#debug-cal-mask');
+    m.classList.add('open'); m.classList.remove('glitch');
+    $('#debug-cal-err').classList.remove('show');
+    $('#debug-cal-input').value = '';
+    startStreams();
+    setTimeout(function () { $('#debug-cal-input').focus(); }, 40);
+  }
+  function closeCalibration() { $('#debug-cal-mask').classList.remove('open', 'glitch'); $('#debug-cal-err').classList.remove('show'); }
+  function submitCalibration() {
+    var v = ($('#debug-cal-input').value || '').trim();
+    if (v === CAL_CODE) {
+      S.verified = true;
+      closeCalibration();
+      enterSandbox(true);
+      goTab('debug');
+      renderWorkbench();
+      toast('身份校准通过 · 已进入内核调试域');
+    } else {
+      S.verified = false;
+      var m = $('#debug-cal-mask'), err = $('#debug-cal-err');
+      err.classList.add('show');
+      m.classList.remove('glitch'); void m.offsetWidth; m.classList.add('glitch');
+      setTimeout(function () { m.classList.remove('glitch'); err.classList.remove('show'); }, 2000);
+      addLog('WARN', '身份核验失败，封锁等级提升');
+      $('#debug-cal-input').focus();
+    }
+  }
+  function goTab(name) { var t = $('.tab[data-tab="' + name + '"]'); if (t) t.click(); }
+  function setDebug(on) {
+    S.debug = !!on;
+    if (!S.debug) {
+      S.verified = false;
+      closeCalibration();
+      if (S.sandbox) exitSandbox();
+      try { if (window.WB_P1 && WB_P1.isBulkMode && WB_P1.isBulkMode()) WB_P1.setBulkMode(false); } catch (e) {}
+    }
+    document.body.classList.toggle('wb-debug-on', S.debug);
+    var b = $('#btn-debug-toggle'); if (b) b.textContent = S.debug ? '关闭调试模式' : '开启调试模式';
+    injectFeatureButtons();
+    if (S.debug) { startStreams(); renderWorkbench(); }
+    else { streams.fx = null; if (S.raf) { cancelAnimationFrame(S.raf); S.raf = 0; S.lastTick = 0; } }
+  }
+
+  /* ---------- 功能级调试按钮与模拟用户测试 ---------- */
+  function makeDebugBtn(feature) {
+    var b = el('button', 'btn dbg-mini dbg-only', '调试');
+    b.type = 'button'; b.dataset.debugFeature = feature; b.title = '在沙箱中模拟此功能';
+    b.addEventListener('click', function () { startFeatureSim(feature); });
+    return b;
+  }
+  function featureSlot(host, where, feature) {
+    if (!host) return;
+    var slot = host.querySelector('.dbg-feature-slot');
+    if (!slot) { slot = el('div', 'dbg-feature-slot dbg-only-block'); slot.style.padding = '8px 0 0'; if (where === 'pre') host.insertBefore(slot, host.firstChild); else host.appendChild(slot); }
+    slot.textContent = '';
+    slot.appendChild(makeDebugBtn(feature));
+  }
+  function injectFeatureButtons() {
+    $$('[data-debug-feature]').forEach(function (n) { n.remove(); });
+    $$('.dbg-feature-slot').forEach(function (n) { n.remove(); });
+    if (!S.debug) return;
+    var ha = $('.study-head-actions'); if (ha) ha.appendChild(makeDebugBtn('study'));
+    featureSlot($('#tab-review'), 'pre', 'review');
+    featureSlot($('#tab-stats'), 'pre', 'stats');
+    var sideOpen = $('#btn-side-open');
+    if (sideOpen && sideOpen.parentNode) sideOpen.parentNode.appendChild(makeDebugBtn('addword'));
+    var aiHead = $('#ai-drawer .ai-head-actions');
+    if (aiHead) aiHead.appendChild(makeDebugBtn('ai'));
+  }
+  function mockWords(n, status, due) {
+    var today = todayStr(), words = {}, samples = [
+      ['simulus', 'n. 模拟刺激；测试信号', 'The simulus triggered a memory wave.'],
+      ['kernely', 'n. 核心节点；校准点', 'We reached the kernely of the lexicon.'],
+      ['echora', 'n. 回声阵列；复现轨迹', 'The echora stayed active overnight.'],
+      ['fluxion', 'n. 流动；词流变化', 'A quiet fluxion crossed the screen.'],
+      ['mnemora', 'n. 记忆矩阵；存储层', 'The mnemora kept every review log.'],
+      ['signalex', 'n. 信号样本；检测项', 'Each signalex passed the recall gate.'],
+      ['traceon', 'n. 追踪单元；锚点', 'A traceon marked the source sentence.'],
+      ['lexicona', 'n. 词库分片；索引', 'The lexicona loaded in one fragment.']
+    ];
+    for (var i = 0; i < n; i++) {
+      var sp = samples[i % samples.length], id = sp[0];
+      var st = status || 'unmastered';
+      var sched = window.WB_FLOW ? WB_FLOW.makeSched('low', today, 1) : { track: 'low', stepIndex: 0, dueDate: due || today, reviewsDone: 0, lapses: 1 };
+      sched.dueDate = due || today;
+      if (st === 'reinforce' || st === 'mastered') sched.dueDate = due || today;
+      words[id] = {
+        id: id, meaning: sp[1], tier: 'low', addCount: 1, firstAddedAt: today, lastAddedAt: today,
+        sources: [{ passageId: 'sim', sentenceText: sp[2], wordStart: sp[2].indexOf(id), wordEnd: sp[2].indexOf(id) + id.length, addedAt: today }],
+        mastered: st === 'mastered' || st === 'graduated', status: st, sched: sched
+      };
+    }
+    return words;
+  }
+  function simOut(msg) {
+    var box = $('#dbg-sim-out'); if (!box) return;
+    box.appendChild(el('div', '', '[' + todayStr() + '] ' + msg));
+    box.scrollTop = box.scrollHeight;
+  }
+  function startFeatureSim(feature) {
+    if (!S.verified) { openCalibration(); return; }
+    var active = $('.tab.active');
+    S.beforeSimTab = active ? active.dataset.tab : '';
+    enterSandbox(true);
+    S.dateOffset = 0;
+    var box = $('#dbg-sim-out'); if (box) box.textContent = '';
+    var today = todayStr();
+    try {
+      if (feature === 'study') {
+        var w = mockWords(5, 'unmastered', today);
+        localStorage.setItem('wb:words', JSON.stringify(w));
+        localStorage.removeItem('wb:units');
+        refreshViews();
+        var u = window.WB_P2 ? WB_P2.createUnit(5) : null;
+        goTab('study');
+        simOut('已生成 5 个模拟未掌握词并开启新学习：' + (u ? u.id : '无单元'));
+      } else if (feature === 'review') {
+        var w2 = mockWords(5, 'reinforce', addDays(today, -2));
+        localStorage.setItem('wb:words', JSON.stringify(w2));
+        var u2 = JSON.parse(localStorage.getItem('wb:units') || '{}');
+        u2.antiSession = null;
+        localStorage.setItem('wb:units', JSON.stringify(u2));
+        refreshViews();
+        goTab('review');
+        simOut('已注入 5 个逾期模拟待强化词，进入抗遗忘预览');
+      } else if (feature === 'stats') {
+        var log = {}, words = JSON.parse(localStorage.getItem('wb:words') || '{}');
+        Object.keys(words).forEach(function (id) { if (log[id]) return; });
+        for (var i = 0; i < 14; i++) {
+          var day = addDays(today, -i);
+          log[day] = { reviewedWordIds: ['simulus', 'kernely', 'echora'].slice(0, 1 + i % 3) };
+        }
+        localStorage.setItem('wb:reviewLog', JSON.stringify(log));
+        refreshViews();
+        goTab('stats');
+        simOut('已注入 14 天模拟复习记录，用于生成统计与曲线');
+      } else if (feature === 'addword') {
+        goTab('read');
+        var input = $('#article-input');
+        var text = 'The simulus crossed the kernely while the mnemora kept a quiet echora.';
+        if (input && !input.value) input.value = text;
+        if (window.WB_P1 && WB_P1.addWord) WB_P1.addWord('simulus', text, 4, 11);
+        simOut('已向沙箱加入模拟生词 simulus（含来源句）');
+      } else if (feature === 'ai') {
+        var hist = JSON.parse(localStorage.getItem('wb:assistant') || '[]');
+        hist.push({ role: 'user', content: '模拟测试：如何开始一轮背词？', at: today });
+        hist.push({ role: 'assistant', content: '模拟回复：进入「背词」页，选择词数或手动勾选 1–15 词，点「开始背词」即可按序列学习并完成随机检测。', at: today });
+        localStorage.setItem('wb:assistant', JSON.stringify(hist.slice(-20)));
+        refreshViews();
+        if (window.WB_ASSISTANT) WB_ASSISTANT.open();
+        simOut('已向沙箱注入 AI 模拟对话（不发起任何网络请求）');
+      }
+      toast('调试模拟已启动 · 真实数据已隔离，可随时点顶部退出');
+    } catch (e) {
+      addLog('ERROR', '模拟 ' + feature + ' 失败：' + e.message);
+      simOut('模拟失败：' + e.message);
+    }
+  }
+
+  /* ---------- 08 工作台渲染 ---------- */
+  function downloadJSON(name, obj) {
+    var blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(a.href);
+  }
+  function keyStat(k, raw) {
+    var n = 0, extra = '';
+    try {
+      var v = JSON.parse(raw);
+      if (Array.isArray(v)) n = v.length;
+      else if (v && typeof v === 'object') {
+        n = Object.keys(v).length;
+        if (k === 'wb:units') {
+          extra = ' · 单元 ' + ((v.units || []).length) + ' · 活动 ' + (v.activeUnitId || '无');
+          if (v.antiSession) extra += ' · 抗遗忘 ' + v.antiSession.phase;
+        } else if (k === 'wb:reviewLog') {
+          extra = ' · 天数 ' + n;
+        } else if (k === 'wb:library') {
+          extra = ' · 自建文章 ' + ((v.customArticles || []).length) + ' · 目录 ' + ((v.folders || []).length);
+        }
+      }
+    } catch (e) { n = 1; }
+    return n + ' 项' + extra;
+  }
+  function renderStore() {
+    var box = $('#dbg-keys'); if (!box) return;
+    box.textContent = '';
+    var keys = visibleKeys().filter(isWb);
+    keys.forEach(function (k) {
+      var raw = localStorage.getItem(k) || '';
+      var d = el('div', 'dbg-key' + (S.selectedKey === k ? ' on' : ''));
+      d.appendChild(el('span', '', k));
+      d.appendChild(el('span', '', keyStat(k, raw) + ' · ' + raw.length + 'B'));
+      d.addEventListener('click', function () { S.selectedKey = k; $('#dbg-json').value = raw; renderStore(); });
+      box.appendChild(d);
+    });
+    if (!keys.length) box.appendChild(el('div', 'dbg-note', '暂无 wb:* 键'));
+    if (S.selectedKey && keys.indexOf(S.selectedKey) >= 0 && $('#dbg-json').value === '') {
+      $('#dbg-json').value = localStorage.getItem(S.selectedKey) || '';
+    }
+  }
+  function simSnapshot() {
+    var data = {};
+    visibleKeys().filter(isWb).forEach(function (k) { data[k] = stripSecrets(JSON.parse(localStorage.getItem(k) || 'null')); });
+    return { schemaVersion: 1, exportedAt: todayStr(), sandbox: S.sandbox, data: data };
+  }
+  function stripSecrets(v) {
+    if (!v || typeof v !== 'object') return v;
+    if (Array.isArray(v)) return v.map(stripSecrets);
+    var out = {};
+    Object.keys(v).forEach(function (k) {
+      if (/^(apiKey|api_key|assistantKey|token|secret)$/i.test(k)) return;
+      out[k] = stripSecrets(v[k]);
+    });
+    return out;
+  }
+  function renderEnv() {
+    var box = $('#dbg-env'); if (!box) return;
+    var cfg = window.WB_P9 && WB_P9.cfg ? WB_P9.cfg() : {};
+    var bytes = 0;
+    visibleKeys().forEach(function (k) { bytes += (localStorage.getItem(k) || '').length; });
+    var manifest = (window.WB_ECDICT_MANIFEST && window.WB_ECDICT_MANIFEST.shards) || {};
+    var loaded = (window.WB_ECDICT_SHARDS && typeof window.WB_ECDICT_SHARDS === 'object') ? Object.keys(window.WB_ECDICT_SHARDS) : [];
+    var items = [
+      ['视口', window.innerWidth + ' × ' + window.innerHeight],
+      ['主题 / 动画', (cfg.theme || 'light') + ' / ' + (cfg.animEnabled === false ? '关' : '开')],
+      ['模拟日期', todayStr() + (S.dateOffset ? ' (偏移 ' + S.dateOffset + ' 天)' : '')],
+      ['wb:* 占用', bytes + ' 字符'],
+      ['渲染耗时', S.renderMs + ' ms'],
+      ['字典分片', loaded.length + ' / ' + Object.keys(manifest).length + ' 已加载'],
+      ['FPS / 帧耗时', S.fps + ' / ' + Math.round(S.frameMs) + ' ms']
+    ];
+    box.textContent = '';
+    items.forEach(function (it) {
+      var d = el('div'); d.appendChild(document.createTextNode(it[0])); d.appendChild(el('b', '', it[1])); box.appendChild(d);
+    });
+    var p = $('#dbg-perf');
+    if (p) p.textContent = 'FPS ' + S.fps + ' · 帧耗时 ' + Math.round(S.frameMs) + ' ms · 最近全量刷新 ' + S.renderMs + ' ms';
+  }
+  function renderWorkbench() { updateSandboxUI(); renderStore(); renderLog(); renderEnv(); }
+
+  /* ---------- DOM 检查器 ---------- */
+  function inspectEl(node) {
+    if (!node || node.nodeType !== 1) { $('#dbg-dom-out').textContent = '未找到元素'; return; }
+    S.pickEl = node;
+    var r = node.getBoundingClientRect();
+    var text = (node.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 80);
+    var info = 'TAG: ' + node.tagName.toLowerCase() + '\nID: ' + (node.id || '(无)') +
+      '\nCLASS: ' + (node.className || '(无)') + '\nRECT: ' + Math.round(r.width) + '×' + Math.round(r.height) +
+      ' @ ' + Math.round(r.left) + ',' + Math.round(r.top) + '\nTEXT: ' + text;
+    $('#dbg-dom-out').textContent = info;
+    var old = $('.debug-pick-outline'); if (old) old.remove();
+    var ov = el('div', 'debug-pick-outline');
+    ov.style.left = r.left + 'px'; ov.style.top = r.top + 'px';
+    ov.style.width = r.width + 'px'; ov.style.height = r.height + 'px';
+    document.body.appendChild(ov);
+    setTimeout(function () { if (ov.parentNode) ov.remove(); }, 2600);
+  }
+  function stopPicking() {
+    S.picking = false;
+    document.body.classList.remove('wb-picking');
+    var hint = $('#debug-pick-hint'); if (hint) hint.style.display = 'none';
+  }
+  function startPicking() {
+    S.picking = true;
+    document.body.classList.add('wb-picking');
+    $('#debug-pick-hint').style.display = 'block';
+  }
+
+  /* ---------- 事件绑定 ---------- */
+  function bind() {
+    var bt = $('#btn-debug-toggle');
+    if (bt) bt.addEventListener('click', function () { setDebug(!S.debug); });
+    document.addEventListener('click', function (e) {
+      var tab = e.target.closest('.tab[data-tab="debug"]');
+      if (tab && !S.verified) { e.preventDefault(); e.stopPropagation(); openCalibration(); return; }
+      if (tab && S.verified) setTimeout(renderWorkbench, 0);
+      if (S.picking) {
+        e.preventDefault(); e.stopPropagation();
+        inspectEl(e.target); stopPicking();
+      }
+    }, true);
+    $('#debug-cal-ok').addEventListener('click', submitCalibration);
+    $('#debug-cal-back').addEventListener('click', closeCalibration);
+    $('#debug-cal-input').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); submitCalibration(); }
+      if (e.key === 'Escape') closeCalibration();
+    });
+    $('#btn-debug-exit-sim').addEventListener('click', function () {
+      if (S.sandbox) {
+        var back = S.beforeSimTab;
+        exitSandbox();
+        if (back) goTab(back);
+      } else toast('当前未处于模拟沙箱');
+    });
+    $('#dbg-sandbox-enter').addEventListener('click', function () { enterSandbox(true); toast('模拟沙箱已启用'); });
+    $('#dbg-sandbox-exit').addEventListener('click', exitSandbox);
+    $('#dbg-snap-export').addEventListener('click', function () { downloadJSON('wb-debug-snapshot-' + todayStr() + '.json', simSnapshot()); toast('已导出沙箱快照'); });
+    $('#dbg-snap-file').addEventListener('change', function () {
+      var f = this.files && this.files[0]; if (!f) return;
+      var rd = new FileReader();
+      rd.onload = function () {
+        try {
+          var p = JSON.parse(String(rd.result)), d = p && p.data ? p.data : p;
+          if (!d || typeof d !== 'object') throw new Error('格式错误');
+          if (!S.sandbox) enterSandbox(true);
+          Object.keys(d).filter(isWb).forEach(function (k) { localStorage.setItem(k, JSON.stringify(stripSecrets(d[k]))); });
+          refreshViews(); refreshViews();
+          toast('已导入沙箱快照');
+        } catch (err) { toast('导入沙箱快照失败：' + err.message); }
+      };
+      rd.readAsText(f, 'UTF-8'); this.value = '';
+    });
+    $('#dbg-snap-import').addEventListener('click', function () { $('#dbg-snap-file').click(); });
+    $('#dbg-store-refresh').addEventListener('click', function () { renderStore(); renderEnv(); });
+    $('#dbg-store-apply').addEventListener('click', function () {
+      if (!S.selectedKey) { toast('请先选择一个 wb:* 键'); return; }
+      var txt = $('#dbg-json').value;
+      try { JSON.parse(txt); } catch (e) { toast('JSON 格式错误：' + e.message); return; }
+      if (!window.confirm('确定写入 ' + S.selectedKey + '？' + (S.sandbox ? '（仅写入模拟沙箱）' : '（将修改真实数据，建议先导出备份）'))) return;
+      localStorage.setItem(S.selectedKey, txt);
+      refreshViews();
+      toast('已写入 ' + S.selectedKey + ' 并刷新渲染');
+    });
+    $('#dbg-store-copy').addEventListener('click', function () {
+      var t = $('#dbg-json'); t.select();
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.value).then(function () { toast('已复制 JSON'); });
+      else toast('已选中 JSON，请按 Ctrl+C');
+    });
+    $('#dbg-store-export').addEventListener('click', function () { downloadJSON('wb-store-' + todayStr() + '.json', simSnapshot()); toast('已导出存储快照'); });
+    $('#dbg-log-clear').addEventListener('click', function () { S.logs = []; renderLog(); });
+    $('#dbg-log-copy').addEventListener('click', function () {
+      var txt = S.logs.map(function (r) { return '[' + r.at + '] ' + r.level + ' ' + r.text; }).join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { toast('已复制日志'); });
+      else toast('日志共 ' + S.logs.length + ' 条');
+    });
+    $('#dbg-date-input').value = todayStr();
+    $('#dbg-date-plus1').addEventListener('click', function () {
+      S.dateOffset += 1;
+      $('#dbg-date-input').value = todayStr();
+      refreshViews(); simOut('模拟日期推进 +1 天 → ' + todayStr());
+    });
+    $('#dbg-date-set').addEventListener('click', function () {
+      var v = $('#dbg-date-input').value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(v || '')) { simOut('请输入 YYYY-MM-DD 日期'); return; }
+      var diff = Math.round((new Date(v + 'T00:00:00').getTime() - new Date(nativeToday() + 'T00:00:00').getTime()) / 86400000);
+      S.dateOffset = diff;
+      $('#dbg-date-input').value = todayStr();
+      refreshViews(); simOut('模拟日期设为 ' + todayStr());
+    });
+    $('#dbg-date-reset').addEventListener('click', function () { S.dateOffset = 0; $('#dbg-date-input').value = todayStr(); refreshViews(); simOut('已恢复真实日期 ' + todayStr()); });
+    $('#dbg-recalibrate').addEventListener('click', function () {
+      var n = 0;
+      try { if (window.WB_P4 && WB_P4.recalibrate) n = WB_P4.recalibrate(); } catch (e) { simOut('重算失败：' + e.message); }
+      refreshViews(); simOut('强制排期重算完成，变更 ' + n + ' 词，已刷新今日复习');
+    });
+    $('#dbg-word-add').addEventListener('click', function () {
+      var id = ($('#dbg-word-input').value || '').trim().toLowerCase();
+      if (!id) { simOut('请输入词条'); return; }
+      var words = JSON.parse(localStorage.getItem('wb:words') || '{}');
+      if (words[id]) { delete words[id]; simOut('已从当前视图删除词条 ' + id); }
+      else {
+        words[id] = {
+          id: id, meaning: '模拟释义 · ' + id, tier: 'low', addCount: 1,
+          firstAddedAt: todayStr(), lastAddedAt: todayStr(),
+          sources: [{ passageId: 'sim', sentenceText: 'We reviewed ' + id + ' today.', wordStart: 13, wordEnd: 13 + id.length, addedAt: todayStr() }],
+          mastered: false, status: 'unmastered',
+          sched: window.WB_FLOW ? WB_FLOW.makeSched('low', todayStr(), 1) : { track: 'low', stepIndex: 0, dueDate: addDays(todayStr(), 1) }
+        };
+        simOut('已新增模拟词条 ' + id);
+      }
+      localStorage.setItem('wb:words', JSON.stringify(words));
+      refreshViews();
+    });
+    $('#dbg-word-due').addEventListener('click', function () {
+      var id = ($('#dbg-word-input').value || '').trim().toLowerCase(), due = ($('#dbg-due-input').value || '').trim();
+      if (!id || !/^\d{4}-\d{2}-\d{2}$/.test(due)) { simOut('需填写词条与 YYYY-MM-DD 到期日'); return; }
+      var words = JSON.parse(localStorage.getItem('wb:words') || '{}');
+      if (!words[id]) { simOut('词条不存在：' + id); return; }
+      words[id].sched = words[id].sched || {}; words[id].sched.dueDate = due;
+      localStorage.setItem('wb:words', JSON.stringify(words));
+      refreshViews(); simOut(id + ' dueDate 已设为 ' + due);
+    });
+    $('#dbg-lookup').addEventListener('click', function () {
+      var w = ($('#dbg-word-input').value || '').trim().toLowerCase() || 'memory';
+      if (!window.WB_DICT || !WB_DICT.lookupAsync) { simOut('词典模块未就绪'); return; }
+      WB_DICT.lookupAsync(w, { ignoreStored: true }).then(function (res) {
+        simOut('ECDICT 查词 ' + w + '：' + (res && res.meaning ? res.meaning : '未收录') + (res && res.source ? ' [' + res.source + ']' : ''));
+      });
+    });
+    $('#dbg-trans').addEventListener('click', function () {
+      var s = ($('#dbg-word-input').value || '').trim() || 'The simulus crossed the kernely.';
+      var cache = JSON.parse(localStorage.getItem('wb:transCache') || '{}');
+      cache[s] = '（模拟译文）' + s;
+      localStorage.setItem('wb:transCache', JSON.stringify(cache));
+      simOut('已写入模拟翻译缓存：' + s);
+    });
+    $('#dbg-theme').addEventListener('click', function () {
+      var cfg = window.WB_P9 && WB_P9.cfg ? WB_P9.cfg() : {};
+      var order = ['light', 'dark', 'eye'], next = order[(order.indexOf(cfg.theme) + 1) % order.length];
+      var s = JSON.parse(localStorage.getItem('wb:settings') || '{}'); s.theme = next;
+      localStorage.setItem('wb:settings', JSON.stringify(s));
+      if (window.WB_P9 && WB_P9.applySettings) WB_P9.applySettings(); else refreshViews();
+      simOut('主题切换为 ' + next);
+    });
+    $('#dbg-anim').addEventListener('click', function () {
+      var s = JSON.parse(localStorage.getItem('wb:settings') || '{}');
+      s.animEnabled = s.animEnabled === false;
+      localStorage.setItem('wb:settings', JSON.stringify(s));
+      if (window.WB_P9 && WB_P9.applySettings) WB_P9.applySettings(); else refreshViews();
+      simOut('动画开关：' + (s.animEnabled ? '开' : '关'));
+    });
+    $('#dbg-ai').addEventListener('click', function () {
+      var hist = JSON.parse(localStorage.getItem('wb:assistant') || '[]');
+      hist.push({ role: 'user', content: '调试模拟：给我一份今日复习步骤', at: todayStr() });
+      hist.push({ role: 'assistant', content: '1 打开「今日复习」查看预览；2 进入抗遗忘逐词核对释义；3 不过关词在结尾统一重测。[NAV:review]', at: todayStr() });
+      localStorage.setItem('wb:assistant', JSON.stringify(hist.slice(-20)));
+      try { if (window.WB_ASSISTANT && WB_ASSISTANT.reload) WB_ASSISTANT.reload(); } catch (e) {}
+      simOut('已注入 AI 模拟对话（沙箱，无外部请求）');
+    });
+    $('#dbg-export-test').addEventListener('click', function () {
+      var snap = simSnapshot();
+      simOut('导出测试：' + Object.keys(snap.data).length + ' 个 wb:* 键，已排除 API Key；打印样式：A4 媒体查询已就绪');
+      toast('导出 / 打印测试已记录在模拟输出');
+    });
+    $('#dbg-refresh').addEventListener('click', function () { refreshViews(); simOut('已刷新全部渲染'); });
+    $('#dbg-select').addEventListener('click', function () {
+      var sel = ($('#dbg-selector').value || '').trim();
+      if (!sel) { simOut('请输入 CSS selector'); return; }
+      try { inspectEl($(sel)); } catch (e) { $('#dbg-dom-out').textContent = '选择器无效：' + e.message; }
+    });
+    $('#dbg-pick').addEventListener('click', function () { if (S.picking) stopPicking(); else startPicking(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && S.picking) stopPicking();
+    });
+    var bulkBtn = $('#btn-vocab-bulk');
+    if (bulkBtn) bulkBtn.addEventListener('click', function () {
+      if (!window.WB_P1 || !WB_P1.setBulkMode) return;
+      var on = !WB_P1.isBulkMode();
+      WB_P1.setBulkMode(on);
+      bulkBtn.textContent = on ? '退出批量转移' : '编辑 / 批量转移';
+      toast(on ? '已开启批量转移：勾选单词后选择目标分类' : '已退出批量转移');
+    });
+  }
+  bind();
+  window.WB_DEBUG = {
+    toggle: setDebug, isDebug: function () { return S.debug; }, isVerified: function () { return S.verified; },
+    isSandbox: function () { return S.sandbox; }, enterSandbox: enterSandbox, exitSandbox: exitSandbox,
+    setDateOffset: function (n) { S.dateOffset = Number(n) || 0; refreshViews(); },
+    dateOffset: function () { return S.dateOffset; }, refresh: refreshViews,
+    snapshot: simSnapshot, startSim: startFeatureSim, calibrate: submitCalibration,
+    rawGet: function (k) { return orig.getItem.call(localStorage, k); },
+    rawKeys: function () { return realKeys().filter(isWb); },
+    setBulkMode: function (on) {
+      if (window.WB_P1 && WB_P1.setBulkMode) WB_P1.setBulkMode(on);
+      var b = $('#btn-vocab-bulk'); if (b) b.textContent = on ? '退出批量转移' : '编辑 / 批量转移';
+    },
+    getBulkPicked: function () { return window.WB_P1 && WB_P1.isBulkMode ? WB_P1.isBulkMode() : false; }
   };
 })();
 </script>
