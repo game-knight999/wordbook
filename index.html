@@ -1755,8 +1755,58 @@
 <script src="dict.js"></script>
 <script src="dict/manifest.js"></script>
 <script src="articles/pack.js"></script>
-<script src="articles/pack_gk.js"></script>
-<script src="articles/pack_sim.js"></script>
+<script>
+/* 按需加载内置文章包（高考真题 / 各省模拟），不阻塞首屏渲染 */
+(function () {
+  'use strict';
+  var URLS = ['articles/pack_gk.js', 'articles/pack_sim.js'];
+  var state = 'idle'; // idle | loading | ready
+  var waiters = [];
+  function notify(ok) {
+    var list = waiters.slice(); waiters = [];
+    list.forEach(function (fn) { try { fn(ok); } catch (e) {} });
+  }
+  function inject(i, done) {
+    if (i >= URLS.length) { done(true); return; }
+    var s = document.createElement('script');
+    s.src = URLS[i];
+    s.async = false;
+    s.onload = function () { inject(i + 1, done); };
+    s.onerror = function () { done(false); };
+    document.head.appendChild(s);
+  }
+  function load(cb) {
+    if (typeof cb === 'function') waiters.push(cb);
+    if (state === 'ready') { notify(true); return; }
+    if (state === 'loading') return;
+    state = 'loading';
+    var cnt = document.getElementById('lib-article-count');
+    if (cnt) cnt.textContent = '（加载内置文章中…）';
+    inject(0, function (ok) {
+      state = ok ? 'ready' : 'idle';
+      if (ok) {
+        try {
+          if (window.WB_LIBRARY && typeof window.WB_LIBRARY.refreshBuiltin === 'function') window.WB_LIBRARY.refreshBuiltin();
+          else if (window.WB_LIBRARY && typeof window.WB_LIBRARY.reload === 'function') window.WB_LIBRARY.reload();
+        } catch (e) {}
+      } else {
+        var c = document.getElementById('lib-article-count');
+        if (c) c.textContent = '（内置文章加载失败，可重试）';
+        try { if (typeof window.toast === 'function') window.toast('内置文章加载失败，可重试'); } catch (e) {}
+      }
+      notify(ok);
+    });
+  }
+  window.WB_ARTICLE_PACKS = { load: load, status: function () { return state; }, urls: URLS };
+  document.addEventListener('DOMContentLoaded', function () {
+    var lib = window.WB_LIBRARY;
+    if (lib && typeof lib.open === 'function') {
+      var originalOpen = lib.open;
+      lib.open = function () { originalOpen(); load(); };
+    }
+  });
+})();
+</script>
 <script>
 /* ==================== P11：内置词典查询（window.WB_DICT） ==================== */
 /* 查词顺序：wb:words 已存释义 → dict/ 分片 → lemma 原型反查 → 简单词形规则 → dict.js 兜底 → 待补充 */
@@ -7796,9 +7846,18 @@
     }
   }
 
+  function refreshBuiltin() {
+    BUILTIN = Array.isArray(window.WB_BUILTIN_ARTICLES) ? window.WB_BUILTIN_ARTICLES : [];
+    BUILTIN_MAP = {};
+    BUILTIN.forEach(function (a) { if (a && typeof a.id === 'string') BUILTIN_MAP[a.id] = a; });
+    init();
+    render();
+  }
+
   window.WB_LIBRARY = {
     init: init,
     reload: function () { init(); render(); },
+    refreshBuiltin: refreshBuiltin,
     render: render,
     open: openPanel,
     close: closePanel,
