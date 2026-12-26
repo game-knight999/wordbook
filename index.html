@@ -4,6 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>词觉中枢 · 词汇记忆与抗遗忘中枢</title>
+<meta name="description" content="词觉中枢：英语阅读背词与抗遗忘学习工具。划词加入生词本，内置 ECDICT 分片词库与高考真题、各省模拟文章，5 词一组、16 步背词循环；纯前端运行，学习数据仅保存在本机浏览器。">
+<link rel="canonical" href="https://game-knight999.github.io/wordbook/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="词觉中枢">
+<meta property="og:title" content="词觉中枢 · 词汇记忆与抗遗忘中枢">
+<meta property="og:description" content="纯前端英语阅读背词与抗遗忘工具，内置词典与真题文章，学习数据只存本机浏览器。">
+<meta property="og:url" content="https://game-knight999.github.io/wordbook/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="词觉中枢 · 词汇记忆与抗遗忘中枢">
+<meta name="twitter:description" content="纯前端英语阅读背词与抗遗忘工具，学习数据只存本机浏览器。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
   :root {
     --bg: #f6f5f1;
@@ -1124,6 +1135,62 @@
     .date-title { background: #f4f6f3 !important; color: #172033 !important; }
     .export-title, .export-sub, .review-note { color: #555 !important; }
   }
+  </style>
+<style id="p17-style">
+  /* P17：站内 AI 助手（悬浮入口 / 抽屉 / 设置分区） */
+  #ai-fab {
+    position: fixed; right: 20px; bottom: 20px; z-index: 54;
+    min-width: 56px; min-height: 56px; padding: 0 16px; border-radius: 999px;
+    border: 1px solid var(--accent); background: var(--accent); color: #fff;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    box-shadow: 0 6px 22px rgba(0,0,0,.18);
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  #ai-fab:hover { filter: brightness(1.06); }
+  #ai-drawer {
+    position: fixed; right: 20px; bottom: 88px; z-index: 70;
+    width: min(390px, calc(100vw - 32px)); height: min(560px, calc(100vh - 120px));
+    display: flex; flex-direction: column; overflow: hidden;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: 0 14px 44px rgba(0,0,0,.2);
+  }
+  #ai-drawer[hidden] { display: none !important; }
+  .ai-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--input-bg); }
+  .ai-head strong { font-size: 15px; }
+  .ai-head-actions { display: flex; gap: 6px; }
+  .ai-head .btn { min-height: 34px; padding: 4px 10px; font-size: 12px; }
+  .ai-notice { margin: 0; padding: 9px 14px; font-size: 12px; color: var(--warn, #8a6d4b); background: var(--tag); border-bottom: 1px solid var(--line); }
+  .ai-notice[hidden] { display: none !important; }
+  .ai-notice button { margin-left: 6px; text-decoration: underline; color: var(--accent); background: none; border: none; cursor: pointer; font: inherit; }
+  .ai-msgs { flex: 1 1 auto; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .ai-msg { max-width: 94%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--input-bg); font-size: 13px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+  .ai-msg.user { align-self: flex-end; background: var(--accent-soft); border-color: var(--accent); }
+  .ai-msg.assistant { align-self: flex-start; }
+  .ai-navs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .ai-navs button { min-height: 30px; padding: 3px 9px; font-size: 12px; border: 1px solid var(--accent); border-radius: 6px; background: var(--accent-soft); color: var(--accent); cursor: pointer; }
+  .ai-plan-note { margin-top: 6px; font-size: 11px; color: var(--muted); }
+  .ai-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 14px 0; }
+  .ai-chips button { min-height: 30px; padding: 3px 9px; font-size: 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--muted); cursor: pointer; }
+  .ai-input-row { display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--line); background: var(--input-bg); }
+  .ai-input-row input { flex: 1 1 auto; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); font-size: 13px; }
+  .ai-input-row .btn { flex: none; }
+  .ai-set-box { margin-top: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--input-bg); }
+  .ai-set-warn { font-size: 12px; color: var(--warn, #8a6d4b); background: var(--tag); padding: 9px 11px; border-radius: 7px; line-height: 1.6; }
+  .ai-set-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .ai-set-field.wide { grid-column: 1 / -1; }
+  .ai-set-field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .ai-set-field input { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--input-bg); color: var(--ink); font-size: 13px; }
+  .ai-set-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+  .ai-set-status { font-size: 12px; color: var(--muted); }
+  .ai-export-focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (max-width: 768px) {
+    #ai-fab { right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); min-width: 52px; min-height: 52px; }
+    #ai-drawer { left: 0; right: 0; bottom: 0; width: auto; height: min(74vh, 620px); max-height: 74vh; border-radius: 14px 14px 0 0; }
+    .ai-set-fields { grid-template-columns: 1fr; }
+    .ai-set-box .btn, .ai-set-box input, .ai-set-box .switch-label,
+    #ai-drawer .btn, #ai-drawer input, #ai-drawer .ai-chips button, #ai-drawer .ai-navs button { min-height: 42px; }
+  }
+  @media print { #ai-fab, #ai-drawer { display: none !important; } }
 </style>
 </head>
 <body>
@@ -1303,6 +1370,7 @@
         <h2>生词本</h2>
         <span id="vocab-count">共 0 词</span>
       </div>
+      <div class="vocab-filters" id="vocab-filters"></div>
       <div class="vocab-list" id="vocab-list"></div>
     </div>
   </section>
@@ -1314,7 +1382,11 @@
         <div class="study-sub" id="study-sub"></div>
       </div>
       <div class="study-head-actions">
-        <button class="btn" id="btn-new-unit">重新生成单元</button>
+        <div class="study-count-box" id="study-count-box">
+          <label for="study-count">本次学习词数</label>
+          <select id="study-count"></select>
+        </div>
+        <button class="btn" id="btn-new-unit">重新开始</button>
       </div>
     </div>
     <div class="step-strip panel" id="step-strip"></div>
@@ -1380,6 +1452,24 @@
     <div class="set-sec panel" id="set-sec-06"><div class="set-sec-head"><span class="nav-no">06</span><h2>数据与备份</h2></div><div class="set-rows"></div></div>
     <div class="set-sec panel" id="set-sec-07"><div class="set-sec-head"><span class="nav-no">07</span><h2>快捷键（桌面端）</h2></div><div class="set-rows"></div></div>
     <div class="set-sec panel" id="set-sec-08"><div class="set-sec-head"><span class="nav-no">08</span><h2>关于</h2></div><div class="set-rows"></div></div>
+    <div class="set-sec panel" id="set-sec-09"><div class="set-sec-head"><span class="nav-no">09</span><h2>AI 助手</h2></div><div class="set-rows">
+      <div class="set-row"><div class="set-info"><div class="set-title">站内使用助手（可选，默认关闭）</div><div class="set-desc">自填 OpenAI 兼容 chat/completions 接口，帮助回答本网站使用问题与页面导航；不配置时完全离线可用，不发起任何请求。</div></div><div class="set-ctrl"><button class="btn" type="button" id="ai-open-panel">打开助手</button></div></div>
+      <div class="ai-set-box" id="ai-settings">
+        <div class="ai-set-warn">API Key 只存本机浏览器，不要提交到公开仓库，不要分享带 Key 的截图或导出文件。导出 JSON 备份会自动排除 API Key。</div>
+        <div class="ai-set-fields">
+          <div class="ai-set-field wide"><label for="ai-api-url">接口地址（OpenAI 兼容 chat/completions）</label><input type="text" id="ai-api-url" placeholder="https://api.openai.com/v1/chat/completions" autocomplete="off"></div>
+          <div class="ai-set-field"><label for="ai-model">模型</label><input type="text" id="ai-model" placeholder="gpt-4o-mini" autocomplete="off"></div>
+          <div class="ai-set-field"><label for="ai-api-key">API Key（只存本机）</label><input type="password" id="ai-api-key" placeholder="sk-..." autocomplete="off"></div>
+        </div>
+        <div class="ai-set-actions">
+          <label class="switch-label" for="ai-enabled"><input type="checkbox" id="ai-enabled"> 启用 AI 助手</label>
+          <label class="switch-label" for="ai-allow-summary"><input type="checkbox" id="ai-allow-summary" checked> 允许助手读取站内摘要用于规划</label>
+          <button class="btn primary" type="button" id="ai-save">保存设置</button>
+          <button class="btn" type="button" id="ai-clear-history">清空助手对话</button>
+          <span class="ai-set-status" id="ai-status">未配置 · 助手已关闭</span>
+        </div>
+      </div>
+    </div></div>
   </section>
 </div>
 
@@ -1500,6 +1590,29 @@
   </div>
 </div>
 
+<button class="btn" type="button" id="ai-fab" aria-label="打开 AI 助手" title="AI 助手">AI 助手</button>
+<div id="ai-drawer" hidden role="dialog" aria-label="站内 AI 助手">
+  <div class="ai-head"><strong>站内 AI 助手</strong><div class="ai-head-actions">
+    <button class="btn" type="button" id="ai-btn-clear">清空</button>
+    <button class="btn" type="button" id="ai-btn-settings">设置</button>
+    <button class="btn" type="button" id="ai-btn-close">收起</button>
+  </div></div>
+  <p class="ai-notice" id="ai-notice" hidden>请先在设置里配置 AI 接口并启用<button type="button" id="ai-notice-go">去设置</button></p>
+  <div class="ai-msgs" id="ai-msgs"></div>
+  <div class="ai-chips" id="ai-chips">
+    <button type="button" data-ai-q="第一次怎么用">第一次怎么用</button>
+    <button type="button" data-ai-q="怎么背词">怎么背词</button>
+    <button type="button" data-ai-q="怎么加入生词本">怎么加入生词本</button>
+    <button type="button" data-ai-q="怎么导出未来5天">怎么导出未来5天</button>
+    <button type="button" data-ai-q="怎么导出带去学校">怎么导出带去学校</button>
+    <button type="button" data-ai-q="根据我的学习数据生成今日学习计划">生成今日学习计划</button>
+  </div>
+  <form class="ai-input-row" id="ai-form">
+    <input type="text" id="ai-input" placeholder="问：怎么导出 / 怎么背词 / 生成计划" autocomplete="off">
+    <button class="btn primary" type="submit" id="ai-send">发送</button>
+  </form>
+</div>
+
 <style id="p11-style">
   /* P11：朗读按钮、音标、选词弹层释义、词典来源 */
   .speak-btn { white-space: nowrap; }
@@ -1589,6 +1702,50 @@
   }
   @media print {
     #lib-panel, #lib-modal, .lib-entry-row { display: none !important; }
+  }
+  /* P18：四类状态 / 过关不过关 / 来源句回忆与进度 */
+  .vocab-filters { display: flex; gap: 7px; flex-wrap: wrap; padding: 12px 18px; border-bottom: 1px solid var(--line); }
+  .vocab-filters .btn { padding: 5px 12px; font-size: 12px; }
+  .vocab-filters .btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .entry.status-mastered { opacity: .9; }
+  .entry.status-graduated { opacity: .78; }
+  .vocab-move { padding: 4px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--input-bg); color: var(--ink); font-size: 12px; max-width: 100%; }
+  .tag.st-unmastered { border-color: #d9d4c6; background: #f5f2e9; color: #7a6b47; }
+  .tag.st-reinforce { border-color: #dfc9c6; background: #f8eeec; color: #9b4d46; }
+  .tag.st-mastered { border-color: #c8d6d0; background: var(--accent-soft); color: var(--accent); }
+  .tag.st-graduated { border-color: #c8d1dc; background: #eef2f6; color: #4e6b86; }
+  .study-count-box { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .study-count-box label { font-size: 13px; color: var(--muted); }
+  .study-count-box select { min-height: 42px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--input-bg); color: var(--ink); font-size: 14px; }
+  .p18-target { background: #f6e3a8; color: #6b4b00; border-radius: 3px; padding: 0 2px; font-weight: 700; }
+  .p18-zh-hl { background: #d9eee4; color: #215e45; border-radius: 3px; padding: 0 2px; font-weight: 600; }
+  .p18-fail-flash { animation: p18Shake .32s ease; }
+  .ctx-sentence.flag { color: #9b4d46; }
+  .detect-meaning { font-size: 13px; color: var(--ink); margin: 4px 0 8px; line-height: 1.6; }
+  /* P18.2：手动选词生成单元 */
+  .manual-pick-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; justify-content: center; }
+  .manual-pick { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border: 1px solid var(--line); border-radius: 6px; background: var(--input-bg); font-size: 14px; cursor: pointer; min-height: 42px; }
+  .manual-pick input { width: 16px; height: 16px; accent-color: var(--accent); }
+  .manual-count { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+  @keyframes p18Shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+  .anti-bar { height: 8px; border-radius: 5px; background: var(--line); overflow: hidden; margin: 8px 0 16px; }
+  .anti-bar > i { display: block; height: 100%; background: var(--accent); transition: width .25s ease; }
+  .anti-preview-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 9px 12px; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .anti-preview-row:last-child { border-bottom: none; }
+  .anti-preview-word { font-family: Georgia, serif; font-size: 15px; font-weight: 600; min-width: 92px; }
+  .anti-modal-mask { position: fixed; inset: 0; z-index: 90; background: rgba(20,26,24,.45); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .anti-modal-mask[hidden] { display: none !important; }
+  .anti-modal-box { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; max-width: 420px; width: 100%; box-shadow: 0 10px 40px rgba(0,0,0,.2); }
+  .anti-modal-box h3 { margin: 0 0 8px; font-size: 16px; }
+  .anti-modal-box p { margin: 0 0 14px; font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .anti-modal-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+  @media (max-width: 768px) {
+    .vocab-filters { padding: 10px 14px; }
+    .vocab-filters .btn, .vocab-move, .study-count-box select, .anti-modal-actions .btn { min-height: 42px; }
+    .anti-preview-row { padding: 11px 12px; }
+  }
+  @media print {
+    .vocab-filters, .study-count-box, .anti-bar, .anti-modal-mask, .p18-target, .p18-zh-hl, .manual-pick-list, .manual-actions { display: none !important; }
   }
 </style>
 
@@ -2114,6 +2271,7 @@
   var pendingAdd = null;
   var skipClickOnce = false;
   var toastTimer = null;
+  var vocabFilter = 'all';
 
   function todayStr() {
     var d = new Date();
@@ -2166,6 +2324,7 @@
     writeJSON(K_PASSAGES, passages);
     writeJSON(K_WORDS, words);
     if (window.WB_LIBRARY && typeof window.WB_LIBRARY.reload === 'function') window.WB_LIBRARY.reload();
+    if (window.WB_ASSISTANT && typeof window.WB_ASSISTANT.reload === 'function') window.WB_ASSISTANT.reload();
   }
 
   // 保护常见缩写中的句点，再按句末标点切句
@@ -2457,12 +2616,12 @@
         ? window.WB_P4.readd(w, today, oldAdd)
         : null;
       if (rr) {
-        if (rr.upgraded) toast(id + ' 再次加入：复现遗忘 ' + rr.lapses + ' 次 → 已升为高频并重新排期（21天/10次）');
-        else toast(id + ' 再次加入：复现遗忘 ' + rr.lapses + ' 次 → 仍为' + (rr.tier === 'high' ? '高频（排期保持）' : '低频（7天/4次）'));
+        toast(id + ' 再次加入：复现遗忘 ' + rr.lapses + ' 次 → 已重新排期（' + (rr.tier === 'high' ? '高频周期' : '低频周期') + '）');
       } else {
         w.tier = w.tier === 'high' ? 'high' : 'low';
         toast(id + ' 已在生词本，加入次数 +1');
       }
+      if (window.WB_FLOW) w.status = window.WB_FLOW.statusOf(w);
     } else {
       words[id] = {
         id: id,
@@ -2473,7 +2632,8 @@
         lastAddedAt: today,
         sources: src.sentenceText ? [src] : [],
         mastered: false,
-        sched: window.WB_P4.makeSched('low', today, 1)
+        status: 'unmastered',
+        sched: window.WB_FLOW ? window.WB_FLOW.makeSched('low', today, 1) : window.WB_P4.makeSched('low', today, 1)
       };
       delete meta.meaningDrafts[id];
       toast(id + ' 已加入生词本（低频 · 7天/4次）');
@@ -2501,20 +2661,42 @@
 
   function renderVocab() {
     var list = document.getElementById('vocab-list');
+    var filterBox = document.getElementById('vocab-filters');
     list.textContent = '';
+    if (filterBox) filterBox.textContent = '';
+    var F = window.WB_FLOW;
     var ids = Object.keys(words).reverse();
+    var counts = { all: ids.length, unmastered: 0, reinforce: 0, mastered: 0, graduated: 0 };
+    ids.forEach(function (id) {
+      var st = F ? F.statusOf(words[id]) : 'unmastered';
+      if (counts[st] !== undefined) counts[st]++;
+    });
     document.getElementById('vocab-count').textContent = '共 ' + ids.length + ' 词';
-    if (!ids.length) {
+    if (filterBox) {
+      [['all', '全部'], ['unmastered', '未掌握'], ['reinforce', '待强化'], ['mastered', '已掌握'], ['graduated', '已毕业']].forEach(function (f) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn' + (vocabFilter === f[0] ? ' active' : '');
+        b.textContent = f[1] + ' ' + counts[f[0]];
+        b.addEventListener('click', function () { vocabFilter = f[0]; renderVocab(); });
+        filterBox.appendChild(b);
+      });
+    }
+    var shown = vocabFilter === 'all' ? ids : ids.filter(function (id) {
+      return (F ? F.statusOf(words[id]) : 'unmastered') === vocabFilter;
+    });
+    if (!shown.length) {
       var e = document.createElement('div');
       e.className = 'empty-list';
-      e.textContent = '生词本为空。去阅读区划词或双击单词加入。';
+      e.textContent = ids.length ? '该分类暂无单词。' : '生词本为空。去阅读区划词或双击单词加入。';
       list.appendChild(e);
       return;
     }
-    ids.forEach(function (id) {
+    shown.forEach(function (id) {
       var w = words[id];
+      var st = F ? F.statusOf(w) : 'unmastered';
       var row = document.createElement('div');
-      row.className = 'entry' + (w.mastered ? ' mastered' : '');
+      row.className = 'entry status-' + st + (w.mastered ? ' mastered' : '');
 
       var top = document.createElement('div');
       top.className = 'entry-top';
@@ -2533,20 +2715,19 @@
       }
       var tier = document.createElement('span');
       tier.className = 'tag ' + (w.tier === 'high' ? 'high' : 'low');
-      tier.textContent = w.tier === 'high' ? '高频' : '低频'; // P4：按 M5 结果展示
+      tier.textContent = w.tier === 'high' ? '高频' : '低频';
       top.appendChild(tier);
-      if (w.mastered) {
-        var mt = document.createElement('span');
-        mt.className = 'tag mastered';
-        mt.textContent = '已掌握';
-        top.appendChild(mt);
-      }
+      var stTag = document.createElement('span');
+      stTag.className = 'tag st-' + st;
+      stTag.textContent = F ? F.statusLabel(st) : '未掌握';
+      top.appendChild(stTag);
       row.appendChild(top);
 
       var metaLine = document.createElement('div');
       metaLine.className = 'entry-meta';
       metaLine.textContent = '加入次数：' + (Number(w.addCount) || 1) + '  ·  加入日期：' + (w.firstAddedAt || '') +
-        (w.lastAddedAt && w.lastAddedAt !== w.firstAddedAt ? '  ·  最近加入：' + w.lastAddedAt : '');
+        (w.lastAddedAt && w.lastAddedAt !== w.firstAddedAt ? '  ·  最近加入：' + w.lastAddedAt : '') +
+        (w.sched && w.sched.dueDate ? '  ·  下次复习：' + w.sched.dueDate : '');
       row.appendChild(metaLine);
 
       var mean = document.createElement('div');
@@ -2633,13 +2814,32 @@
       spV.setAttribute('data-speak-text', id);
       spV.textContent = '听发音';
       actions.appendChild(spV);
-      actions.appendChild(makeBtn(w.mastered ? '取消掌握' : '标记已掌握', '', function () {
-        w.mastered = !w.mastered;
-        writeJSON(K_WORDS, words);
-        renderVocab();
-        renderSidebar();
-        toast(id + (w.mastered ? ' 已标记掌握' : ' 已取消掌握'));
-      }));
+      if (F) {
+        var sel = document.createElement('select');
+        sel.className = 'vocab-move';
+        sel.title = '手动转移分类并重新计时';
+        [
+          ['', '转移至…'],
+          ['unmastered', '转未掌握'],
+          ['reinforce-own', '转待强化（按自身周期）'],
+          ['reinforce-low', '转待强化（低频周期）'],
+          ['reinforce-high', '转待强化（高频周期）'],
+          ['mastered', '转已掌握'],
+          ['graduated', '转已毕业']
+        ].forEach(function (opt) {
+          var o = document.createElement('option');
+          o.value = opt[0]; o.textContent = opt[1];
+          sel.appendChild(o);
+        });
+        sel.addEventListener('change', function () {
+          var v = sel.value;
+          if (!v) return;
+          var target = v.indexOf('reinforce') === 0 ? 'reinforce' : v;
+          var track = v === 'reinforce-low' ? 'low' : (v === 'reinforce-high' ? 'high' : '');
+          if (F.transfer(id, target, track)) toast(id + ' 已转入' + F.statusLabel(target) + '并重新计时');
+        });
+        actions.appendChild(sel);
+      }
       actions.appendChild(makeBtn('删除', 'danger', function () {
         if (!window.confirm('确定从生词本删除 “' + id + '”？此操作不可撤销。')) return;
         delete words[id];
@@ -2684,7 +2884,7 @@
     if (v && typeof v === 'object') {
       var out = {};
       Object.keys(v).forEach(function (k) {
-        if (/^(apiKey|api_key|token|secret)$/i.test(k)) return;
+        if (/^(apiKey|api_key|assistantKey|token|secret)$/i.test(k)) return;
         out[k] = stripApiKey(v[k]);
       });
       return out;
@@ -2857,77 +3057,358 @@
     saveMeta: function () { writeJSON(K_META, meta); },
     renderSidebar: renderSidebar,
     renderVocab: renderVocab,
-    addWord: addWord
+    addWord: addWord,
+    reloadWords: function () {
+      words = readJSON(K_WORDS, {});
+      if (!words || typeof words !== 'object' || Array.isArray(words)) words = {};
+      renderVocab();
+      renderSidebar();
+    },
+    resetWords: function () {
+      words = {};
+      meta.meaningDrafts = {};
+      writeJSON(K_WORDS, words);
+      writeJSON(K_META, meta);
+      renderVocab();
+      renderSidebar();
+      renderArticle();
+    }
   };
 })();
 </script>
 
 <script>
-/* ==================== P2：背词引擎（M2 固定 16 步 + M3 两会） ==================== */
+/* ==================== P18：四类状态与排期统一入口（window.WB_FLOW） ==================== */
 (function () {
   'use strict';
-
-  var PFX = 'wb:';
-  var SCHEMA_VERSION = 1;
-  var K_UNITS = PFX + 'units';
-  var K_WORDS = PFX + 'words';
-  var GROUP_SIZE = 5;
-  var MAX_GROUPS = 9;
-
-  // M2：显式固定的 16 步序列，不运行时自由拼接
-  var STEP_TEMPLATE = [
-    { kind: 'new', groups: [0] },
-    { kind: 'new', groups: [1] },
-    { kind: 'mix', groups: [0, 1] },
-    { kind: 'new', groups: [2] },
-    { kind: 'mix', groups: [0, 1, 2] },
-    { kind: 'new', groups: [3] },
-    { kind: 'new', groups: [4] },
-    { kind: 'mix', groups: [3, 4] },
-    { kind: 'new', groups: [5] },
-    { kind: 'mix', groups: [3, 4, 5] },
-    { kind: 'new', groups: [6] },
-    { kind: 'new', groups: [7] },
-    { kind: 'mix', groups: [6, 7] },
-    { kind: 'new', groups: [8] },
-    { kind: 'mix', groups: [6, 7, 8] },
-    { kind: 'mix', groups: [0, 1, 2, 3, 4, 5, 6, 7, 8], final: true }
-  ];
-
-  var unitData = null;
-  var msg = '';
-  var msgErr = false;
-  var p13Reveal = {}; // P13：释义展开态仅存内存，不写入 wb:units / wb:words
-  function revealKey(unit, st, suffix) {
-    return [unit.createdAt, unit.stepIndex, st.phase, st.pos != null ? st.pos : '', suffix || ''].join('|');
-  }
-  function makeReveal(word, isOpen, actAttr, key) {
-    var r = window.WB_REVEAL ? window.WB_REVEAL.create(word, { actAttr: actAttr || 'data-act' }) : null;
-    if (r) {
-      if (key) r.button.dataset.revealKey = key;
-      r.sync(isOpen);
-    }
-    return r;
-  }
+  var K_WORDS = 'wb:words', K_SETTINGS = 'wb:settings', K_UNITS = 'wb:units', K_LOG = 'wb:reviewLog';
+  var LOW = [1, 3, 5, 7], HIGH = [1, 2, 4, 6, 8, 11, 14, 17, 19, 21];
+  var STATUS_LABEL = { unmastered: '未掌握', reinforce: '待强化', mastered: '已掌握', graduated: '已毕业' };
 
   function todayStr() {
     var d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
-  function readJSON(key, fallback) {
-    try {
-      var raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : fallback;
-    } catch (e) {
-      return fallback;
+  function isDate(s) { return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s); }
+  function addDays(ds, n) {
+    var p = isDate(ds) ? ds.split('-').map(Number) : null;
+    var d = p ? new Date(p[0], p[1] - 1, p[2]) : new Date();
+    d.setDate(d.getDate() + Number(n || 0));
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function diffDays(from, to) {
+    var a = isDate(from) ? from.split('-').map(Number) : null;
+    var b = isDate(to) ? to.split('-').map(Number) : null;
+    if (!a || !b) return 0;
+    return Math.round((Date.UTC(b[0], b[1] - 1, b[2]) - Date.UTC(a[0], a[1] - 1, a[2])) / 86400000);
+  }
+  function readJSON(k, fb) { try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; } }
+  function writeJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function getSettings() { var s = readJSON(K_SETTINGS, {}); return (s && typeof s === 'object' && !Array.isArray(s)) ? s : {}; }
+  function masterInterval() {
+    var s = getSettings(); var n = Number(s.masterInterval);
+    return isFinite(n) && n >= 1 && n <= 365 ? Math.round(n) : 21;
+  }
+  function gradRounds() {
+    var s = getSettings(); var n = Number(s.gradRounds);
+    return isFinite(n) && n >= 1 && n <= 50 ? Math.round(n) : 3;
+  }
+  function tableOf(track) { return track === 'high' ? HIGH : LOW; }
+  function makeSched(track, baseDate, lapses) {
+    var t = tableOf(track);
+    return {
+      track: track === 'high' ? 'high' : 'low', stepIndex: 0, dueDate: addDays(baseDate || todayStr(), t[0]),
+      reviewsDone: 0, lapses: Math.max(0, Number(lapses) || 0), graduated: false,
+      passRounds: 0, lastReviewedAt: ''
+    };
+  }
+  function statusOf(w) {
+    if (!w) return 'unmastered';
+    return STATUS_LABEL[w.status] ? w.status : 'unmastered';
+  }
+  function statusLabel(s) { return STATUS_LABEL[s] || '未掌握'; }
+
+  // 轻量旧数据映射：旧 mastered=true → 新 mastered（当天起 21 天）；旧 sched.graduated=true → 新 graduated；
+  // 其余已有排期 → reinforce；新加入词（创建时显式 status:'unmastered'）→ unmastered。
+  function migrate() {
+    var today = todayStr(), words = readJSON(K_WORDS, {});
+    if (!words || typeof words !== 'object' || Array.isArray(words)) return;
+    var mi = masterInterval(), gr = gradRounds(), changed = false;
+    Object.keys(words).forEach(function (id) {
+      var w = words[id];
+      if (!w || typeof w !== 'object') return;
+      if (!w.sched || typeof w.sched !== 'object') w.sched = makeSched(w.tier === 'high' ? 'high' : 'low', today, Number(w.addCount) || 1);
+      var s = w.sched;
+      if (typeof s.passRounds !== 'number') { s.passRounds = 0; changed = true; }
+      if (w.status && STATUS_LABEL[w.status]) {
+        if (w.status === 'mastered') {
+          w.mastered = true; s.graduated = false;
+          if (!isDate(s.masteredSince)) { s.masteredSince = today; changed = true; }
+          if (!s.masterInterval) { s.masterInterval = mi; changed = true; }
+        } else if (w.status === 'graduated') {
+          w.mastered = true; s.graduated = true;
+          if (s.passRounds < gr) s.passRounds = gr;
+        } else {
+          w.mastered = false; s.graduated = false;
+        }
+        return;
+      }
+      if (w.mastered === true) {
+        w.status = 'mastered';
+        s.graduated = false;
+        s.masteredSince = today;
+        s.masterInterval = mi;
+        s.passRounds = 0;
+        s.dueDate = addDays(today, mi);
+        changed = true;
+      } else if (s.graduated === true) {
+        w.status = 'graduated';
+        w.mastered = true;
+        s.passRounds = gr;
+        if (!isDate(s.dueDate)) s.dueDate = addDays(today, 3650);
+        changed = true;
+      } else {
+        w.status = 'reinforce';
+        w.mastered = false;
+        changed = true;
+      }
+    });
+    if (changed) {
+      writeJSON(K_WORDS, words);
+      syncP1();
     }
   }
-  function writeJSON(key, val) {
-    localStorage.setItem(key, JSON.stringify(val));
+
+  // 复现遗忘/刚刚学：tier 不变，stepIndex 重置到该 track 起始档，dueDate=今天+1，graduated=false
+  function justLearned(w, today, bumpLapses) {
+    today = today || todayStr();
+    if (!w.sched || typeof w.sched !== 'object') w.sched = makeSched(w.tier === 'high' ? 'high' : 'low', today, 1);
+    var s = w.sched;
+    if (bumpLapses !== false) s.lapses = Math.max(Number(s.lapses) || 0, Number(w.addCount) || 1, 1) + 1;
+    s.track = w.tier === 'high' ? 'high' : 'low'; // 自身 tier 不变
+    s.stepIndex = 0;
+    s.dueDate = addDays(today, 1);
+    s.reviewsDone = 0;
+    s.graduated = false;
+    s.passRounds = 0;
+    s.masteredSince = '';
+    s.masterInterval = 0;
+    s.lastReviewedAt = today;
+    w.status = 'reinforce';
+    w.mastered = false;
+    return w;
   }
-  function saveUnits() {
-    writeJSON(K_UNITS, unitData);
+  // 整组放入待强化
+  function reinforceGroup(ids, today) {
+    today = today || todayStr();
+    var words = readJSON(K_WORDS, {});
+    (ids || []).forEach(function (id) {
+      var w = words[id];
+      if (!w) return;
+      w.status = 'reinforce';
+      w.mastered = false;
+      if (!w.sched) w.sched = makeSched(w.tier === 'high' ? 'high' : 'low', today, Number(w.addCount) || 1);
+      var s = w.sched;
+      s.track = w.tier === 'high' ? 'high' : 'low';
+      s.stepIndex = 0;
+      s.reviewsDone = 0;
+      s.graduated = false;
+      s.passRounds = 0;
+      s.masteredSince = '';
+      s.masterInterval = 0;
+      s.dueDate = addDays(today, tableOf(s.track)[0]);
+      s.lastReviewedAt = today;
+    });
+    writeJSON(K_WORDS, words);
+    syncP1();
   }
+  function toUnmastered(w, today) {
+    today = today || todayStr();
+    w.status = 'unmastered';
+    w.mastered = false;
+    w.sched = makeSched(w.tier === 'high' ? 'high' : 'low', today, Number(w.addCount) || 1);
+    w.sched.passRounds = 0;
+    return w;
+  }
+  function toReinforce(w, track, today) {
+    today = today || todayStr();
+    w.status = 'reinforce';
+    w.mastered = false;
+    var tr = track === 'high' || track === 'low' ? track : (w.tier === 'high' ? 'high' : 'low');
+    w.sched = makeSched(tr, today, Math.max(Number(w.sched && w.sched.lapses) || 0, Number(w.addCount) || 1));
+    w.sched.passRounds = 0; // 中途转入待强化，连续过关轮数清零
+    return w;
+  }
+  function toMastered(w, today) {
+    today = today || todayStr();
+    var mi = masterInterval(), s = w.sched || (w.sched = makeSched(w.tier === 'high' ? 'high' : 'low', today, 1));
+    w.status = 'mastered';
+    w.mastered = true;
+    s.graduated = false;
+    s.passRounds = 0; // 转已掌握清空连续过关轮数
+    s.masteredSince = today;
+    s.masterInterval = mi;
+    s.dueDate = addDays(today, mi);
+    s.lastReviewedAt = today;
+    return w;
+  }
+  function toGraduated(w) {
+    var s = w.sched || (w.sched = makeSched(w.tier === 'high' ? 'high' : 'low', todayStr(), 1));
+    w.status = 'graduated';
+    w.mastered = true;
+    s.graduated = true;
+    s.passRounds = gradRounds();
+    s.dueDate = addDays(todayStr(), 3650);
+    return w;
+  }
+  function transfer(wordId, target, track) {
+    var words = readJSON(K_WORDS, {}), w = words[wordId];
+    if (!w) return false;
+    var today = todayStr();
+    if (target === 'unmastered') toUnmastered(w, today);
+    else if (target === 'reinforce') toReinforce(w, track, today);
+    else if (target === 'mastered') toMastered(w, today);
+    else if (target === 'graduated') toGraduated(w);
+    else return false;
+    writeJSON(K_WORDS, words);
+    refreshAll();
+    return true;
+  }
+
+  function clearPersonalData() {
+    ['wb:words', K_UNITS, K_LOG, 'wb:transCache', 'wb:assistant', 'wb:plan'].forEach(function (k) {
+      try { localStorage.removeItem(k); } catch (e) {}
+    });
+    if (window.WB_P1 && typeof window.WB_P1.resetWords === 'function') window.WB_P1.resetWords();
+    var lib = readJSON('wb:library', null);
+    if (lib && typeof lib === 'object') {
+      lib.builtinState = {};
+      if (Array.isArray(lib.customArticles)) {
+        lib.customArticles.forEach(function (a) { if (a) { a.learned = false; a.learnedAt = ''; } });
+      }
+      writeJSON('wb:library', lib);
+      if (window.WB_LIBRARY && typeof window.WB_LIBRARY.reload === 'function') window.WB_LIBRARY.reload();
+    }
+    if (window.WB_ASSISTANT && typeof window.WB_ASSISTANT.reload === 'function') window.WB_ASSISTANT.reload();
+    refreshAll();
+  }
+
+  function syncP1() {
+    try { if (window.WB_P1 && typeof window.WB_P1.reloadWords === 'function') window.WB_P1.reloadWords(); } catch (e) {}
+  }
+  function refreshAll() {
+    syncP1();
+    try { if (window.WB_P1 && window.WB_P1.renderVocab) window.WB_P1.renderVocab(); } catch (e) {}
+    try { if (window.WB_P4 && window.WB_P4.refresh) window.WB_P4.refresh(); } catch (e) {}
+    try { if (window.WB_P9 && window.WB_P9.refreshStatus) window.WB_P9.refreshStatus(); } catch (e) {}
+    try { if (window.WB_P10 && window.WB_P10.renderHubCurve) window.WB_P10.renderHubCurve(); } catch (e) {}
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function escapeRe(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  // 来源句中高亮目标英文词（优先用快照 wordStart/wordEnd 偏移）
+  function highlightTarget(sentence, word, start, end) {
+    var src = String(sentence == null ? '' : sentence);
+    if (!src) return '';
+    var st = Number(start), en = Number(end);
+    if (isFinite(st) && isFinite(en) && st >= 0 && en > st && en <= src.length) {
+      return esc(src.slice(0, st)) + '<mark class="p18-target">' + esc(src.slice(st, en)) + '</mark>' + esc(src.slice(en));
+    }
+    var w = String(word || '').trim();
+    if (!w) return esc(src);
+    try {
+      var re = new RegExp('\\b' + escapeRe(w) + '\\b', 'i');
+      return esc(src).replace(re, function (m) { return '<mark class="p18-target">' + m + '</mark>'; });
+    } catch (e) { return esc(src); }
+  }
+  // 译文中匹配该词中文含义才高亮，匹配不到不编造、不高亮
+  function highlightChinese(translation, meaning) {
+    var tr = String(translation == null ? '' : translation);
+    if (!tr) return '';
+    var raw = String(meaning || '');
+    var parts = raw.split(/[；;，,、。()（）\[\]\/\n]|(?:\s{2,})/);
+    var cands = [];
+    parts.forEach(function (p) {
+      var seg = p.replace(/^(?:n|v|vt|vi|adj|adv|prep|conj|pron|num|art|int)\.?\s*/i, '').trim();
+      if (/[\u4e00-\u9fff]/.test(seg) && seg.length >= 2 && seg.length <= 12) cands.push(seg);
+    });
+    cands.sort(function (a, b) { return b.length - a.length; });
+    var out = esc(tr);
+    var hit = false;
+    for (var i = 0; i < cands.length && !hit; i++) {
+      var needle = esc(cands[i]);
+      var re = new RegExp(needle);
+      if (re.test(out)) { out = out.replace(re, '<mark class="p18-zh-hl">' + needle + '</mark>'); hit = true; }
+    }
+    return out;
+  }
+  function latestSource(w) {
+    var arr = w && Array.isArray(w.sources) ? w.sources : [];
+    return arr.length ? arr[arr.length - 1] : null;
+  }
+  // 参考译文走现有免 Key 翻译 / 缓存；仅在能匹配中文含义时高亮，不编造
+  function bindRefHighlight(node, sentence, meaning) {
+    if (!node) return;
+    if (!sentence) { node.textContent = '参考译文待补充'; node.className = 'ctx-ref pending'; return; }
+    function paint(text) {
+      if (text) {
+        node.innerHTML = '参考译文：' + highlightChinese(text, meaning);
+        node.className = 'ctx-ref ready';
+      } else {
+        node.textContent = '参考译文暂不可用（可联网后重试）';
+        node.className = 'ctx-ref pending';
+      }
+    }
+    var cache = readJSON('wb:transCache', {});
+    if (cache && typeof cache[sentence] === 'string' && cache[sentence]) { paint(cache[sentence]); return; }
+    node.textContent = '翻译中…';
+    node.className = 'ctx-ref pending';
+    if (window.WB_P6 && typeof window.WB_P6.translateText === 'function') {
+      window.WB_P6.translateText(sentence).then(function (res) { paint(res && res.ok ? res.text : ''); });
+    } else {
+      node.textContent = '参考译文待补充';
+    }
+  }
+
+  migrate();
+  window.WB_FLOW = {
+    todayStr: todayStr, isDate: isDate, addDays: addDays, diffDays: diffDays,
+    readJSON: readJSON, writeJSON: writeJSON, getSettings: getSettings,
+    masterInterval: masterInterval, gradRounds: gradRounds, tableOf: tableOf, makeSched: makeSched,
+    statusOf: statusOf, statusLabel: statusLabel, migrate: migrate,
+    justLearned: justLearned, reinforceGroup: reinforceGroup,
+    toUnmastered: toUnmastered, toReinforce: toReinforce, toMastered: toMastered, toGraduated: toGraduated,
+    transfer: transfer, clearPersonalData: clearPersonalData, refreshAll: refreshAll, syncP1: syncP1,
+    esc: esc, highlightTarget: highlightTarget, highlightChinese: highlightChinese, latestSource: latestSource,
+    bindRefHighlight: bindRefHighlight
+  };
+})();
+</script>
+
+<script>
+/* ==================== P2：背词引擎（P18 过关/不过关 + 分组语境复习） ==================== */
+(function () {
+  'use strict';
+  var F = window.WB_FLOW;
+  var PFX = 'wb:', SCHEMA_VERSION = 1, K_UNITS = PFX + 'units', K_WORDS = PFX + 'words';
+  var GROUP_SIZE = 5, LEARN_STEPS = 16, MANUAL_LIMIT = 15;
+  var LEARN_SEQ = {
+    1: [1],
+    2: [1, 2, 1, 2],
+    3: [1, 2, 1, 3, 2, 1, 2, 3],
+    4: [1, 2, 1, 3, 2, 1, 4, 3, 2, 1, 2, 3, 4],
+    5: [1, 2, 1, 3, 2, 1, 4, 3, 2, 1, 5, 4, 3, 4, 5, 2, 1, 2, 3, 4, 5]
+  };
+  var unitData = null, msg = '', msgErr = false, revealMap = {};
+  var manualOpen = false, manualPicked = [];
+
+  function todayStr() { return F.todayStr(); }
+  function readJSON(k, fb) { return F.readJSON(k, fb); }
+  function writeJSON(k, v) { return F.writeJSON(k, v); }
+  function saveUnits() { writeJSON(K_UNITS, unitData); }
   function shuffle(arr) {
     var a = arr.slice();
     for (var i = a.length - 1; i > 0; i--) {
@@ -2936,15 +3417,10 @@
     }
     return a;
   }
-  function unique(arr) {
-    var out = [];
-    arr.forEach(function (x) { if (out.indexOf(x) < 0) out.push(x); });
-    return out;
-  }
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
-    if (text !== undefined) n.textContent = text;
+    if (text !== undefined && text !== null) n.textContent = text;
     return n;
   }
   function btn(text, act, cls) {
@@ -2954,43 +3430,110 @@
     return b;
   }
   function speak(word) {
-    try {
-      if (window.WB_SPEAK && typeof window.WB_SPEAK.speak === 'function') {
-        window.WB_SPEAK.speak(word);
-        return;
-      }
-      if (!window.speechSynthesis) return;
-      window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(word);
-      u.lang = 'en-US';
-      u.rate = 0.9;
-      window.speechSynthesis.speak(u);
-    } catch (e) {}
+    try { if (window.WB_SPEAK && typeof window.WB_SPEAK.speak === 'function') { window.WB_SPEAK.speak(word); return; } } catch (e) {}
   }
-
+  function isLegacyLearn(step) {
+    return !step || (!step.totalSteps && /16\s*步/.test(step.label || ''));
+  }
+  function learnSeqOf(step) {
+    var len = (step && step.wordIds || []).length;
+    return (LEARN_SEQ[len] || []).slice();
+  }
+  function learnTotal(step) {
+    if (step && Number(step.totalSteps) > 0) return Number(step.totalSteps);
+    if (isLegacyLearn(step)) return LEARN_STEPS;
+    return learnSeqOf(step).length || LEARN_STEPS;
+  }
+  function learnWordAt(step, learnStep) {
+    var n = Number(learnStep) || 1;
+    var seq = isLegacyLearn(step) ? [] : learnSeqOf(step);
+    if (seq.length) {
+      var idx = seq[n - 1];
+      if (idx) return step.wordIds[idx - 1];
+    }
+    return step.wordIds[(n - 1) % step.wordIds.length];
+  }
+  function revealKey(unit, st, suffix) {
+    if (st.phase === 'retest') {
+      return [unit.id, unit.stepIndex, 'retest', st.retestRound || 1, st.retestPos || 0].join('|');
+    }
+    return [unit.id, unit.stepIndex, st.phase, st.learnStep || st.pos || 0, suffix || ''].join('|');
+  }
+  function pushUnique(arr, word) {
+    if (!word) return;
+    if (!Array.isArray(arr)) return;
+    if (arr.indexOf(word) < 0) arr.push(word);
+  }
+  function ensureStepState(st, step) {
+    if (!st || typeof st !== 'object') return initStepState(step);
+    if (!Array.isArray(st.retestQueue)) st.retestQueue = [];
+    if (!Array.isArray(st.failNext)) st.failNext = [];
+    if (typeof st.retestPos !== 'number') st.retestPos = 0;
+    if (typeof st.retestRound !== 'number') st.retestRound = 0;
+    if (typeof st.retries !== 'number') st.retries = 0;
+    return st;
+  }
+  // 本轮全部过完后进入统一重测：只保留本轮不过关词，去重按首次不过关顺序
+  function enterRetest(unit, st) {
+    st.phase = 'retest';
+    st.retestQueue = (st.retestQueue || []).slice();
+    st.failNext = [];
+    st.retestPos = 0;
+    st.retestRound = 1;
+    st.retries = 0;
+    st.reveal = false;
+    st.lastFail = '';
+    return st.retestQueue.length > 0;
+  }
+  function reinforceUnitGroup(unit, gi) {
+    var g = (unit.groups || [])[gi];
+    if (!g || !g.length) return false;
+    unit.reinforcedGroups = unit.reinforcedGroups || [];
+    if (unit.reinforcedGroups.indexOf(gi) >= 0) return false;
+    F.reinforceGroup(g, todayStr());
+    unit.reinforcedGroups.push(gi);
+    return true;
+  }
+  // 整批完成：把所有尚未放入待强化的组（含不足 5 词的单组/尾组）全部转入待强化
+  function finishUnitGroups(unit) {
+    var changed = false;
+    for (var gi = 0; gi < (unit.groups || []).length; gi++) {
+      if (reinforceUnitGroup(unit, gi)) changed = true;
+    }
+    return changed;
+  }
+  function completeStep(unit, step) {
+    if (step.kind === 'context' && step.wordIds.length === GROUP_SIZE) reinforceUnitGroup(unit, step.groupIndex);
+    commitStep(unit);
+  }
+  function makeReveal(word, key, actAttr) {
+    var r = window.WB_REVEAL ? window.WB_REVEAL.create(word, { actAttr: actAttr || 'data-act' }) : null;
+    if (r) {
+      if (key) r.button.dataset.revealKey = key;
+      r.sync(!!revealMap[key]);
+    }
+    return r;
+  }
   function loadUnits() {
     unitData = readJSON(K_UNITS, null);
     if (!unitData || typeof unitData !== 'object' || !Array.isArray(unitData.units)) {
-      unitData = { schemaVersion: SCHEMA_VERSION, activeUnitId: null, nextSeq: 1, units: [] };
+      unitData = { schemaVersion: SCHEMA_VERSION, activeUnitId: null, nextSeq: 1, units: [], antiSession: null };
     }
     unitData.schemaVersion = SCHEMA_VERSION;
     if (!unitData.nextSeq) unitData.nextSeq = unitData.units.length + 1;
-
-    // 单 active unit 约束 + P3 retryQueue 兼容初始化
-    unitData.units.forEach(function (u) {
-      if (!Array.isArray(u.retryQueue)) u.retryQueue = [];
-      if (!Array.isArray(u.stubborn)) u.stubborn = [];
-    });
     var actives = unitData.units.filter(function (u) { return u.status === 'active'; });
     if (actives.length > 1) {
       for (var i = 0; i < actives.length - 1; i++) actives[i].status = 'stopped';
     }
     var keep = actives.length ? actives[actives.length - 1] : null;
-    if (keep) unitData.activeUnitId = keep.id;
-    else unitData.activeUnitId = null;
+    // 旧版单元结构直接停止，不复杂迁移；词状态由 WB_FLOW 轻量映射
+    if (keep && !keep.selectedCount) {
+      keep.status = 'stopped';
+      keep = null;
+    }
+    unitData.activeUnitId = keep ? keep.id : null;
     saveUnits();
   }
-
   function getActiveUnit() {
     if (!unitData.activeUnitId) return null;
     for (var i = 0; i < unitData.units.length; i++) {
@@ -2999,179 +3542,169 @@
     }
     return null;
   }
-
-  function getLastCompletedUnit() {
+  function getLastUnit() {
     for (var i = unitData.units.length - 1; i >= 0; i--) {
-      if (unitData.units[i].status === 'completed') return unitData.units[i];
+      var u = unitData.units[i];
+      if (u.status === 'completed' || u.status === 'stopped') return u;
     }
     return null;
   }
-
   function collectUnmastered() {
     var words = readJSON(K_WORDS, {});
-    if (!words || typeof words !== 'object') return [];
-    // Object.keys 保持加入顺序
-    return Object.keys(words).filter(function (id) { return !words[id].mastered; });
-  }
-
-  function buildGroups(ids) {
-    var capped = ids.slice(0, GROUP_SIZE * MAX_GROUPS);
-    var groups = [];
-    for (var i = 0; i < MAX_GROUPS; i++) {
-      groups.push(capped.slice(i * GROUP_SIZE, (i + 1) * GROUP_SIZE));
+    if (!words || typeof words !== 'object' || Array.isArray(words)) return [];
+    var ids = Object.keys(words).filter(function (id) { return F.statusOf(words[id]) === 'unmastered'; });
+    var order = {};
+    ids.forEach(function (id, i) { order[id] = i; });
+    if (F.getSettings().preferHighFreq !== false) {
+      // 高频优先；同层级内按加入顺序稳定排列
+      ids.sort(function (a, b) {
+        var ha = words[a].tier === 'high' ? 1 : 0;
+        var hb = words[b].tier === 'high' ? 1 : 0;
+        return hb !== ha ? hb - ha : order[a] - order[b];
+      });
     }
-    return { groups: groups, used: capped.length, overflow: ids.length - capped.length };
+    return ids;
   }
-
+  function buildGroups(ids, count) {
+    var used = ids.slice(0, Math.max(0, Math.min(MANUAL_LIMIT, count || ids.length)));
+    var n = Math.ceil(used.length / GROUP_SIZE);
+    var groups = [];
+    for (var i = 0; i < n; i++) groups.push(used.slice(i * GROUP_SIZE, (i + 1) * GROUP_SIZE));
+    return groups;
+  }
+  // 单组：第1组按序学习→第1组语境→第1轮随机检测→第2轮随机检测
+  // 多组：第1组按序学习→语境→第2组按序学习→语境→第1+2组随机检测→（第3组按序学习→语境→第1+2+3组随机检测）
   function buildSteps(groups) {
     var steps = [];
-    STEP_TEMPLATE.forEach(function (tpl, ti) {
-      var ids = [];
-      tpl.groups.forEach(function (gi) {
-        (groups[gi] || []).forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); });
-      });
-      if (!ids.length) return; // 空组跳过
-      var present = tpl.groups.filter(function (gi) { return (groups[gi] || []).length > 0; });
-      var label = tpl.final
-        ? '全部组全混合 · ' + ids.length + ' 词'
-        : 'G' + present.map(function (gi) { return gi + 1; }).join('+G') + (tpl.kind === 'new' ? ' 新学' : ' 混合');
-      steps.push({
-        tplIndex: ti + 1,
-        kind: tpl.kind,
-        groupNums: present.map(function (gi) { return gi + 1; }),
-        label: label,
-        wordIds: ids,
-        status: 'pending',
-        completedAt: null,
-        residual: []
-      });
-    });
+    for (var gi = 0; gi < groups.length; gi++) {
+      var g = groups[gi];
+      if (!g.length) continue;
+      steps.push({ kind: 'learn', groupIndex: gi, groupNums: [gi + 1], label: '第 ' + (gi + 1) + ' 组 · 学习',
+        totalSteps: (LEARN_SEQ[g.length] || []).length || 1, wordIds: g.slice(), status: 'pending', completedAt: null });
+      steps.push({ kind: 'context', groupIndex: gi, groupNums: [gi + 1], label: '第 ' + (gi + 1) + ' 组 · 语境复习', wordIds: g.slice(), status: 'pending', completedAt: null });
+      if (groups.length === 1) {
+        steps.push({ kind: 'detect', roundIndex: 1, groupNums: [1], label: '第 1 轮随机检测（第 1 组）', wordIds: g.slice(), status: 'pending', completedAt: null });
+        steps.push({ kind: 'detect', roundIndex: 2, groupNums: [1], label: '第 2 轮随机检测（第 1 组）', wordIds: g.slice(), status: 'pending', completedAt: null });
+      } else if (gi === 1 || gi === 2) {
+        var combined = [], nums = [];
+        for (var j = 0; j <= gi; j++) {
+          nums.push(j + 1);
+          (groups[j] || []).forEach(function (id) { if (combined.indexOf(id) < 0) combined.push(id); });
+        }
+        var round = gi;
+        steps.push({ kind: 'detect', roundIndex: round, groupNums: nums, label: '第 ' + round + ' 轮随机检测（第 ' + nums.join('+') + ' 组）', wordIds: combined, status: 'pending', completedAt: null });
+      }
+    }
     return steps;
   }
-
   function initStepState(step) {
-    if (step.kind === 'new') {
-      return { phase: 'learn', learnPos: 0 };
+    if (step.kind === 'learn') {
+      return {
+        phase: 'learn', learnStep: 1, reveal: false, retries: 0, fails: 0, lastFail: '',
+        retestQueue: [], failNext: [], retestPos: 0, retestRound: 0
+      };
     }
     return {
-      phase: 'mix',
-      queue: shuffle(step.wordIds),
-      pos: 0,
-      checks: { read: false, know: false },
-      failedOnce: {},
-      requeued: {},
-      passed: [],
-      residual: []
+      phase: step.kind === 'context' ? 'context' : 'detect',
+      queue: step.kind === 'context' ? step.wordIds.slice() : shuffle(step.wordIds),
+      pos: 0, reveal: false, fails: 0, lastFail: '',
+      retestQueue: [], failNext: [], retestPos: 0, retestRound: 0
     };
   }
-
-  function createUnit() {
+  function createUnit(count, selectedIds) {
     var cur = getActiveUnit();
-    if (cur) cur.status = 'stopped';
-    var ids = collectUnmastered();
-    var built = buildGroups(ids);
-    var steps = buildSteps(built.groups);
+    if (cur) exitUnit(true);
+    var all = collectUnmastered();
+    var ids = [], requested = MANUAL_LIMIT, capHint = '';
+    if (Array.isArray(selectedIds)) {
+      requested = Math.min(MANUAL_LIMIT, selectedIds.length);
+      if (selectedIds.length > MANUAL_LIMIT) capHint = '单次最多 ' + MANUAL_LIMIT + ' 词，按上限取词';
+      var allowed = {};
+      all.forEach(function (id) { allowed[id] = true; });
+      for (var i = 0; i < selectedIds.length; i++) {
+        var picked = String(selectedIds[i] == null ? '' : selectedIds[i]).trim();
+        if (allowed[picked] && ids.indexOf(picked) < 0) ids.push(picked);
+        if (ids.length >= MANUAL_LIMIT) break;
+      }
+    } else {
+      requested = Math.max(1, Math.min(MANUAL_LIMIT, Number(count) || all.length));
+      ids = all.slice(0, requested);
+    }
+    msg = ''; msgErr = false;
+    if (!ids.length) {
+      msg = all.length ? '未掌握词仅 0 个可用，暂无可学习内容' : '未掌握词仅 0 个，暂无可学习内容，请先添加生词或将词转回未掌握';
+      return null;
+    }
+    var groups = buildGroups(ids);
+    var steps = buildSteps(groups);
     if (!steps.length) {
-      saveUnits();
+      msg = '未掌握词仅 ' + ids.length + ' 个，按 ' + ids.length + ' 个学习';
       return null;
     }
     var uid = 'u' + unitData.nextSeq + '-' + todayStr();
     unitData.nextSeq += 1;
     var unit = {
-      id: uid,
-      schemaVersion: SCHEMA_VERSION,
-      createdAt: todayStr(),
-      status: 'active',
-      totalWords: built.used,
-      overflow: built.overflow,
-      groups: built.groups,
-      steps: steps,
-      stepIndex: 0,
-      retryQueue: [], // M4：活跃阻塞补测队列
-      stubborn: [],   // attempts > 2 后归档的立即复习词
+      id: uid, schemaVersion: SCHEMA_VERSION, createdAt: todayStr(), status: 'active',
+      selectedCount: groups.reduce(function (a, g) { return a + g.length; }, 0),
+      totalWords: groups.reduce(function (a, g) { return a + g.length; }, 0),
+      groups: groups, steps: steps, stepIndex: 0,
+      manualSelected: Array.isArray(selectedIds),
+      reinforcedGroups: [], problemWords: [], exitNote: '',
       stepState: initStepState(steps[0])
     };
     unitData.units.push(unit);
     unitData.activeUnitId = uid;
-    msg = '';
-    msgErr = false;
-    saveUnits(); // 原子提交新单元
+    manualOpen = false; manualPicked = [];
+    saveUnits();
+    if (ids.length < requested) msg = '未掌握词仅 ' + ids.length + ' 个，按 ' + ids.length + ' 个学习';
+    else if (capHint) msg = capHint;
     return unit;
   }
-
-  function pendingRetry(unit) {
-    return (unit.retryQueue || []).filter(function (q) { return !q.stubborn; });
-  }
-
-  function markStubborn(unit, q, item) {
-    var idx = q.indexOf(item);
-    if (idx >= 0) q.splice(idx, 1);
-    var list = unit.stubborn || (unit.stubborn = []);
-    if (!list.some(function (x) { return x.wordId === item.wordId; })) {
-      list.push({
-        wordId: item.wordId,
-        sourceSentence: item.sourceSentence,
-        originStep: item.originStep,
-        attempts: item.attempts,
-        archivedAt: todayStr()
-      });
-    }
-  }
-
-  function enterStepResult(st, step) {
-    msg = '';
-    if (step.kind === 'new' && step.wordIds.length) {
-      // M4：只在新学步完成两会检测后进入本组语境复习，来源句直接取 sources[] 快照
-      var words = readJSON(K_WORDS, {});
-      st.phase = 'context';
-      st.context = {
-        showOriginal: true,
-        entries: step.wordIds.map(function (id) {
-          var srcs = (words[id] && words[id].sources) || [];
-          var sent = srcs.length ? (srcs[srcs.length - 1].sentenceText || '') : '';
-          return { wordId: id, sentenceText: sent, translation: '', judgment: null };
-        })
-      };
-      return;
-    }
-    st.phase = 'stepResult';
-    step.residual = st.residual.slice();
-  }
-
   function commitStep(unit) {
-    var wait = pendingRetry(unit);
-    if (wait.length) {
-      unit.stepState.phase = 'retry';
-      if (!unit.stepState.retryRound) unit.stepState.retryRound = 1;
-      msg = '活跃补测 (' + wait.length + ')，需先补测完才能进入下一步';
-      msgErr = true;
-      saveUnits();
-      renderStudy();
-      return;
-    }
     var step = unit.steps[unit.stepIndex];
-    var st = unit.stepState;
-    // 每步原子提交：一次性落盘 step 完成状态与步进
     step.status = 'done';
     step.completedAt = todayStr();
-    step.residual = st.residual ? st.residual.slice() : [];
     if (unit.stepIndex + 1 < unit.steps.length) {
       unit.stepIndex += 1;
       unit.stepState = initStepState(unit.steps[unit.stepIndex]);
     } else {
+      finishUnitGroups(unit);
       unit.status = 'completed';
       unit.stepState = { phase: 'unitDone' };
       unitData.activeUnitId = null;
     }
-    msg = '';
-    msgErr = false;
+    msg = ''; msgErr = false;
     saveUnits();
   }
-
+  function exitUnit(silent) {
+    var unit = getActiveUnit();
+    if (!unit) return;
+    var last = -1;
+    (unit.reinforcedGroups || []).forEach(function (gi) { if (gi > last) last = gi; });
+    var words = readJSON(K_WORDS, {});
+    var changed = false;
+    for (var gi = last + 1; gi < (unit.groups || []).length; gi++) {
+      (unit.groups[gi] || []).forEach(function (id) {
+        var w = words[id];
+        if (w && (F.statusOf(w) === 'unmastered' || F.statusOf(w) === 'reinforce')) {
+          F.toUnmastered(w, todayStr());
+          changed = true;
+        }
+      });
+    }
+    if (changed) { writeJSON(K_WORDS, words); F.syncP1(); }
+    unit.status = 'stopped';
+    unit.stepState = { phase: 'exited' };
+    unit.exitNote = '已退出本次学习：已完成并放入待强化的 ' + (unit.reinforcedGroups || []).length + ' 组保持不变，未完成组已回到未掌握，可重新开始续接。';
+    unitData.activeUnitId = null;
+    saveUnits();
+    F.refreshAll();
+    if (!silent) { msg = ''; msgErr = false; renderStudy(); }
+  }
   function renderStrip(unit) {
     var strip = document.getElementById('step-strip');
     strip.textContent = '';
-    strip.appendChild(el('div', 'strip-title', '固定流程 · 共 ' + unit.steps.length + ' 步（空组已跳过）'));
+    strip.appendChild(el('div', 'strip-title', '分组流程 · 共 ' + unit.steps.length + ' 步（每组按序学习 + 语境复习 + 随机检测轮）'));
     var line = el('div', 'steps');
     unit.steps.forEach(function (s, i) {
       var cls = 'step-chip';
@@ -3181,749 +3714,436 @@
     });
     strip.appendChild(line);
   }
-
-  function appendWordCard(body, word, flagRepeat, meaning, showMeaning) {
-    var w = el('div', 'study-word' + (flagRepeat ? ' flag' : ''), word);
-    body.appendChild(w);
-    var token = window.WB_DICT ? window.WB_DICT.nextToken('study:' + word) : 0;
-    var dj = window.WB_DICT ? window.WB_DICT.cachedLookup(word) : null;
-    var allow = !(window.WB_P9 && window.WB_P9.cfg && window.WB_P9.cfg().dictFirst === false);
-    var ph = null;
-    if (dj && dj.phonetic) { ph = el('div', 'study-phonetic', '/' + dj.phonetic + '/'); body.appendChild(ph); }
-    var m = null;
-    if (showMeaning) {
-      var txt = meaning || '';
-      if (!txt && dj && allow) txt = dj.meaning;
-      m = el('div', 'study-meaning' + (txt ? '' : ' empty'), txt || '待补充');
-      body.appendChild(m);
-    } else if (flagRepeat) {
-      body.appendChild(el('div', 'study-tip', '本轮再次出现'));
-    }
-    var extra = el('div', 'wb-dict-extra', '');
-    body.appendChild(extra);
-    var ctrls = el('div', 'study-controls');
-    ctrls.appendChild(btn('听发音', 'speak'));
-    body.appendChild(ctrls);
-    function paint(hit) {
-      if (!window.WB_DICT.isCurrent('study:' + word, token)) return;
-      if (hit && hit.phonetic) {
-        if (!ph) { ph = el('div', 'study-phonetic', ''); body.insertBefore(ph, extra); }
-        ph.textContent = '/' + hit.phonetic + '/';
-      }
-      if (showMeaning) { // 检测页不预显释义与变形提示，统一交给「显示释义」核对
-        if (m && !meaning && allow && hit && hit.meaning) {
-          m.textContent = hit.meaning;
-          m.className = 'study-meaning';
-        }
-        extra.textContent = '';
-        var inf = hit && window.WB_DICT.inflectTag(hit.base, word);
-        if (inf) extra.appendChild(inf);
-        var det = hit && window.WB_DICT.detailNode(hit.detail);
-        if (det) extra.appendChild(det);
-      }
-    }
-    paint(dj);
-    if (showMeaning && allow && !dj && window.WB_DICT && window.WB_DICT.lookupAsync) {
-      extra.appendChild(window.WB_DICT.loadingNode());
-      window.WB_DICT.lookupAsync(word, { slot: 'study:' + word, token: token }).then(paint);
-    }
-    return w;
+  function msgLine(parent) {
+    if (msg) parent.appendChild(el('div', 'msg-line' + (msgErr ? ' err' : ''), msg));
   }
-
-  function renderChecks(body, checks, word, key) {
-    var rev = makeReveal(word, !!(key && p13Reveal[key]), 'data-act', key);
+  function renderSentenceBox(body, word, sentence, start, end, cls) {
+    var box = el('div', 'ctx-sentence' + (cls ? ' ' + cls : ''), '');
+    if (sentence) box.innerHTML = F.highlightTarget(sentence, word, start, end);
+    else box.textContent = '（该词暂无来源句快照）';
+    body.appendChild(box);
+  }
+  function renderRefBox(body, sentence, meaning, key, always) {
+    if (!always && !revealMap[key]) return;
+    var ref = el('div', 'ctx-ref', '参考译文待补充');
+    ref.dataset.refFor = sentence || '';
+    body.appendChild(ref);
+    F.bindRefHighlight(ref, sentence, meaning);
+  }
+  function renderProgressBar(body, done, total) {
+    var pct = total ? Math.round(done / total * 100) : 0;
+    var bar = el('div', 'anti-bar');
+    bar.dataset.progress = done + '/' + total;
+    var fill = el('i'); fill.style.width = pct + '%';
+    bar.appendChild(fill);
+    body.appendChild(bar);
+  }
+  function renderLearn(unit, step, st, words, body) {
+    var total = learnTotal(step);
+    var word = learnWordAt(step, st.learnStep);
+    var src = F.latestSource(words[word]);
+    body.appendChild(el('div', 'study-stage', '学习 ' + st.learnStep + ' / ' + total + ' · ' + step.label));
+    body.appendChild(el('div', 'study-progress', '本组 ' + step.wordIds.length + ' 词 · 第 ' + (step.wordIds.indexOf(word) + 1) +
+      ' / ' + step.wordIds.length + ' 词 · 本轮不过关待重测 ' + (st.retestQueue || []).length + ' 词'));
+    renderProgressBar(body, st.learnStep, total);
+    var card = el('div', 'study-word' + (st.lastFail === word ? ' flag p18-fail-flash' : ''), word);
+    body.appendChild(card);
+    var ctrls = el('div', 'study-controls');
+    var sb = btn('听发音', 'speak');
+    sb.dataset.speakText = word;
+    ctrls.appendChild(sb);
+    body.appendChild(ctrls);
+    if (src && src.sentenceText) renderSentenceBox(body, word, src.sentenceText, src.wordStart, src.wordEnd);
+    var key = revealKey(unit, st, 'learn');
+    var rev = makeReveal(word, key, 'data-act');
     if (rev) body.appendChild(rev.box);
-    var ctrls = el('div', 'study-controls');
-    if (rev) ctrls.appendChild(rev.button);
-    ctrls.appendChild(btn('会读', 'toggle-read', 'toggle-btn' + (checks.read ? ' on' : '')));
-    ctrls.appendChild(btn('会认', 'toggle-know', 'toggle-btn' + (checks.know ? ' on' : '')));
-    ctrls.appendChild(btn('确认过关', 'pass', 'primary'));
-    ctrls.appendChild(btn('不会', 'fail', 'danger'));
-    body.appendChild(ctrls);
-    body.appendChild(el('div', 'study-tip', '先自行回忆，再点「显示释义」核对，再勾会读/会认；显示释义不会自动标记会认。'));
-    body.appendChild(el('div', 'msg-line' + (msgErr ? ' err' : ''), msg));
+    renderRefBox(body, src ? src.sentenceText : '', (words[word] || {}).meaning, key);
+    var c = el('div', 'study-controls');
+    if (rev) c.appendChild(rev.button);
+    c.appendChild(btn('过关', 'pass', 'primary'));
+    c.appendChild(btn('不过关', 'fail', 'danger'));
+    body.appendChild(c);
+    body.appendChild(el('div', 'study-tip', '按组内顺序学习；可先自行回忆，按需点「显示释义」核对单词释义与整句参考译文，也可直接点「过关 / 不过关」。过关进入下一步，不过关标红但不停留，本轮全部步骤走完后统一重测本轮不过关的词，直到全过或退出本次学习。'));
+    msgLine(body);
   }
-
-  function renderResidualBox(body, title, words) {
+  function renderRecall(unit, step, st, words, body) {
+    var word = st.queue[st.pos];
+    var src = F.latestSource(words[word]);
+    body.appendChild(el('div', 'study-stage', step.kind === 'context' ? ('语境复习 · ' + step.label) : step.label));
+    body.appendChild(el('div', 'study-progress', '第 ' + (st.pos + 1) + ' / ' + st.queue.length +
+      ' 条（本轮先过一遍）· 本轮不过关待重测 ' + (st.retestQueue || []).length + ' 词'));
+    renderSentenceBox(body, word, src ? src.sentenceText : '', src ? src.wordStart : 0, src ? src.wordEnd : 0,
+      st.lastFail === word ? 'flag p18-fail-flash' : '');
+    var key = revealKey(unit, st, 'recall');
+    var rev = makeReveal(word, key, 'data-act');
+    if (rev) body.appendChild(rev.box);
+    renderRefBox(body, src ? src.sentenceText : '', (words[word] || {}).meaning, key);
+    var c = el('div', 'study-controls');
+    if (rev) c.appendChild(rev.button);
+    c.appendChild(btn('过关', 'pass', 'primary'));
+    c.appendChild(btn('不过关', 'fail', 'danger'));
+    body.appendChild(c);
+    body.appendChild(el('div', 'study-tip', '先自行翻译来源句，可点「显示释义」核对单词释义、音标、来源标签与整句参考译文，也可直接点「过关 / 不过关」；过关进入下一条，不过关标红但不停留，本轮结束后统一重测不过关的词。'));
+    msgLine(body);
+  }
+  // 随机检测卡：默认只显示单词与来源句（英文目标词高亮），点「显示释义」后展开单词释义与整句参考译文
+  function renderDetect(unit, step, st, words, body) {
+    var word = st.queue[st.pos];
+    var src = F.latestSource(words[word]);
+    var meaning = (words[word] || {}).meaning || '待补充';
+    body.appendChild(el('div', 'study-stage', step.label));
+    body.appendChild(el('div', 'study-progress', '第 ' + (st.pos + 1) + ' / ' + st.queue.length +
+      ' 条（本轮先过一遍）· 本轮不过关待重测 ' + (st.retestQueue || []).length + ' 词'));
+    body.appendChild(el('div', 'study-word' + (st.lastFail === word ? ' flag p18-fail-flash' : ''), word));
+    renderSentenceBox(body, word, src ? src.sentenceText : '', src ? src.wordStart : 0, src ? src.wordEnd : 0,
+      st.lastFail === word ? 'flag p18-fail-flash' : '');
+    var key = revealKey(unit, st, 'detect');
+    var rev = makeReveal(word, key, 'data-act');
+    if (rev) body.appendChild(rev.box);
+    if (revealMap[key]) {
+      body.appendChild(el('div', 'detect-meaning', '单词释义：' + meaning));
+      renderRefBox(body, src ? src.sentenceText : '', (words[word] || {}).meaning, key);
+    }
+    var c = el('div', 'study-controls');
+    if (rev) c.appendChild(rev.button);
+    c.appendChild(btn('过关', 'pass', 'primary'));
+    c.appendChild(btn('不过关', 'fail', 'danger'));
+    body.appendChild(c);
+    body.appendChild(el('div', 'study-tip', '随机检测默认只显示单词与来源句；可点「显示释义」展开单词释义、词典详情与整句参考译文（中文含义匹配才高亮），再点收起，也可直接点「过关 / 不过关」，显示释义不自动判定。过关进入下一条，不过关标红记入本轮重测队列，本轮结束后统一重测。'));
+    msgLine(body);
+  }
+  function renderRetest(unit, step, st, words, body) {
+    var word = st.retestQueue[st.retestPos];
+    var src = F.latestSource(words[word]);
+    var full = step.kind === 'detect' || step.kind === 'mix' || (isLegacyLearn(step) ? false : /^第 \d+ 轮随机检测/.test(step.label || ''));
+    body.appendChild(el('div', 'study-stage', step.label + ' · 本轮重测（第 ' + (st.retestRound || 1) + ' 轮）'));
+    body.appendChild(el('div', 'study-progress', '本轮不过关 ' + st.retestQueue.length + ' 词 · 重测第 ' + (st.retestPos + 1) +
+      ' / ' + st.retestQueue.length + ' 词 · 过关移出队列，仍不过继续下一轮重测，或退出本次学习'));
+    if (step.kind === 'learn' || full) {
+      body.appendChild(el('div', 'study-word' + (st.lastFail === word ? ' flag p18-fail-flash' : ''), word));
+      if (step.kind === 'learn') {
+        var ctrls = el('div', 'study-controls');
+        var sb = btn('听发音', 'speak');
+        sb.dataset.speakText = word;
+        ctrls.appendChild(sb);
+        body.appendChild(ctrls);
+      }
+    }
+    renderSentenceBox(body, word, src ? src.sentenceText : '', src ? src.wordStart : 0, src ? src.wordEnd : 0,
+      st.lastFail === word ? 'flag p18-fail-flash' : '');
+    var key = revealKey(unit, st, 'retest');
+    var rev = makeReveal(word, key, 'data-act');
+    if (rev) body.appendChild(rev.box);
+    if (full && revealMap[key]) {
+      body.appendChild(el('div', 'detect-meaning', '单词释义：' + ((words[word] || {}).meaning || '待补充')));
+      renderRefBox(body, src ? src.sentenceText : '', (words[word] || {}).meaning, key);
+    }
+    var c = el('div', 'study-controls');
+    if (rev) c.appendChild(rev.button);
+    c.appendChild(btn('过关', 'pass', 'primary'));
+    c.appendChild(btn('不过关', 'fail', 'danger'));
+    body.appendChild(c);
+    body.appendChild(el('div', 'study-tip', '本轮重测只列出本轮不过关的词；默认只显示单词与来源句，可点「显示释义」展开释义与整句参考译文，再点收起；不点也能直接点「过关 / 不过关」，显示释义不自动判定。过关即移出，仍不过关标红并进入下一轮重测，直到全过或退出本次学习。'));
+    msgLine(body);
+  }
+  function renderProblemBox(body, title, list) {
     var box = el('div', 'residual-box');
     box.appendChild(el('h3', '', title));
-    var pills = el('div', 'word-pills');
-    if (!words.length) {
-      pills.appendChild(el('span', 'pill ok', '无（全部双过）'));
+    if (!list || !list.length) {
+      box.appendChild(el('div', 'study-tip', '本次复习未发现问题'));
     } else {
-      words.forEach(function (id) { pills.appendChild(el('span', 'pill', id)); });
+      var pills = el('div', 'word-pills');
+      list.forEach(function (p) {
+        var item = el('div', 'ctx-item');
+        item.appendChild(el('div', 'ctx-head'));
+        item.firstChild.appendChild(el('span', 'tag', p.word));
+        item.firstChild.appendChild(el('span', 'tag ' + (p.tier === 'high' ? 'high' : 'low'), p.tier === 'high' ? '高频' : '低频'));
+        item.firstChild.appendChild(el('span', 'ctx-mark right', '已重新排期'));
+        if (p.sentence) renderSentenceBox(item, p.word, p.sentence, 0, 0);
+        pills.appendChild(item);
+      });
+      box.appendChild(pills);
     }
-    box.appendChild(pills);
     body.appendChild(box);
   }
-
-  /* ---------- P3：M4 语境复习与活跃补测 / 立即复习归档 ---------- */
-  function renderQueueBar(unit) {
-    var active = pendingRetry(unit);
-    var bar = el('div', 'queue-bar');
-    bar.appendChild(el('h3', '', '活跃补测 (' + active.length + ')'));
-    var pills = el('div', 'word-pills');
-    if (!active.length) pills.appendChild(el('span', 'pill ok', '活跃补测 (0) · 队列为空'));
-    else active.forEach(function (item) {
-      pills.appendChild(el('span', 'pill', item.wordId + ' · attempts ' + (item.attempts || 0)));
-    });
-    bar.appendChild(pills);
-    return bar;
-  }
-
-  function renderStubborn(unit, withActions) {
-    var stubb = unit.stubborn || [];
-    if (!stubb.length && !withActions) return null;
-    var box = el('div', 'stubborn-box');
-    box.appendChild(el('h3', '', '立即复习 / 已归档 (' + stubb.length + ') · 不阻塞主流程'));
-    var pills = el('div', 'word-pills');
-    if (!stubb.length) pills.appendChild(el('span', 'pill ok', '暂无归档词'));
-    else stubb.forEach(function (item) {
-      pills.appendChild(el('span', 'pill',
-        item.wordId + ' · attempts ' + (item.attempts || 0) + ' · ' + (item.archivedAt || '')));
-    });
-    box.appendChild(pills);
-    if (withActions && stubb.length) {
-      var c = el('div', 'study-controls');
-      c.appendChild(btn('一键重测立即复习词 (' + stubb.length + ')', 'stubborn-start', 'primary'));
-      box.appendChild(c);
-    }
-    return box;
-  }
-
-  function renderContext(unit, step, st) {
-    var body = document.getElementById('study-body');
-    var ctx = st.context;
-    var entries = ctx.entries;
-    var judged = entries.filter(function (e) { return e.judgment; }).length;
-    body.appendChild(el('div', 'study-stage', '语境复习 · ' + step.label));
-    body.appendChild(el('div', 'study-progress',
-      '逐条翻译来源句并自评（' + judged + ' / ' + entries.length + ' 已评）· 翻译仅作对照，不自动判分'));
-    var top = el('div', 'study-controls');
-    top.appendChild(btn(ctx.showOriginal ? '隐藏原句对照' : '显示原句对照', 'ctx-toggle-orig'));
-    body.appendChild(top);
-
-    entries.forEach(function (entry, idx) {
-      var item = el('div', 'ctx-item' + (entry.judgment ? ' judged-' + entry.judgment : ''));
-      var head = el('div', 'ctx-head');
-      head.appendChild(el('span', 'tag', entry.wordId));
-      if (entry.judgment) {
-        head.appendChild(el('span', 'ctx-mark ' + entry.judgment,
-          entry.judgment === 'right' ? '已评：翻对' : '已评：翻错'));
-      }
-      item.appendChild(head);
-      item.appendChild(el('div', 'ctx-sentence' + (ctx.showOriginal ? '' : ' hidden-orig'),
-        ctx.showOriginal ? (entry.sentenceText || '（该词暂无来源句快照）') : '（原句已隐藏，点上方按钮翻看对照）'));
-      var ref = el('div', 'ctx-ref', '参考译文待补充');
-      ref.dataset.refFor = entry.sentenceText || '';
-      item.appendChild(ref);
-      var ta = el('textarea', 'ctx-input');
-      ta.dataset.ctxInput = String(idx);
-      ta.placeholder = '输入整句翻译，或口述后自评';
-      ta.value = entry.translation || '';
-      item.appendChild(ta);
-      var ck = revealKey(unit, st, 'ctx:' + idx);
-      var rev = makeReveal(entry.wordId, !!p13Reveal[ck], 'data-act', ck);
-      if (rev) item.appendChild(rev.box);
-      var c = el('div', 'ctx-actions');
-      if (rev) c.appendChild(rev.button);
-      var bRight = btn('翻对', 'ctx-right');
-      bRight.dataset.idx = String(idx);
-      var bWrong = btn('翻错', 'ctx-wrong', 'danger');
-      bWrong.dataset.idx = String(idx);
-      c.appendChild(bRight);
-      c.appendChild(bWrong);
-      item.appendChild(c);
-      body.appendChild(item);
-      if (window.WB_P6 && window.WB_P6.bindRef) window.WB_P6.bindRef(ref, entry.sentenceText || '');
-    });
-
-    var bar = renderQueueBar(unit);
-    var c2 = el('div', 'study-controls');
-    if (judged < entries.length) {
-      var disabled = btn('请先完成全部 ' + entries.length + ' 条自评', 'ctx-continue');
-      disabled.disabled = true;
-      c2.appendChild(disabled);
-    } else if (pendingRetry(unit).length) {
-      c2.appendChild(btn('先补测活跃词 (' + pendingRetry(unit).length + ')', 'ctx-to-retry', 'primary'));
-    } else {
-      c2.appendChild(btn('继续', 'ctx-continue', 'primary'));
-    }
-    bar.appendChild(c2);
+  function renderManualPanel(body, unmastered, words) {
+    var bar = el('div', 'study-controls');
+    bar.appendChild(btn(manualOpen ? '收起手动选词' : '手动选词生成单元', 'manual-toggle'));
     body.appendChild(bar);
-    body.appendChild(el('div', 'msg-line' + (msgErr ? ' err' : ''), msg));
-  }
-
-  function renderRetryDone(unit) {
-    var body = document.getElementById('study-body');
-    body.appendChild(el('div', 'study-stage', '补测结果'));
-    body.appendChild(el('div', 'study-progress', '活跃补测 (' + pendingRetry(unit).length + ') · 补测全部通过，活跃补测队列已归零'));
-    var sb = renderStubborn(unit, false);
-    if (sb) body.appendChild(sb);
-    var c = el('div', 'study-controls');
-    c.appendChild(btn('继续', 'retry-continue', 'primary'));
-    body.appendChild(c);
-  }
-
-  function renderRetry(unit, st) {
-    var body = document.getElementById('study-body');
-    var wait = pendingRetry(unit);
-    if (!wait.length) {
-      renderRetryDone(unit);
-      return;
-    }
-    body.appendChild(el('div', 'study-stage', '活跃补测 · 第 ' + (st.retryRound || 1) + ' 轮'));
-    body.appendChild(el('div', 'study-progress', '补测通过移出队列且 attempts 归零；不通过 attempts +1；attempts > 2 归档到立即复习'));
-    (unit.retryQueue || []).forEach(function (item, qidx) {
-      if (item.stubborn) return;
-      var box = el('div', 'ctx-item judged-wrong');
-      var head = el('div', 'ctx-head');
-      head.appendChild(el('span', 'tag', item.wordId));
-      head.appendChild(el('span', 'ctx-mark wrong',
-        '未完成 · attempts ' + (item.attempts || 0) + ' · 来源步 ' + (item.originStep || '')));
-      box.appendChild(head);
-      box.appendChild(el('div', 'ctx-sentence', item.sourceSentence || '（无来源句快照）'));
-      var ref = el('div', 'ctx-ref', '参考译文待补充');
-      ref.dataset.refFor = item.sourceSentence || '';
-      box.appendChild(ref);
-      if (window.WB_P6 && window.WB_P6.bindRef) window.WB_P6.bindRef(ref, item.sourceSentence || '');
-      var ta = el('textarea', 'ctx-input');
-      ta.dataset.retryInput = String(qidx);
-      ta.placeholder = '重新翻译该句，或口述后自评';
-      ta.value = item.translation || '';
-      box.appendChild(ta);
-      var rk2 = revealKey(unit, st, 'retry:' + qidx);
-      var rev = makeReveal(item.wordId, !!p13Reveal[rk2], 'data-act', rk2);
-      if (rev) box.appendChild(rev.box);
-      var c = el('div', 'ctx-actions');
-      if (rev) c.appendChild(rev.button);
-      var bRight = btn('翻对', 'retry-right');
-      bRight.dataset.qidx = String(qidx);
-      var bWrong = btn('翻错', 'retry-wrong', 'danger');
-      bWrong.dataset.qidx = String(qidx);
-      c.appendChild(bRight);
-      c.appendChild(bWrong);
-      box.appendChild(c);
-      body.appendChild(box);
+    if (!manualOpen) return;
+    var avail = {};
+    unmastered.forEach(function (id) { avail[id] = true; });
+    manualPicked = manualPicked.filter(function (id) { return avail[id]; });
+    body.appendChild(el('div', 'study-tip', '勾选 1–15 个未掌握词后点「开始学习」生成单元；不勾选则按默认规则自动取词。' +
+      (F.getSettings().preferHighFreq !== false ? '当前默认优先高频词，可在设置关闭。' : '当前按加入顺序取词，可在设置开启高频优先。')));
+    var list = el('div', 'manual-pick-list');
+    unmastered.forEach(function (id) {
+      var lab = el('label', 'manual-pick');
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.dataset.manualWord = id;
+      cb.checked = manualPicked.indexOf(id) >= 0;
+      lab.appendChild(cb);
+      lab.appendChild(document.createTextNode(id));
+      var isHigh = words[id] && words[id].tier === 'high';
+      lab.appendChild(el('span', 'tag ' + (isHigh ? 'high' : 'low'), isHigh ? '高频' : '低频'));
+      list.appendChild(lab);
     });
-    body.appendChild(renderQueueBar(unit));
-    body.appendChild(el('div', 'msg-line' + (msgErr ? ' err' : ''), msg));
+    if (!unmastered.length) list.appendChild(el('div', 'study-tip', '暂无未掌握词可选'));
+    body.appendChild(list);
+    body.appendChild(el('div', 'manual-count', '已选 ' + manualPicked.length + ' / ' + MANUAL_LIMIT + ' 词'));
+    var acts = el('div', 'study-controls manual-actions');
+    acts.appendChild(btn('开始学习', 'start-manual', 'primary'));
+    acts.appendChild(btn('取消', 'manual-cancel'));
+    body.appendChild(acts);
   }
-
-  function renderStubbornReview(unit, st) {
-    var body = document.getElementById('study-body');
-    var list = unit.stubborn || [];
-    var pos = Math.min(st.stubbornPos || 0, list.length - 1);
-    if (pos < 0 || !list.length) {
-      st.phase = 'unitDone';
-      renderStudy();
-      return;
-    }
-    var item = list[pos];
-    body.appendChild(el('div', 'study-stage', '立即复习重测 · 第 ' + (pos + 1) + ' / ' + list.length + ' 词'));
-    body.appendChild(el('div', 'study-progress', '翻对则从立即复习归档移除并标记该词语境复习通过；翻错则保留归档'));
-    var box = el('div', 'ctx-item judged-wrong');
-    var head = el('div', 'ctx-head');
-    head.appendChild(el('span', 'tag', item.wordId));
-    head.appendChild(el('span', 'ctx-mark wrong', '已归档 · attempts ' + (item.attempts || 0)));
-    box.appendChild(head);
-    box.appendChild(el('div', 'ctx-sentence', item.sourceSentence || '（无来源句快照）'));
-    var ref = el('div', 'ctx-ref', '参考译文待补充');
-    ref.dataset.refFor = item.sourceSentence || '';
-    box.appendChild(ref);
-    if (window.WB_P6 && window.WB_P6.bindRef) window.WB_P6.bindRef(ref, item.sourceSentence || '');
-    var ta = el('textarea', 'ctx-input');
-    ta.dataset.stubbornInput = String(pos);
-    ta.placeholder = '重新翻译该句，或口述后自评';
-    ta.value = (st.stubbornTrans && st.stubbornTrans[item.wordId]) || '';
-    box.appendChild(ta);
-    var sk = revealKey(unit, st, 'stubborn:' + pos);
-    var rev = makeReveal(item.wordId, !!p13Reveal[sk], 'data-act', sk);
-    if (rev) box.appendChild(rev.box);
-    var c = el('div', 'ctx-actions');
-    if (rev) c.appendChild(rev.button);
-    var bRight = btn('翻对', 'stubborn-right', 'primary');
-    bRight.dataset.sidx = String(pos);
-    var bWrong = btn('翻错', 'stubborn-wrong', 'danger');
-    bWrong.dataset.sidx = String(pos);
-    c.appendChild(bRight);
-    c.appendChild(bWrong);
-    box.appendChild(c);
-    body.appendChild(box);
-    var back = el('div', 'study-controls');
-    back.appendChild(btn('返回汇总', 'stubborn-back'));
-    body.appendChild(back);
-  }
-
   function renderStudy() {
     var title = document.getElementById('study-title');
     var sub = document.getElementById('study-sub');
     var strip = document.getElementById('step-strip');
     var body = document.getElementById('study-body');
     var newBtn = document.getElementById('btn-new-unit');
+    var countBox = document.getElementById('study-count-box');
     body.textContent = '';
     strip.textContent = '';
-    strip.appendChild(el('div', 'strip-title', '固定 16 步流程'));
+    strip.appendChild(el('div', 'strip-title', '分组学习流程'));
 
     var unit = getActiveUnit();
     var words = readJSON(K_WORDS, {});
-
     if (!unit) {
-      var done = getLastCompletedUnit();
-      if (done && done.stepState && (done.stepState.phase === 'unitDone' || done.stepState.phase === 'stubbornReview')) {
-        title.textContent = '单元完成 · ' + done.createdAt;
-        sub.textContent = '共 ' + done.steps.length + ' 步 · ' + done.totalWords + ' 词';
-        if (done.stepState.phase === 'stubbornReview') {
-          renderStubbornReview(done, done.stepState);
-          newBtn.hidden = false;
-          return;
-        }
-        var allResidual = [];
-        done.steps.forEach(function (s) { (s.residual || []).forEach(function (id) { if (allResidual.indexOf(id) < 0) allResidual.push(id); }); });
-        renderResidualBox(body, '流程结束后残留未掌握词（' + allResidual.length + ' 个）', allResidual);
-        body.appendChild(el('div', 'study-tip', '以上为各步结束时仍未同时通过“会读 + 会认”的词。'));
-        var sbDone = renderStubborn(done, true);
-        if (sbDone) body.appendChild(sbDone);
-        var passed = done.stepState.contextPassed || [];
-        if (passed.length) {
-          var pbox = el('div', 'residual-box');
-          pbox.appendChild(el('h3', '', '已重测通过 · 语境复习通过（' + passed.length + ' 个）'));
-          var pp = el('div', 'word-pills');
-          passed.forEach(function (id) { pp.appendChild(el('span', 'pill ok', id)); });
-          pbox.appendChild(pp);
-          body.appendChild(pbox);
-        }
-        body.appendChild(el('div', 'study-tip', '活跃补测 (' + (done.retryQueue || []).length + ') · 立即复习 / 已归档 (' + (done.stubborn || []).length + ')，分别记录。'));
-        var acts = el('div', 'study-controls');
-        acts.appendChild(btn('生成新单元', 'new-unit', 'primary'));
-        body.appendChild(acts);
-        newBtn.hidden = false;
+      var last = getLastUnit();
+      countBox.hidden = false;
+      if (last && last.stepState && (last.stepState.phase === 'unitDone' || last.stepState.phase === 'exited')) {
+        title.textContent = last.stepState.phase === 'exited' ? '已退出本次学习' : ('本次学习已完成 · ' + last.createdAt);
+        sub.textContent = '本次学习 ' + last.totalWords + ' 词 · 已完成待强化 ' + (last.reinforcedGroups || []).length + ' 组';
+        body.appendChild(el('div', 'study-tip', last.exitNote || '各组完整学完并通过检测后已放入待强化；中途退出时未完成组回到未掌握。'));
+        renderProblemBox(body, '本次复习中出现的未掌握词', last.problemWords || []);
+        var a1 = el('div', 'study-controls');
+        a1.appendChild(btn('开始新的学习', 'new-unit', 'primary'));
+        body.appendChild(a1);
+        renderManualPanel(body, collectUnmastered(), words);
+        msgLine(body);
+        newBtn.textContent = '开始背词';
         return;
       }
       var unmastered = collectUnmastered();
       title.textContent = '背词单元';
       sub.textContent = '未掌握词 ' + unmastered.length + ' 个';
       body.appendChild(el('div', 'empty-study', unmastered.length
-        ? '尚无进行中的单元。点击「开始背词」按 5 词一组创建单元。'
-        : '暂无未掌握生词。请先在阅读区添加生词，或取消“已掌握”标记。'));
+        ? '尚无进行中的单元。可直接点「开始背词」按默认规则取词，或展开「手动选词生成单元」勾选 1–15 词。'
+        : '暂无未掌握生词。请先在阅读区添加生词，或在生词本将词转回未掌握。'));
       var a2 = el('div', 'study-controls');
       a2.appendChild(btn(unmastered.length ? '开始背词' : '生成新单元', 'new-unit', 'primary'));
       body.appendChild(a2);
-      newBtn.hidden = true;
+      renderManualPanel(body, unmastered, words);
+      msgLine(body);
+      newBtn.textContent = '开始背词';
       return;
     }
 
-    newBtn.hidden = false;
+    newBtn.textContent = '退出本次学习';
+    countBox.hidden = true;
     title.textContent = '背词单元 · ' + unit.createdAt;
-    var nonEmptyGroups = unit.groups.filter(function (g) { return g.length > 0; }).length;
-    sub.textContent = '本单元 ' + unit.totalWords + ' 词 · ' + nonEmptyGroups + ' 组（每组 5 词）' +
-      (unit.overflow ? ' · 另有 ' + unit.overflow + ' 词留待下一单元' : '') +
+    sub.textContent = '本次 ' + unit.totalWords + ' 词 · ' + unit.groups.length + ' 组（每组 5 词，尾组不足 5 词）' +
       ' · 当前第 ' + (unit.stepIndex + 1) + ' / ' + unit.steps.length + ' 步';
     renderStrip(unit);
 
     var step = unit.steps[unit.stepIndex];
-    var st = unit.stepState;
+    var st = ensureStepState(unit.stepState, step);
+    unit.stepState = st;
     if (!step || !st) return;
-
-    if (st.phase === 'learn') {
-      var id = step.wordIds[st.learnPos];
-      body.appendChild(el('div', 'study-stage', '单词识记 · ' + step.label));
-      body.appendChild(el('div', 'study-progress', '第 ' + (st.learnPos + 1) + ' / ' + step.wordIds.length + ' 词 · 可前后重复浏览'));
-      appendWordCard(body, id, false, words[id] ? words[id].meaning : '', true);
-      var c = el('div', 'study-controls');
-      c.appendChild(btn('上一个', 'learn-prev'));
-      c.appendChild(btn('下一个', 'learn-next'));
-      c.appendChild(btn('开始快闪检测', 'learn-to-flash', 'primary'));
-      body.appendChild(c);
-      body.appendChild(el('div', 'study-tip', '过关标准：看到英文会读 + 看到英文知道中文意思，两项都过才算过关；进入检测后先自行回忆，再点「显示释义」核对，再勾会读/会认。'));
-      return;
-    }
-
-    if (st.phase === 'flash' || st.phase === 'mix') {
-      var isFlash = st.phase === 'flash';
-      var cur = st.queue[st.pos];
-      var repeated = !!st.failedOnce[cur];
-      body.appendChild(el('div', 'study-stage', (isFlash ? '快闪检测' : '混合检测') + ' · ' + step.label));
-      body.appendChild(el('div', 'study-progress', '第 ' + (st.pos + 1) + ' / ' + st.queue.length +
-        ' 次展示 · 已双过 ' + st.passed.length + ' 词 · 未双过词将' + (isFlash ? '在本组内立即重复一次' : '在本轮内再出现一次')));
-      appendWordCard(body, cur, repeated, '', false);
-      if (repeated) {
-        var badge = el('span', 'study-badge repeat', isFlash ? '本组复测' : '本轮复测');
-        body.querySelector('.study-word').appendChild(badge);
-      }
-      renderChecks(body, st.checks, cur, revealKey(unit, st, 'check'));
-      return;
-    }
-
-    if (st.phase === 'context') {
-      renderContext(unit, step, st);
-      return;
-    }
-
-    if (st.phase === 'retry') {
-      renderRetry(unit, st);
-      return;
-    }
-
-    if (st.phase === 'retryDone') {
-      renderRetryDone(unit);
-      return;
-    }
-
-    if (st.phase === 'stepResult') {
-      body.appendChild(el('div', 'study-stage', '本步检测完成 · ' + step.label));
-      body.appendChild(el('div', 'study-progress', '本步词数 ' + step.wordIds.length + ' · 残留未掌握词 ' + st.residual.length + ' 个'));
-      renderResidualBox(body, '残留未掌握词（' + st.residual.length + ' 个）', st.residual);
-      var sb = renderStubborn(unit);
-      if (sb) body.appendChild(sb);
-      var c2 = el('div', 'study-controls');
-      c2.appendChild(btn(unit.stepIndex + 1 < unit.steps.length ? '完成本步，进入下一步' : '完成单元', 'commit-step', 'primary'));
-      body.appendChild(c2);
-    }
+    if (st.phase === 'learn') renderLearn(unit, step, st, words, body);
+    else if (st.phase === 'context') renderRecall(unit, step, st, words, body);
+    else if (st.phase === 'mix' || st.phase === 'detect') renderDetect(unit, step, st, words, body);
+    else if (st.phase === 'retest') renderRetest(unit, step, st, words, body);
+    var exitBar = el('div', 'study-controls');
+    exitBar.appendChild(btn('退出本次学习', 'exit-unit', 'danger'));
+    body.appendChild(exitBar);
   }
-
   function onStudyClick(e) {
     var target = e.target.closest('[data-act]');
     if (!target) return;
     var act = target.dataset.act;
-    if (act === 'speak') {
-      var unitForSpeak = getActiveUnit();
-      if (unitForSpeak) {
-        var s4 = unitForSpeak.steps[unitForSpeak.stepIndex];
-        var st4 = unitForSpeak.stepState;
-        var w4 = st4.phase === 'learn' ? s4.wordIds[st4.learnPos] : st4.queue[st4.pos];
-        speak(w4);
-      }
-      return;
-    }
+    if (act === 'speak') { speak(target.dataset.speakText || ''); return; }
     if (act === 'new-unit') {
-      createUnit();
+      var sel = document.getElementById('study-count');
+      var n = sel ? Number(sel.value) : 5;
+      createUnit(n);
       renderStudy();
       return;
     }
-    var unit = getActiveUnit();
-    if (!unit && (act === 'stubborn-start' || act === 'stubborn-right' ||
-                  act === 'stubborn-wrong' || act === 'stubborn-back')) {
-      unit = getLastCompletedUnit();
+    if (act === 'manual-toggle') {
+      manualOpen = !manualOpen; msg = ''; msgErr = false;
+      renderStudy();
+      return;
     }
+    if (act === 'manual-cancel') {
+      manualOpen = false; manualPicked = []; msg = ''; msgErr = false;
+      renderStudy();
+      return;
+    }
+    if (act === 'start-manual') {
+      if (manualPicked.length > 0) createUnit(manualPicked.length, manualPicked);
+      else {
+        var selM = document.getElementById('study-count');
+        createUnit(selM ? Number(selM.value) : 5);
+      }
+      manualOpen = false; manualPicked = [];
+      renderStudy();
+      return;
+    }
+    if (act === 'exit-unit') { exitUnit(false); return; }
+    var unit = getActiveUnit();
     if (!unit) return;
     var step = unit.steps[unit.stepIndex];
-    var st = unit.stepState;
-    msg = '';
-    msgErr = false;
-
-    var rk = target.dataset.revealKey ||
-      ((st.phase === 'flash' || st.phase === 'mix') ? revealKey(unit, st, 'check') : '');
+    var st = ensureStepState(unit.stepState, step);
+    unit.stepState = st;
+    msg = ''; msgErr = false;
+    var rk = target.dataset.revealKey || revealKey(unit, st, st.phase === 'learn' ? 'learn' : 'recall');
     if (act === 'toggle-meaning') {
-      if (rk) p13Reveal[rk] = !p13Reveal[rk];
+      revealMap[rk] = !revealMap[rk];
       renderStudy();
       return;
     }
-    if (rk && !p13Reveal[rk] && (act === 'toggle-read' || act === 'toggle-know' || act === 'pass')) {
-      msg = '先自行回忆再核对';
-    }
-
-    if (act === 'learn-prev') {
-      st.learnPos = Math.max(0, st.learnPos - 1);
-    } else if (act === 'learn-next') {
-      st.learnPos = Math.min(step.wordIds.length - 1, st.learnPos + 1);
-    } else if (act === 'learn-to-flash') {
-      st.phase = 'flash';
-      st.queue = step.wordIds.slice();
-      st.pos = 0;
-      st.checks = { read: false, know: false };
-      st.failedOnce = {};
-      st.repeated = {};
-      st.passed = [];
-      st.residual = [];
-    } else if (act === 'toggle-read') {
-      st.checks.read = !st.checks.read;
-    } else if (act === 'toggle-know') {
-      st.checks.know = !st.checks.know;
-    } else if (act === 'pass') {
-      var cur = st.queue[st.pos];
-      if (!(st.checks.read && st.checks.know)) {
-        msg = '只勾选一项不放行：需同时“会读”和“会认”才算过关';
+    if (act !== 'pass' && act !== 'fail') return;
+    if (st.phase === 'learn') {
+      var word = learnWordAt(step, st.learnStep);
+      revealMap[rk] = false;
+      if (act === 'pass') {
+        st.lastFail = '';
+        st.learnStep += 1;
+        msg = word + ' 过关，进入下一步';
+        msgErr = false;
+      } else if (act === 'fail') {
+        st.fails += 1;
+        st.lastFail = word;
+        pushUnique(st.retestQueue, word);
+        st.learnStep += 1;
+        msg = word + ' 未过关，标红并记入本轮重测；继续走完本组剩余步骤';
         msgErr = true;
-      } else {
-        if (st.passed.indexOf(cur) < 0) st.passed.push(cur);
+      }
+      if (st.learnStep > learnTotal(step)) {
+        if (!enterRetest(unit, st)) completeStep(unit, step);
+      }
+    } else if (st.phase === 'context' || st.phase === 'mix' || st.phase === 'detect') {
+      var cur = st.queue[st.pos];
+      revealMap[rk] = false;
+      if (act === 'pass') {
+        st.lastFail = '';
         st.pos += 1;
-        st.checks = { read: false, know: false };
-        if (st.pos >= st.queue.length) enterStepResult(st, step);
+        msg = cur + ' 过关，进入下一条';
+        msgErr = false;
+      } else if (act === 'fail') {
+        st.fails += 1;
+        st.lastFail = cur;
+        pushUnique(st.retestQueue, cur);
+        st.pos += 1;
+        msg = cur + ' 未过关，标红并记入本轮重测；继续走完本轮剩余词';
+        msgErr = true;
       }
-    } else if (act === 'fail') {
-      var cur2 = st.queue[st.pos];
-      st.failedOnce[cur2] = true;
-      if (st.phase === 'flash') {
-        if (!st.repeated[cur2]) {
-          st.repeated[cur2] = true;
-          st.queue.splice(st.pos + 1, 0, cur2); // 本组内立即重复一次（紧接下一次展示）
-          msg = cur2 + ' 已标红，紧接着在本组内复测一次';
-          msgErr = true;
-        } else if (st.residual.indexOf(cur2) < 0) {
-          st.residual.push(cur2);
-          msg = cur2 + ' 仍未双过，记入残留未掌握词';
-          msgErr = true;
-        }
-      } else {
-        if (!st.requeued[cur2]) {
-          st.requeued[cur2] = true;
-          st.queue.push(cur2); // 本轮混合检测内再出现一次
-          msg = cur2 + ' 已标红，将在本轮内再出现一次';
-          msgErr = true;
-        } else if (st.residual.indexOf(cur2) < 0) {
-          st.residual.push(cur2);
-          msg = cur2 + ' 仍未双过，记入残留未掌握词';
-          msgErr = true;
-        }
+      if (st.pos >= st.queue.length) {
+        if (!enterRetest(unit, st)) completeStep(unit, step);
       }
-      st.pos += 1;
-      st.checks = { read: false, know: false };
-      if (st.pos >= st.queue.length) enterStepResult(st, step);
-    } else if (act === 'commit-step') {
-      commitStep(unit);
-    } else if (handleP3Action(unit, step, st, act, target)) {
-      // P3 语境复习 / 补测动作已处理
+    } else if (st.phase === 'retest') {
+      var rword = st.retestQueue[st.retestPos];
+      revealMap[rk] = false;
+      if (act === 'pass') {
+        st.lastFail = '';
+        st.retestPos += 1;
+        msg = rword + ' 重测过关，已移出重测队列';
+        msgErr = false;
+      } else if (act === 'fail') {
+        st.fails += 1;
+        st.lastFail = rword;
+        pushUnique(st.failNext, rword);
+        st.retestPos += 1;
+        msg = rword + ' 未过关，标红并进入下一轮重测';
+        msgErr = true;
+      }
+      if (st.retestPos >= st.retestQueue.length) {
+        st.retestQueue = (st.failNext || []).slice();
+        st.failNext = [];
+        st.retestPos = 0;
+        st.retestRound += 1;
+        st.retries = Math.max(0, st.retestRound - 1);
+        if (!st.retestQueue.length) completeStep(unit, step);
+      }
     }
-
-    saveUnits(); // 步内状态即时持久化，刷新精确恢复原步骤原词
+    saveUnits();
     renderStudy();
   }
-
-  function handleP3Action(unit, step, st, act, target) {
-    var q = unit.retryQueue || (unit.retryQueue = []);
-
-    if (act === 'ctx-toggle-orig') {
-      st.context.showOriginal = !st.context.showOriginal;
-      return true;
-    }
-    if (act === 'ctx-right' || act === 'ctx-wrong') {
-      var idx = Number(target.dataset.idx);
-      var entry = st.context.entries[idx];
-      if (!entry) return true;
-      var wasJudged = entry.judgment;
-      entry.judgment = act === 'ctx-right' ? 'right' : 'wrong';
-      var existing = null;
-      for (var i = 0; i < q.length; i++) {
-        if (q[i].wordId === entry.wordId && !q[i].stubborn) { existing = q[i]; break; }
-      }
-      if (entry.judgment === 'wrong') {
-        if (existing) {
-          existing.sourceSentence = entry.sentenceText;
-          if (entry.translation) existing.translation = entry.translation;
-        } else {
-          q.push({
-            wordId: entry.wordId,
-            sourceSentence: entry.sentenceText,
-            originStep: step.tplIndex,
-            attempts: 0,
-            translation: entry.translation || '',
-            roundJudged: 0
-          });
-        }
-      } else if (existing && existing.originStep === step.tplIndex) {
-        q.splice(q.indexOf(existing), 1);
-      }
-      if (entry.judgment === 'wrong' && existing !== undefined && wasJudged !== 'wrong' &&
-          window.WB_P4 && typeof window.WB_P4.bumpRecurrence === 'function') {
-        window.WB_P4.bumpRecurrence(entry.wordId, 'ctx', 'ctx' + idx);
-      }
-      return true;
-    }
-    if (act === 'ctx-to-retry') {
-      st.phase = 'retry';
-      st.retryRound = 1;
-      q.forEach(function (item) { if (!item.stubborn) item.roundJudged = 0; });
-      msg = '';
-      return true;
-    }
-    if (act === 'ctx-continue') {
-      if (pendingRetry(unit).length) {
-        st.phase = 'retry';
-        st.retryRound = 1;
-        msg = '活跃补测 (' + pendingRetry(unit).length + ')，需先补测完才能进入下一步';
-        msgErr = true;
-        return true;
-      }
-      st.phase = 'stepResult';
-      step.residual = st.residual.slice();
-      return true;
-    }
-    if (act === 'retry-right' || act === 'retry-wrong') {
-      var qidx = Number(target.dataset.qidx);
-      var item = q[qidx];
-      if (!item || item.stubborn) return true;
-      if (act === 'retry-right') {
-        item.attempts = 0; // 补测通过：attempts 归零后移出队列，不进入 stubborn
-        q.splice(qidx, 1);
-      } else {
-        item.attempts = (Number(item.attempts) || 0) + 1;
-        item.roundJudged = st.retryRound || 1;
-        if (item.attempts > 2) {
-          markStubborn(unit, q, item);
-          // 归档计入一次复现遗忘：等单元保存后由 P4 按归档记录去重加 1
-          setTimeout(function () {
-            try { if (window.WB_P4 && typeof window.WB_P4.refresh === 'function') window.WB_P4.refresh(); } catch (e) {}
-          }, 0);
-        } else if (window.WB_P4 && typeof window.WB_P4.bumpRecurrence === 'function') {
-          window.WB_P4.bumpRecurrence(item.wordId, 'retry', 'a' + item.attempts + 'r' + (st.retryRound || 1));
-        }
-      }
-      var wait = pendingRetry(unit);
-      if (!wait.length) {
-        st.phase = 'retryDone';
-      } else {
-        var round = st.retryRound || 1;
-        if (wait.every(function (x) { return x.roundJudged === round; })) {
-          st.retryRound = round + 1;
-          wait.forEach(function (x) { x.roundJudged = 0; });
-        }
-      }
-      msg = '';
-      return true;
-    }
-    if (act === 'retry-continue') {
-      st.phase = 'stepResult';
-      step.residual = st.residual.slice();
-      return true;
-    }
-    if (act === 'stubborn-start') {
-      st.phase = 'stubbornReview';
-      st.stubbornPos = 0;
-      return true;
-    }
-    if (act === 'stubborn-right') {
-      var sidx = Number(target.dataset.sidx);
-      var list = unit.stubborn || [];
-      var sitem = list[sidx];
-      if (sitem) {
-        list.splice(sidx, 1);
-        var passed = st.contextPassed || (st.contextPassed = []);
-        if (passed.indexOf(sitem.wordId) < 0) passed.push(sitem.wordId); // 标记该词语境复习通过
-      }
-      if (st.stubbornPos >= list.length) st.stubbornPos = Math.max(0, list.length - 1);
-      if (!list.length) st.phase = 'unitDone';
-      return true;
-    }
-    if (act === 'stubborn-wrong') {
-      var sidx2 = Number(target.dataset.sidx);
-      var sw = (unit.stubborn || [])[sidx2];
-      if (sw && window.WB_P4 && typeof window.WB_P4.bumpRecurrence === 'function') {
-        window.WB_P4.bumpRecurrence(sw.wordId, 'stubborn', 's' + sidx2);
-      }
-      st.stubbornPos = sidx2 + 1;
-      if (st.stubbornPos >= (unit.stubborn || []).length) st.phase = 'unitDone';
-      return true;
-    }
-    if (act === 'stubborn-back') {
-      st.phase = 'unitDone';
-      return true;
-    }
-    return false;
-  }
-
-  function onStudyInput(e) {
-    var t = e.target;
-    var unit = getActiveUnit() || getLastCompletedUnit();
-    if (!unit || !unit.stepState) return;
-    var st = unit.stepState;
-    if (t.dataset.ctxInput !== undefined) {
-      var idx = Number(t.dataset.ctxInput);
-      if (st.context && st.context.entries[idx]) {
-        st.context.entries[idx].translation = t.value;
-        saveUnits();
-      }
-    } else if (t.dataset.retryInput !== undefined) {
-      var qidx = Number(t.dataset.retryInput);
-      if (unit.retryQueue && unit.retryQueue[qidx]) {
-        unit.retryQueue[qidx].translation = t.value;
-        saveUnits();
-      }
-    } else if (t.dataset.stubbornInput !== undefined) {
-      var sidx = Number(t.dataset.stubbornInput);
-      var list = unit.stubborn || [];
-      if (list[sidx]) {
-        var trans = st.stubbornTrans || (st.stubbornTrans = {});
-        trans[list[sidx].wordId] = t.value;
-        saveUnits();
-      }
-    }
-  }
-
   function initP2() {
     loadUnits();
+    var sel = document.getElementById('study-count');
+    if (sel) {
+      for (var i = 1; i <= 15; i++) {
+        var o = document.createElement('option');
+        o.value = String(i); o.textContent = i + ' 词';
+        sel.appendChild(o);
+      }
+      var saved = Number(F.getSettings().studyCount);
+      sel.value = String(isFinite(saved) && saved >= 1 && saved <= 15 ? saved : 5);
+      sel.addEventListener('change', function () {
+        var s = F.getSettings(); s.studyCount = Number(sel.value);
+        F.writeJSON('wb:settings', s);
+      });
+    }
     document.getElementById('study-body').addEventListener('click', onStudyClick);
-    document.getElementById('study-body').addEventListener('input', onStudyInput);
-    document.getElementById('btn-new-unit').addEventListener('click', function () {
-      createUnit();
+    document.getElementById('study-body').addEventListener('change', function (e) {
+      var cb = e.target && e.target.closest ? e.target.closest('[data-manual-word]') : null;
+      if (!cb) return;
+      var word = cb.dataset.manualWord;
+      if (cb.checked) {
+        if (manualPicked.indexOf(word) < 0) {
+          if (manualPicked.length >= MANUAL_LIMIT) {
+            cb.checked = false;
+            msg = '最多勾选 ' + MANUAL_LIMIT + ' 个词';
+            msgErr = true;
+            renderStudy();
+            return;
+          }
+          manualPicked.push(word);
+        }
+      } else {
+        manualPicked = manualPicked.filter(function (x) { return x !== word; });
+      }
+      msg = ''; msgErr = false;
       renderStudy();
     });
+    document.getElementById('btn-new-unit').addEventListener('click', function () {
+      if (getActiveUnit()) exitUnit(false);
+      else {
+        var n = sel ? Number(sel.value) : 5;
+        createUnit(n);
+        renderStudy();
+      }
+    });
     renderStudy();
-    // 若有进行中的单元或正在进行 stubborn 重测，刷新后停在背词页
-    var lastDone = getLastCompletedUnit();
-    if (getActiveUnit() || (lastDone && lastDone.stepState && lastDone.stepState.phase === 'stubbornReview')) {
+    if (getActiveUnit()) {
       var tabs = document.querySelectorAll('.tab');
-      for (var i = 0; i < tabs.length; i++) {
-        tabs[i].classList.toggle('active', tabs[i].dataset.tab === 'study');
-      }
+      for (var t = 0; t < tabs.length; t++) tabs[t].classList.toggle('active', tabs[t].dataset.tab === 'study');
       var panels = document.querySelectorAll('[data-panel]');
-      for (var j = 0; j < panels.length; j++) {
-        panels[j].hidden = panels[j].dataset.panel !== 'study';
-      }
+      for (var p = 0; p < panels.length; p++) panels[p].hidden = panels[p].dataset.panel !== 'study';
     }
   }
-
+  window.WB_P2 = { createUnit: createUnit, exitUnit: exitUnit, render: renderStudy, getActiveUnit: getActiveUnit };
   initP2();
 })();
 </script>
 <script>
-/* ---------- P4：M5 词频分层 + M6 固定间隔抗遗忘调度 ---------- */
+/* ---------- P4：抗遗忘流程（P18 预览 → 来源句回忆 → 结尾重测 → 退出续接） ---------- */
 (function () {
   'use strict';
-  var PFX = 'wb:';
-  var K_WORDS = PFX + 'words';
-  var K_UNITS = PFX + 'units';
-  var K_LOG = PFX + 'reviewLog';
-  var K_SETTINGS = PFX + 'settings';
-  var LOW = [1, 3, 5, 7];       // 低频 4 次 / 7 天窗口
-  var HIGH = [1, 2, 4, 6, 8, 11, 14, 17, 19, 21]; // 高频 10 次 / 21 天窗口
-  var LONG_INTERVAL = 30;       // 毕业后长间隔抽查固定 30 天
+  var F = window.WB_FLOW;
+  var PFX = 'wb:', K_WORDS = PFX + 'words', K_UNITS = PFX + 'units', K_LOG = PFX + 'reviewLog', K_SETTINGS = PFX + 'settings';
+  var LOW = [1, 3, 5, 7], HIGH = [1, 2, 4, 6, 8, 11, 14, 17, 19, 21];
+  var p4msg = '', p4err = false;
 
-  var focusId = null;
-  var checkRead = false;
-  var checkKnow = false;
-  var revealCheck = false; // P13：释义展开态仅存内存，不改任何存储结构
-  var p4msg = '';
-  var p4err = false;
-
-  function todayStr() {
-    var d = new Date();
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  }
-  function isDate(s) { return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s); }
-  function fmt(d) {
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  }
-  function addDays(ds, n) {
-    var p = isDate(ds) ? ds.split('-').map(Number) : null;
-    var d = p ? new Date(p[0], p[1] - 1, p[2]) : new Date();
-    d.setDate(d.getDate() + Number(n || 0));
-    return fmt(d);
-  }
-  function diffDays(from, to) {
-    var a = isDate(from) ? from.split('-').map(Number) : null;
-    var b = isDate(to) ? to.split('-').map(Number) : null;
-    if (!a || !b) return 0;
-    return Math.round((Date.UTC(b[0], b[1] - 1, b[2]) - Date.UTC(a[0], a[1] - 1, a[2])) / 86400000);
-  }
-  function readJSON(key, fallback) {
-    try {
-      var raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : fallback;
-    } catch (e) { return fallback; }
-  }
-  function writeJSON(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
-  // 与 P1 共用同一份词本对象，排期/校准改动立即反映到生词本与侧栏
+  function todayStr() { return F.todayStr(); }
+  function addDays(ds, n) { return F.addDays(ds, n); }
+  function diffDays(from, to) { return F.diffDays(from, to); }
+  function readJSON(k, fb) { return F.readJSON(k, fb); }
+  function writeJSON(k, v) { return F.writeJSON(k, v); }
   function readWords() {
     if (window.WB_P1 && typeof window.WB_P1.getWords === 'function') return window.WB_P1.getWords();
     return readJSON(K_WORDS, {});
@@ -3934,7 +4154,6 @@
   }
   function dayBlank() { return { reviewedWordIds: [], lapses: [], stubbornApplied: [] }; }
   function tableOf(track) { return track === 'high' ? HIGH : LOW; }
-  // P11：复现遗忘两级校准（低频上限 / 高频下限，保证高频下限 > 低频上限）
   function dictOn() {
     var st = readJSON(K_SETTINGS, {});
     return !(st && st.dictFirst === false);
@@ -3950,15 +4169,10 @@
     return { lowMax: lowMax, highMin: highMin };
   }
   function tierOfCount(n, rule) {
-    n = Number(n) || 0;
-    rule = rule || tierRule();
+    n = Number(n) || 0; rule = rule || tierRule();
     if (n <= rule.lowMax) return 'low';
     if (n >= rule.highMin) return 'high';
-    return null; // 阈值留有空档时，中间值保持原层级
-  }
-  function tierFor(n, cur, rule) {
-    var t = tierOfCount(n, rule);
-    return t || (cur === 'high' ? 'high' : 'low');
+    return null;
   }
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -3972,191 +4186,108 @@
     b.dataset.p4act = act;
     return b;
   }
-  function makeSched(track, baseDate, lapses) {
-    var t = tableOf(track);
-    return {
-      track: track === 'high' ? 'high' : 'low',
-      stepIndex: 0,
-      dueDate: addDays(baseDate, t[0]),
-      reviewsDone: 0,
-      lapses: Number(lapses) || 0,
-      graduated: false
-    };
+  function loadUnits() {
+    var u = readJSON(K_UNITS, null);
+    if (!u || typeof u !== 'object' || !Array.isArray(u.units)) u = { schemaVersion: 1, activeUnitId: null, nextSeq: 1, units: [], antiSession: null };
+    return u;
   }
-  function normalizeSched(w, today) {
-    var track = w.tier === 'high' ? 'high' : 'low';
-    if (!w.sched || typeof w.sched !== 'object' || Array.isArray(w.sched)) {
-      var base = isDate(w.firstAddedAt) ? w.firstAddedAt : today;
-      w.sched = makeSched(track, base, 0);
-      return true;
-    }
-    var s = w.sched;
-    var changed = false;
-    if (s.track !== 'low' && s.track !== 'high') { s.track = track; changed = true; }
-    var t = tableOf(s.track);
-    if (typeof s.stepIndex !== 'number' || s.stepIndex < 0) { s.stepIndex = 0; changed = true; }
-    if (s.stepIndex >= t.length) s.stepIndex = t.length - 1;
-    if (!isDate(s.dueDate)) { s.dueDate = addDays(isDate(w.firstAddedAt) ? w.firstAddedAt : today, t[0]); changed = true; }
-    if (typeof s.reviewsDone !== 'number' || s.reviewsDone < 0) { s.reviewsDone = 0; changed = true; }
-    if (typeof s.lapses !== 'number' || s.lapses < 0) { s.lapses = 0; changed = true; }
-    var baseLapses = Math.max(Number(s.lapses) || 0, Number(w.addCount) || 1, 1);
-    if (baseLapses !== s.lapses) { s.lapses = baseLapses; changed = true; }
-    if (typeof s.graduated !== 'boolean') { s.graduated = false; changed = true; }
-    return changed;
+  function saveUnits(u) { writeJSON(K_UNITS, u); }
+  function getSession() {
+    var u = loadUnits(), s = u.antiSession;
+    if (!s || typeof s !== 'object') return null;
+    if (s.date !== todayStr()) return null; // 跨天自动重开，从剩余到期词继续
+    if (!Array.isArray(s.ids)) s.ids = [];
+    if (!Array.isArray(s.retestIds)) s.retestIds = [];
+    if (!Array.isArray(s.retestNext)) s.retestNext = [];
+    if (!Array.isArray(s.retestDone)) s.retestDone = [];
+    if (!Array.isArray(s.problemWords)) s.problemWords = [];
+    if (!s.handled || typeof s.handled !== 'object') s.handled = {};
+    return s;
   }
+  function setSession(s) { var u = loadUnits(); u.antiSession = s; saveUnits(u); }
   function ensureSched(words, today) {
     var changed = false;
     Object.keys(words).forEach(function (id) {
-      if (normalizeSched(words[id], today)) changed = true;
+      var w = words[id];
+      if (!w || typeof w !== 'object') return;
+      if (!w.sched || typeof w.sched !== 'object') { w.sched = F.makeSched(w.tier === 'high' ? 'high' : 'low', today, Number(w.addCount) || 1); changed = true; }
+      var s = w.sched;
+      if (s.track !== 'low' && s.track !== 'high') { s.track = w.tier === 'high' ? 'high' : 'low'; changed = true; }
+      if (typeof s.stepIndex !== 'number' || s.stepIndex < 0) { s.stepIndex = 0; changed = true; }
+      if (s.stepIndex >= tableOf(s.track).length) s.stepIndex = tableOf(s.track).length - 1;
+      if (!F.isDate(s.dueDate)) { s.dueDate = addDays(today, tableOf(s.track)[0]); changed = true; }
+      if (typeof s.lapses !== 'number' || s.lapses < 0) { s.lapses = Math.max(Number(w.addCount) || 1, 1); changed = true; }
+      if (typeof s.passRounds !== 'number') { s.passRounds = 0; changed = true; }
     });
     return changed;
   }
-  // P11：按当前阈值重判层级；reschedule=true 时以最近复习日/首次加入日为锚点重算 dueDate
+  // 排期校准：词自身 tier 不因状态改变，仅同步 track
   function recalcWord(w, today, opts) {
     opts = opts || {};
     if (!w || !w.sched) return false;
-    var s = w.sched, rule = tierRule(), changed = false;
-    var n = Math.max(Number(s.lapses) || 0, Number(w.addCount) || 1, 1);
-    if (n !== s.lapses) { s.lapses = n; changed = true; }
-    if (s.graduated && !opts.force) return changed;
-    var cur = w.tier === 'high' ? 'high' : 'low';
-    var tier = tierFor(n, cur, rule);
-    if (w.tier !== tier) { w.tier = tier; changed = true; }
-    if (s.track !== tier) { s.track = tier; changed = true; }
-    var t = tableOf(tier);
-    var idx = Math.min(Math.max(0, Number(s.stepIndex) || 0), t.length - 1);
-    if (s.stepIndex !== idx) { s.stepIndex = idx; changed = true; }
-    if (opts.reschedule) {
-      var base = isDate(s.lastReviewedAt) ? s.lastReviewedAt : (isDate(w.firstAddedAt) ? w.firstAddedAt : today);
-      var due = addDays(base, t[idx]);
-      if (due < today) due = today;
+    var s = w.sched, changed = false;
+    var track = w.tier === 'high' ? 'high' : 'low';
+    if (s.track !== track) { s.track = track; changed = true; }
+    var t = tableOf(track);
+    if (s.stepIndex >= t.length) { s.stepIndex = t.length - 1; changed = true; }
+    if (opts.reschedule && !s.graduated && F.statusOf(w) === 'reinforce') {
+      var due = addDays(today, t[s.stepIndex]);
       if (s.dueDate !== due) { s.dueDate = due; changed = true; }
-    } else if (isDate(s.dueDate) && s.dueDate < today) {
-      s.dueDate = today; changed = true;
     }
     return changed;
   }
-  // P11：再次加入生词本 → 复现遗忘次数 +1，并实时重判层级；升级时按高频重新排期
+  // 再次加入生词本：只累加复现遗忘次数，不自动升降级
   function readd(w, today, prevAddCount) {
-    if (!w.sched) w.sched = makeSched(w.tier === 'high' ? 'high' : 'low', today, 1);
-    var prev = Math.max(Number(w.sched.lapses) || 0, Number(prevAddCount) || 1, 1);
-    var n = prev + 1;
-    w.sched.lapses = n;
-    var rule = tierRule();
-    var cur = w.tier === 'high' ? 'high' : 'low';
-    var tier = tierFor(n, cur, rule);
-    var upgraded = false;
-    if (tier === 'high' && (w.tier !== 'high' || w.sched.track !== 'high')) {
-      w.tier = 'high';
-      w.sched = makeSched('high', today, n);
-      upgraded = true;
+    today = today || todayStr();
+    if (!w.sched) w.sched = F.makeSched(w.tier === 'high' ? 'high' : 'low', today, Number(prevAddCount) || 1);
+    var s = w.sched;
+    s.lapses = Math.max(Number(s.lapses) || 0, Number(prevAddCount) || 1, 1) + 1;
+    if (F.statusOf(w) === 'mastered' || F.statusOf(w) === 'graduated') {
+      F.toReinforce(w, w.tier, today);
+      s.lapses = Math.max(Number(s.lapses) || 0, Number(w.addCount) || 1, 1);
     } else {
-      w.tier = tier;
-      w.sched.track = tier;
-      w.sched.lapses = n;
-      var tb = tableOf(tier);
-      if (Number(w.sched.stepIndex) >= tb.length) w.sched.stepIndex = tb.length - 1;
+      s.stepIndex = 0;
+      s.reviewsDone = 0;
+      s.passRounds = 0;
+      s.dueDate = addDays(today, tableOf(s.track)[0]);
     }
-    return { tier: tier, lapses: n, upgraded: upgraded };
+    F.refreshAll();
+    return { tier: w.tier, lapses: s.lapses, upgraded: false };
   }
-  // P11：单次答错/翻错 → 复现遗忘 +1（同词同来源 1.5 秒内去重），实时重判层级
-  var recentBump = {};
   function bumpRecurrence(wordId, reason, token) {
-    var today = todayStr();
-    var key = wordId + '@' + (reason || 'bump') + '@' + (token == null ? '' : token);
-    var now = Date.now();
-    if (recentBump[key] && now - recentBump[key] < 1500) return false;
-    recentBump[key] = now;
-    var words = readWords();
-    var w = words[wordId];
+    var words = readWords(), w = words[wordId];
     if (!w) return false;
-    if (!w.sched) w.sched = makeSched(w.tier === 'high' ? 'high' : 'low', today, 1);
-    w.sched.lapses = Math.max(Number(w.sched.lapses) || 0, Number(w.addCount) || 1, 1) + 1;
-    recalcWord(w, today, { reschedule: false });
+    F.justLearned(w, todayStr(), true);
     saveWords(words);
-    renderBoard();
-    try { if (window.WB_P1 && window.WB_P1.renderVocab) window.WB_P1.renderVocab(); } catch (e) {}
-    try { if (window.WB_P9 && window.WB_P9.refreshStatus) window.WB_P9.refreshStatus(); } catch (e) {}
-    try { if (window.WB_P10 && window.WB_P10.renderHubCurve) window.WB_P10.renderHubCurve(); } catch (e) {}
+    F.refreshAll();
     return true;
   }
-  // P11：阈值修改后，对所有未毕业词立即重排（已毕业与复习日志保持不动）
   function recalibrate() {
-    var today = todayStr();
-    var words = readWords();
-    var changed = 0;
+    var words = readWords(), today = todayStr(), changed = 0;
     Object.keys(words).forEach(function (id) {
-      var w = words[id];
-      if (!w || !w.sched || w.sched.graduated) return;
-      if (recalcWord(w, today, { reschedule: true })) changed++;
+      if (F.statusOf(words[id]) === 'graduated') return;
+      if (recalcWord(words[id], today, { reschedule: false })) changed++;
     });
     if (changed) saveWords(words);
     renderBoard();
-    try { if (window.WB_P1 && typeof window.WB_P1.renderVocab === 'function') window.WB_P1.renderVocab(); } catch (e) {}
-    try { if (window.WB_P6 && typeof window.WB_P6.renderMeaningUI === 'function') window.WB_P6.renderMeaningUI(); } catch (e) {}
-    try { if (window.WB_P9 && typeof window.WB_P9.refreshStatus === 'function') window.WB_P9.refreshStatus(); } catch (e) {}
-    try { if (window.WB_P10 && typeof window.WB_P10.renderHubCurve === 'function') window.WB_P10.renderHubCurve(); } catch (e) {}
     return changed;
   }
-  // 与 P3 stubborn 衔接：不修改 stubborn 本身，拉近 dueDate 到今天+1天并 lapses+1（按归档记录去重）
-  function applyStubborn(words, today) {
-    var uData = readJSON(K_UNITS, null);
-    var units = uData && Array.isArray(uData.units) ? uData.units : [];
-    var log = readJSON(K_LOG, {});
-    var target = addDays(today, 1);
-    var wordsChanged = false, logChanged = false;
-    units.forEach(function (u) {
-      (u.stubborn || []).forEach(function (item) {
-        var w = words[item.wordId];
-        if (!w || !w.sched) return;
-        if (!isDate(w.sched.dueDate) || w.sched.dueDate > target) {
-          w.sched.dueDate = target; // 只拉近，不推迟
-          wordsChanged = true;
-        }
-        var ad = isDate(item.archivedAt) ? item.archivedAt : today;
-        if (!log[ad] || typeof log[ad] !== 'object') { log[ad] = dayBlank(); logChanged = true; }
-        if (!Array.isArray(log[ad].stubbornApplied)) { log[ad].stubbornApplied = []; logChanged = true; }
-        var key = item.wordId + '@' + (item.originStep || '') + '@' + (item.attempts || '');
-        if (log[ad].stubbornApplied.indexOf(key) < 0) {
-          log[ad].stubbornApplied.push(key);
-          w.sched.lapses = Math.max(Number(w.sched.lapses) || 0, Number(w.addCount) || 1, 1) + 1;
-          recalcWord(w, today, { reschedule: false });
-          if (isDate(w.sched.dueDate) && w.sched.dueDate > target) w.sched.dueDate = target;
-          wordsChanged = true;
-          logChanged = true;
-        }
-      });
-    });
-    if (wordsChanged) saveWords(words);
-    if (logChanged) writeJSON(K_LOG, log);
-  }
-  // 毕业词每 30 天抽查一次：dueDate 到期后解除 graduated，进入今日列表做两会复测
-  function rollGraduated(words, today) {
-    var changed = false;
-    Object.keys(words).forEach(function (id) {
-      var s = words[id].sched;
-      if (s && s.graduated && isDate(s.dueDate) && s.dueDate <= today) {
-        s.graduated = false;
-        changed = true;
-      }
-    });
-    if (changed) saveWords(words);
-  }
+  function normalizeSched(w, today) { return recalcWord(w, today, {}); }
   function getTodayList(words, today) {
-    var log = readJSON(K_LOG, {});
-    var day = log[today] && typeof log[today] === 'object' ? log[today] : dayBlank();
-    var passed = Array.isArray(day.reviewedWordIds) ? day.reviewedWordIds : [];
-    var failed = Array.isArray(day.lapses) ? day.lapses : [];
+    today = today || todayStr();
     var ids = [];
+    var session = getSession();
     Object.keys(words).forEach(function (id) {
-      var w = words[id];
-      if (w.mastered || !w.sched || w.sched.graduated) return;
-      if (isDate(w.sched.dueDate) && w.sched.dueDate <= today) ids.push(id);
+      var w = words[id], s = w.sched;
+      if (!w || !s) return;
+      var st = F.statusOf(w);
+      if (st !== 'reinforce' && st !== 'mastered') return;
+      if (F.isDate(s.dueDate) && s.dueDate <= today) ids.push(id);
     });
-    // 当天复测未通过的词：dueDate 已拉近到明天，但仍留在今日列表直到通过
-    failed.forEach(function (id) {
-      if (words[id] && !words[id].mastered && passed.indexOf(id) < 0 && ids.indexOf(id) < 0) ids.push(id);
-    });
+    // 当天退出抗遗忘后，未处理词推到明天，但当天再次进入仍从剩余词继续
+    if (session && session.phase === 'preview') {
+      session.ids.forEach(function (id) { if (ids.indexOf(id) < 0 && words[id]) ids.push(id); });
+    }
     ids.sort(function (a, b) {
       var oa = Math.max(0, diffDays(words[a].sched.dueDate, today));
       var ob = Math.max(0, diffDays(words[b].sched.dueDate, today));
@@ -4173,249 +4304,390 @@
     });
     return { ids: ids, total: ids.length, high: hi, low: lo, overdue: overdue };
   }
-  function renderCheck(words, id, today, list) {
-    var w = words[id], s = w.sched;
-    var t = tableOf(s.track);
-    var body = document.getElementById('review-board');
-    body.textContent = '';
-    var back = el('div', 'rev-check-meta');
-    back.appendChild(btn('← 返回今日列表', 'back', ''));
-    body.appendChild(back);
-
-    var card = el('div', 'panel rev-check-card');
-    card.appendChild(el('h2', '', '双项复测'));
-    card.appendChild(el('div', 'rev-check-word', id));
-    var cw = el('div', 'rev-word-wrap');
-    var cb = el('button', 'btn speak-btn', '听发音'); cb.type = 'button'; cb.setAttribute('data-act', 'speak'); cb.setAttribute('data-speak-text', id);
-    cw.appendChild(cb);
-    var dm = (dictOn() && window.WB_DICT) ? window.WB_DICT.cachedLookup(id) : null;
-    if (dm && dm.phonetic) cw.appendChild(el('span', 'side-phonetic', '/' + dm.phonetic + '/'));
-    card.appendChild(cw);
-    var rev = window.WB_REVEAL ? window.WB_REVEAL.create(id, { actAttr: 'data-p4act' }) : null;
-    if (rev) {
-      rev.sync(dictOn() && revealCheck);
-      card.appendChild(rev.box);
-    }
-    var prog = s.track === 'high' ? ('高频 · 21天/10次') : ('低频 · 7天/4次');
-    card.appendChild(el('div', 'rev-check-meta',
-      prog + ' · 进度 ' + s.reviewsDone + '/' + t.length + ' · 下次复习 ' + s.dueDate +
-      ' · 逾期 ' + Math.max(0, diffDays(s.dueDate, today)) + ' 天 · 复现遗忘 ' + s.lapses + ' 次' +
-      (s.graduated ? ' · 长间隔抽查' : '')));
-    card.appendChild(el('div', 'study-tip', '先自行回忆，再点「显示释义」核对，再勾会读/会认；两项都过才算通过，显示释义不会自动标记会认。'));
-
-    var ctrls = el('div', 'study-controls');
-    if (rev) ctrls.appendChild(rev.button);
-    var bRead = btn('会读', 'toggle-read', 'toggle-btn' + (checkRead ? ' on' : ''));
-    var bKnow = btn('会认', 'toggle-know', 'toggle-btn' + (checkKnow ? ' on' : ''));
-    ctrls.appendChild(bRead);
-    ctrls.appendChild(bKnow);
-    card.appendChild(ctrls);
-
-    var acts = el('div', 'rev-check-actions');
-    acts.appendChild(btn('通过', 'pass', 'primary'));
-    acts.appendChild(btn('未通过', 'fail', 'danger'));
-    card.appendChild(acts);
-    card.appendChild(el('div', 'msg-line' + (p4err ? ' err' : ''), p4msg));
-    body.appendChild(card);
-    return;
-  }
-  function renderBoard() {
-    var board = document.getElementById('review-board');
-    if (!board) return;
-    var today = todayStr();
-    var words = readWords();
-    var list = getTodayList(words, today);
-    var badge = document.getElementById('review-badge');
-    if (badge) {
-      badge.textContent = list.total ? (list.total + (list.overdue ? ' · 逾期 ' + list.overdue : '')) : '0';
-      badge.className = 'tab-badge' + (list.total ? '' : ' zero');
-    }
-    if (focusId && words[focusId] && list.ids.indexOf(focusId) >= 0) {
-      renderCheck(words, focusId, today, list);
-      return;
-    }
-    focusId = null;
-    board.textContent = '';
-    var head = el('div', 'rev-head');
-    head.appendChild(el('h2', '', '今日复习'));
-    head.appendChild(el('div', 'rev-summary',
-      list.total ? ('今日待复习 ' + list.total + ' 词（高频 ' + list.high + ' / 低频 ' + list.low + '，逾期 ' + list.overdue + '）')
-                 : '今日无待复习'));
-    board.appendChild(head);
-    if (!list.total) {
-      board.appendChild(el('div', 'empty-study', '今日无待复习。到期词会自动出现在这里；已掌握词每 30 天抽查一次。'));
-      return;
-    }
-    if (p4msg) board.appendChild(el('div', 'msg-line' + (p4err ? ' err' : ''), p4msg));
-    var tableEl = el('table', 'rev-table');
-    var thead = el('thead');
-    var hr = el('tr');
-    ['单词', '释义', '层级', '下次复习', '逾期天数', '操作'].forEach(function (h) { hr.appendChild(el('th', '', h)); });
-    thead.appendChild(hr);
-    tableEl.appendChild(thead);
-    var tbody = el('tbody');
-    list.ids.forEach(function (id) {
-      var w = words[id], s = w.sched;
-      var od = diffDays(s.dueDate, today);
-      var tr = el('tr');
-      var wordTd = el('td', 'rev-word');
-      var wwrap = el('div', 'rev-word-wrap');
-      wwrap.appendChild(el('span', '', id));
-      var wb2 = el('button', 'btn speak-btn', '听发音'); wb2.type = 'button'; wb2.setAttribute('data-act', 'speak'); wb2.setAttribute('data-speak-text', id);
-      wwrap.appendChild(wb2);
-      wordTd.appendChild(wwrap);
-      tr.appendChild(wordTd);
-      var tokenB = window.WB_DICT ? window.WB_DICT.nextToken('rev-board:' + id) : 0;
-      var wdm = (dictOn() && window.WB_DICT) ? window.WB_DICT.cachedLookup(id) : null;
-      var meanTd = el('td', '', w.meaning || (wdm ? wdm.meaning : '') || '待补充');
-      tr.appendChild(meanTd);
-      function paintBoard(hit) {
-        if (!window.WB_DICT.isCurrent('rev-board:' + id, tokenB)) return;
-        meanTd.textContent = '';
-        var txt = w.meaning || (hit ? hit.meaning : '');
-        meanTd.appendChild(document.createTextNode(txt || '待补充'));
-        var inf = hit && window.WB_DICT.inflectTag(hit.base, id);
-        if (inf) meanTd.appendChild(inf);
-        var det = hit && window.WB_DICT.detailNode(hit.detail);
-        if (det) meanTd.appendChild(det);
-      }
-      paintBoard(wdm);
-      if (dictOn() && !wdm && window.WB_DICT && window.WB_DICT.lookupAsync) {
-        meanTd.appendChild(window.WB_DICT.loadingNode());
-        window.WB_DICT.lookupAsync(id, { slot: 'rev-board:' + id, token: tokenB }).then(paintBoard);
-      }
-      var tierTd = el('td');
-      tierTd.appendChild(el('span', 'tag ' + (w.tier === 'high' ? 'high' : 'low'), w.tier === 'high' ? '高频' : '低频'));
-      if (s.graduated) tierTd.appendChild(el('span', 'tag grad', '抽查'));
-      tr.appendChild(tierTd);
-      tr.appendChild(el('td', '', s.dueDate));
-      tr.appendChild(el('td', od > 0 ? 'rev-overdue' : '', od > 0 ? (od + ' 天') : '0 天'));
-      var op = el('td');
-      var b = btn('双项复测', 'focus', '');
-      b.dataset.word = id;
-      op.appendChild(b);
-      tr.appendChild(op);
-      tbody.appendChild(tr);
-    });
-    tableEl.appendChild(tbody);
-    board.appendChild(tableEl);
-    board.appendChild(el('div', 'study-tip',
-      '排序：逾期天数降序，同逾期高频优先。固定间隔：低频 +1/+3/+5/+7 天（4 次）；高频 +1/+2/+4/+6/+8/+11/+14/+17/+19/+21 天（10 次）；已掌握词每 30 天抽查。'));
-  }
   function recordLog(today, id, kind) {
     var log = readJSON(K_LOG, {});
     if (!log[today] || typeof log[today] !== 'object') log[today] = dayBlank();
     var d = log[today];
     if (!Array.isArray(d.reviewedWordIds)) d.reviewedWordIds = [];
     if (!Array.isArray(d.lapses)) d.lapses = [];
-    if (!Array.isArray(d.stubbornApplied)) d.stubbornApplied = [];
-    if (kind === 'pass') {
-      if (d.reviewedWordIds.indexOf(id) < 0) d.reviewedWordIds.push(id); // 防同日重复计数
-    } else if (d.lapses.indexOf(id) < 0) {
-      d.lapses.push(id);
-    }
+    if (kind === 'pass') { if (d.reviewedWordIds.indexOf(id) < 0) d.reviewedWordIds.push(id); }
+    else if (d.lapses.indexOf(id) < 0) d.lapses.push(id);
     writeJSON(K_LOG, log);
+  }
+  function addProblem(session, id, words, today) {
+    if (!session.problemWords.some(function (p) { return p.word === id; })) {
+      var w = words[id] || {}, src = F.latestSource(w);
+      session.problemWords.push({
+        word: id, sentence: src ? (src.sentenceText || '') : '',
+        tier: w.tier === 'high' ? '高频' : '低频', note: '已重新排期', date: today
+      });
+    }
+  }
+  function passWord(id, words, today) {
+    var w = words[id], s = w.sched, st = F.statusOf(w);
+    if (st === 'mastered') {
+      s.passRounds = (Number(s.passRounds) || 0) + 1;
+      s.lastReviewedAt = today;
+      if (s.passRounds >= F.gradRounds()) F.toGraduated(w);
+      else s.dueDate = addDays(today, s.masterInterval || F.masterInterval());
+    } else {
+      var t = tableOf(s.track);
+      s.stepIndex = Math.min(t.length - 1, (Number(s.stepIndex) || 0) + 1);
+      s.reviewsDone = Math.min(t.length, (Number(s.reviewsDone) || 0) + 1);
+      s.lastReviewedAt = today;
+      if (s.reviewsDone >= t.length) F.toMastered(w, today);
+      else s.dueDate = addDays(today, t[s.stepIndex]);
+    }
+    saveWords(words);
+    recordLog(today, id, 'pass');
+  }
+  // 不过关：按「刚刚学」刷新排期（dueDate=明天，当成今天没抗遗忘），同一次同词复现遗忘只累加 1 次
+  function failWord(id, words, today, session) {
+    var first = !session.problemWords.some(function (p) { return p.word === id; });
+    F.justLearned(words[id], today, first);
+    saveWords(words);
+    addProblem(session, id, words, today);
+    if (session.retestIds.indexOf(id) < 0) session.retestIds.push(id);
+    recordLog(today, id, 'fail');
+  }
+  // 结尾重测不过关：刷新排期到明天，并排入下一轮重测队列（不回第一遍列表）
+  function failRetestWord(id, words, today, session) {
+    var first = !session.problemWords.some(function (p) { return p.word === id; });
+    F.justLearned(words[id], today, first);
+    saveWords(words);
+    addProblem(session, id, words, today);
+    if (!Array.isArray(session.retestNext)) session.retestNext = [];
+    if (session.retestNext.indexOf(id) < 0) session.retestNext.push(id);
+    recordLog(today, id, 'fail');
+  }
+  function renderProgressBar(parent, done, total) {
+    var pct = total ? Math.round(done / total * 100) : 0;
+    parent.appendChild(el('div', 'study-progress', '已处理 ' + done + ' / ' + total + ' · ' + pct + '%'));
+    var bar = el('div', 'anti-bar');
+    var fill = el('i'); fill.style.width = pct + '%';
+    bar.appendChild(fill);
+    parent.appendChild(bar);
+  }
+  function renderRecallCard(board, session, words, id, today, isRetest) {
+    var w = words[id], src = F.latestSource(w);
+    var st = F.statusOf(w), s = w.sched;
+    board.appendChild(el('div', 'study-stage',
+      (isRetest ? '结尾重测' : '来源句回忆') + ' · ' + (st === 'mastered' ? '已掌握到期复习' : '待强化复习')));
+    board.appendChild(el('div', 'study-progress',
+      (isRetest ? '结尾重测第 ' + (session.retestRound || 1) + ' 轮 · 第 ' + (session.retestPos + 1) + ' / ' + session.retestIds.length +
+                  ' 词 · 已过关移出 ' + (session.retestDone || []).length + ' 词'
+                : '第一遍第 ' + (session.pos + 1) + ' / ' + session.ids.length + ' 词') +
+      ' · 自身层级：' + (w.tier === 'high' ? '高频' : '低频') +
+      ' · 排期：' + (s.track === 'high' ? '高频' : '低频') + ' · 逾期 ' + Math.max(0, diffDays(s.dueDate, today)) + ' 天'));
+    var box = el('div', 'ctx-item');
+    box.appendChild(el('div', 'ctx-head', '来源句回忆 · 直接核对并判定'));
+    box.appendChild(el('div', 'study-word' + (session.lastFail === id ? ' flag p18-fail-flash' : ''), id));
+    renderSentence(box, id, src);
+    box.appendChild(el('div', 'detect-meaning', '单词释义：' + (w.meaning || '待补充')));
+    var key = 'anti:' + today + ':' + (isRetest ? 'r' + (session.retestRound || 1) + ':' + session.retestPos : 'q' + session.pos) + ':' + id;
+    var rev = window.WB_REVEAL ? window.WB_REVEAL.create(id, { actAttr: 'data-p4act' }) : null;
+    if (rev) {
+      rev.button.dataset.revealKey = key;
+      rev.sync(!!session.reveal);
+      box.appendChild(rev.box);
+    }
+    renderRef(box, src ? src.sentenceText : '', w.meaning || '');
+    var acts = el('div', 'study-controls');
+    if (rev) acts.appendChild(rev.button);
+    acts.appendChild(btn('过关', 'pass', 'primary'));
+    acts.appendChild(btn('不过关', 'fail', 'danger'));
+    acts.appendChild(btn('退出抗遗忘', 'anti-exit'));
+    box.appendChild(acts);
+    board.appendChild(box);
+    if (p4msg) board.appendChild(el('div', 'msg-line' + (p4err ? ' err' : ''), p4msg));
+  }
+  function renderSentence(parent, id, src) {
+    var box = el('div', 'ctx-sentence', '');
+    if (src && src.sentenceText) box.innerHTML = F.highlightTarget(src.sentenceText, id, src.wordStart, src.wordEnd);
+    else box.textContent = '（该词暂无来源句快照）';
+    parent.appendChild(box);
+  }
+  function renderRef(parent, sentence, meaning) {
+    var ref = el('div', 'ctx-ref', '参考译文待补充');
+    ref.dataset.refFor = sentence || '';
+    parent.appendChild(ref);
+    F.bindRefHighlight(ref, sentence, meaning);
+  }
+  function renderProblemBox(board, title, list) {
+    var box = el('div', 'residual-box');
+    box.appendChild(el('h3', '', title));
+    if (!list || !list.length) {
+      box.appendChild(el('div', 'study-tip', '本次复习未发现问题'));
+    } else {
+      list.forEach(function (p) {
+        var item = el('div', 'ctx-item');
+        var head = el('div', 'ctx-head');
+        head.appendChild(el('span', 'tag', p.word));
+        head.appendChild(el('span', 'tag ' + (p.tier === '高频' ? 'high' : 'low'), p.tier));
+        head.appendChild(el('span', 'ctx-mark right', p.note || '已重新排期'));
+        item.appendChild(head);
+        var sb = el('div', 'ctx-sentence', '');
+        sb.innerHTML = F.highlightTarget(p.sentence || '', p.word, 0, 0);
+        item.appendChild(sb);
+        box.appendChild(item);
+      });
+    }
+    board.appendChild(box);
+  }
+  function renderChoiceModal(session, words, id) {
+    var mask = el('div', 'anti-modal-mask');
+    mask.id = 'anti-choice-modal';
+    var box = el('div', 'anti-modal-box');
+    box.appendChild(el('h3', '', '已掌握词到期未通过'));
+    box.appendChild(el('p', '', '“' + id + '” 已掌握且到期未通过，请选择处理方式：转入待强化将重新进入抗遗忘并计入复现遗忘；当过关则算一轮连续过关并延后复习。'));
+    var acts = el('div', 'anti-modal-actions');
+    acts.appendChild(btn('转入待强化', 'choice-reinforce', 'danger'));
+    acts.appendChild(btn('当过关', 'choice-pass', 'primary'));
+    box.appendChild(acts);
+    mask.appendChild(box);
+    document.body.appendChild(mask);
+  }
+  function removeChoiceModal() {
+    var m = document.getElementById('anti-choice-modal');
+    if (m) m.parentNode.removeChild(m);
+  }
+  function renderBoard() {
+    var board = document.getElementById('review-board');
+    if (!board) return;
+    var today = todayStr(), words = readWords();
+    var list = getTodayList(words, today);
+    var badge = document.getElementById('review-badge');
+    if (badge) {
+      badge.textContent = list.total ? (list.total + (list.overdue ? ' · 逾期 ' + list.overdue : '')) : '0';
+      badge.className = 'tab-badge' + (list.total ? '' : ' zero');
+    }
+    board.textContent = '';
+    removeChoiceModal();
+    var session = getSession();
+    var head = el('div', 'rev-head');
+    head.appendChild(el('h2', '', '今日复习'));
+    head.appendChild(el('div', 'rev-summary',
+      list.total ? ('今日待复习 ' + list.total + ' 词（逾期 ' + list.overdue + '）') : '今日无待复习'));
+    board.appendChild(head);
+    if (p4msg) board.appendChild(el('div', 'msg-line' + (p4err ? ' err' : ''), p4msg));
+
+    if (session && session.phase !== 'preview' && session.phase !== 'done') {
+      var processed = Object.keys(session.handled || {}).length;
+      renderProgressBar(board, processed, session.total || Math.max(processed + session.ids.length, processed));
+      if (session.choiceFor) {
+        renderRecallCard(board, session, words, session.choiceFor, today, false);
+        renderChoiceModal(session, words, session.choiceFor);
+        return;
+      }
+      if (session.phase === 'queue') {
+        if (session.pos < session.ids.length) {
+          renderRecallCard(board, session, words, session.ids[session.pos], today, false);
+          return;
+        }
+        session.phase = 'retest';
+        session.retestPos = 0;
+        setSession(session);
+      }
+      if (session.phase === 'retest') {
+        if (session.retestPos < session.retestIds.length) {
+          renderRecallCard(board, session, words, session.retestIds[session.retestPos], today, true);
+          return;
+        }
+        // 本轮重测结束：不过关的词进入下一轮重测，直到全过或用户退出
+        var nextRound = (session.retestNext || []).filter(function (id) {
+          return (session.retestDone || []).indexOf(id) < 0;
+        });
+        if (nextRound.length) {
+          session.retestIds = nextRound;
+          session.retestNext = [];
+          session.retestPos = 0;
+          session.retestRound = (Number(session.retestRound) || 1) + 1;
+          setSession(session);
+          renderRecallCard(board, session, words, session.retestIds[0], today, true);
+          return;
+        }
+        session.phase = 'done';
+        setSession(session);
+      }
+    }
+    if (session && session.phase === 'done') {
+      board.appendChild(el('div', 'study-stage', '抗遗忘已完成'));
+      renderProblemBox(board, '本次复习中出现的未掌握词', session.problemWords);
+      var doneCtrls = el('div', 'study-controls');
+      doneCtrls.appendChild(btn('返回今日列表', 'anti-done', 'primary'));
+      board.appendChild(doneCtrls);
+      return;
+    }
+    // 进入前预览列表
+    board.appendChild(el('div', 'study-stage', session && session.exitNote ? '今日待复习预览（续接）' : '今日待复习预览'));
+    if (session && session.exitNote) board.appendChild(el('div', 'study-tip', session.exitNote));
+    board.appendChild(el('div', 'study-progress', '待强化词 + 到期已掌握词共 ' + list.total + ' 词；按逾期天数降序，同逾期高频优先。'));
+    if (!list.total) {
+      board.appendChild(el('div', 'empty-study', '今日无待复习。到期词会自动出现在这里；已毕业词不再进入今日抗遗忘。'));
+      return;
+    }
+    list.ids.forEach(function (id) {
+      var w = words[id], s = w.sched;
+      var od = Math.max(0, diffDays(s.dueDate, today));
+      var row = el('div', 'anti-preview-row');
+      row.appendChild(el('span', 'anti-preview-word', id));
+      row.appendChild(el('span', 'tag ' + (w.tier === 'high' ? 'high' : 'low'), w.tier === 'high' ? '高频' : '低频'));
+      row.appendChild(el('span', 'tag ' + (F.statusOf(w) === 'mastered' ? 'st-mastered' : 'st-reinforce'), F.statusLabel(F.statusOf(w))));
+      row.appendChild(el('span', '', od > 0 ? ('逾期 ' + od + ' 天') : '今日到期'));
+      row.appendChild(el('span', '', '下次复习 ' + s.dueDate));
+      board.appendChild(row);
+    });
+    var ctrls = el('div', 'study-controls');
+    ctrls.appendChild(btn('确认，开始抗遗忘', 'anti-start', 'primary'));
+    board.appendChild(ctrls);
+    board.appendChild(el('div', 'study-tip',
+      '逐词同时展示单词、来源句（英文目标词高亮）、单词释义与整句参考译文（匹配时高亮），可直接点「过关 / 不过关」，「显示释义」仅用于核对词典详情，不自动判定。' +
+      '第一遍全部过完后，不过关的词在结尾统一重测；过关移出重测队列，仍不过继续下一轮重测，直到全过或退出；已掌握复习间隔 ' + F.masterInterval() + ' 天，连续 ' + F.gradRounds() + ' 轮到期过关转入已毕业。'));
+  }
+  function advanceQueue(session, isRetest) {
+    if (isRetest) session.retestPos += 1;
+    else session.pos += 1;
+    session.reveal = false;
+    session.choiceFor = null;
+    p4msg = ''; p4err = false;
+    setSession(session);
   }
   function onBoardClick(e) {
     var t = e.target.closest('[data-p4act]');
     if (!t) return;
     var act = t.dataset.p4act;
-    var today = todayStr();
-    var words = readWords();
-    if (act === 'focus') {
-      focusId = t.dataset.word || null;
-      checkRead = false; checkKnow = false; revealCheck = false; p4msg = ''; p4err = false;
+    var today = todayStr(), words = readWords(), session = getSession();
+    if (act === 'anti-start') {
+      var list = getTodayList(words, today);
+      if (!list.total) return;
+      session = {
+        date: today, phase: 'queue', ids: list.ids.slice(), pos: 0, total: list.total,
+        retestIds: [], retestPos: 0, retestRound: 0, retestNext: [], retestDone: [],
+        problemWords: [], handled: {}, choiceFor: null, reveal: false, exitNote: ''
+      };
+      setSession(session);
+      p4msg = ''; p4err = false;
       renderBoard();
       return;
     }
-    if (act === 'back') {
-      focusId = null; checkRead = false; checkKnow = false; revealCheck = false; p4msg = ''; p4err = false;
+    if (act === 'anti-done') {
+      setSession(null);
+      p4msg = ''; p4err = false;
       renderBoard();
       return;
     }
-    if (!focusId || !words[focusId]) return;
-    var id = focusId;
-    var w = words[id];
-    var s = w.sched;
-    var tbl = tableOf(s.track);
-    if (act === 'toggle-meaning') { revealCheck = !revealCheck; p4msg = ''; p4err = false; renderBoard(); return; }
-    if (act === 'toggle-read') { checkRead = !checkRead; p4msg = revealCheck ? '' : '先自行回忆再核对'; p4err = false; renderBoard(); return; }
-    if (act === 'toggle-know') { checkKnow = !checkKnow; p4msg = revealCheck ? '' : '先自行回忆再核对'; p4err = false; renderBoard(); return; }
-    if (act === 'pass') {
-      if (!revealCheck) { p4msg = '先自行回忆再核对'; p4err = false; }
-      if (!checkRead || !checkKnow) {
-        p4msg = '需同时勾选“会读”和“会认”，只勾一项不放行';
-        p4err = true;
-        renderBoard();
-        return;
-      }
-      if (!s.graduated && s.reviewsDone < tbl.length) {
-        s.stepIndex = Math.min(tbl.length - 1, (Number(s.stepIndex) || 0) + 1);
-        s.reviewsDone = (Number(s.reviewsDone) || 0) + 1;
-      }
-      if (s.reviewsDone >= tbl.length) {
-        // 窗口达标：固定 30 天长间隔抽查，graduatedAt 仅首次毕业时写入
-        s.graduated = true;
-        if (!isDate(s.graduatedAt)) s.graduatedAt = today;
-        s.dueDate = addDays(today, LONG_INTERVAL);
+    if (act === 'anti-exit') {
+      if (!session) return;
+      var tomorrow = addDays(today, 1);
+      var remain = [];
+      function addRemain(x) { if (x && remain.indexOf(x) < 0) remain.push(x); }
+      (session.ids || []).slice(session.pos || 0).forEach(addRemain);
+      (session.retestIds || []).slice(session.retestPos || 0).forEach(addRemain);
+      (session.retestNext || []).forEach(addRemain);
+      remain.forEach(function (id) {
+        var w = words[id];
+        if (!w || !w.sched) return;
+        w.sched.dueDate = tomorrow; // 已处理词保留结果，未处理词推到明天
+      });
+      saveWords(words);
+      setSession({
+        date: today, phase: 'preview', ids: remain, pos: 0, total: session.total || listTotalSafe(words, today),
+        retestIds: [], retestPos: 0, retestRound: 0, retestNext: [], retestDone: [],
+        problemWords: session.problemWords || [], handled: session.handled || {},
+        choiceFor: null, reveal: false,
+        exitNote: '已退出抗遗忘：已处理词保留结果，未处理词已推到明天；今天再进入时从剩余词继续，当天未做完的重测词也会在明天重新进入。'
+      });
+      p4msg = ''; p4err = false;
+      renderBoard();
+      return;
+    }
+    if (!session) return;
+    if (act === 'toggle-meaning') {
+      session.reveal = !session.reveal;
+      p4msg = ''; p4err = false;
+      setSession(session);
+      renderBoard();
+      return;
+    }
+    if (act === 'choice-pass' || act === 'choice-reinforce') {
+      var cid = session.choiceFor;
+      if (!cid || !words[cid]) return;
+      if (act === 'choice-pass') {
+        var cw = words[cid], cs = cw.sched;
+        cs.passRounds = (Number(cs.passRounds) || 0) + 1;
+        cs.lastReviewedAt = today;
+        cs.dueDate = addDays(today, cs.masterInterval || F.masterInterval());
+        if (cs.passRounds >= F.gradRounds()) F.toGraduated(cw);
+        saveWords(words);
+        recordLog(today, cid, 'pass');
+        session.handled[cid] = 'masteredPass';
       } else {
-        s.dueDate = addDays(isDate(s.dueDate) ? s.dueDate : today, tbl[s.stepIndex]);
+        F.justLearned(words[cid], today, true);
+        saveWords(words);
+        addProblem(session, cid, words, today);
+        if (session.retestIds.indexOf(cid) < 0) session.retestIds.push(cid);
+        recordLog(today, cid, 'fail');
+        session.handled[cid] = 'fail';
       }
-      s.lastReviewedAt = today;
-      saveWords(words);
-      recordLog(today, id, 'pass');
-      focusId = null; checkRead = false; checkKnow = false; revealCheck = false; p4msg = ''; p4err = false;
+      advanceQueue(session);
       renderBoard();
       return;
     }
-    if (act === 'fail') {
-      var lg = readJSON(K_LOG, {});
-      var dayLog = lg[today] && typeof lg[today] === 'object' ? lg[today] : null;
-      var already = !!(dayLog && Array.isArray(dayLog.lapses) && dayLog.lapses.indexOf(id) >= 0);
-      if (!already) {
-        s.lapses = Math.max(Number(s.lapses) || 0, Number(w.addCount) || 1, 1) + 1;
+    if (act !== 'pass' && act !== 'fail') return;
+    var isRetest = session.phase === 'retest';
+    var id = isRetest ? session.retestIds[session.retestPos] : session.ids[session.pos];
+    if (!id || !words[id]) return;
+    if (act === 'pass') {
+      passWord(id, words, today);
+      session.handled[id] = isRetest ? 'retestPass' : 'pass';
+      if (isRetest) {
+        if (!Array.isArray(session.retestDone)) session.retestDone = [];
+        if (session.retestDone.indexOf(id) < 0) session.retestDone.push(id);
+        if (Array.isArray(session.retestNext)) {
+          session.retestNext = session.retestNext.filter(function (x) { return x !== id; });
+        }
       }
-      s.stepIndex = Math.max(0, (Number(s.stepIndex) || 0) - 1);
-      var ruleFail = tierRule();
-      var curFail = w.tier === 'high' ? 'high' : 'low';
-      var tierFail = tierFor(s.lapses, curFail, ruleFail);
-      w.tier = tierFail;
-      s.track = tierFail;
-      s.stepIndex = Math.min(s.stepIndex, tableOf(tierFail).length - 1);
-      s.dueDate = addDays(today, 1);
-      s.graduated = false; // 抽查失败退回复习队列
-      s.lastReviewedAt = today;
-      saveWords(words);
-      recordLog(today, id, 'fail');
-      p4msg = id + ' 未通过：复现遗忘 ' + (already ? '本次已记过，不重复累加' : '+1（共 ' + s.lapses + ' 次）') + '，进度回退一步，下次复习提前到明天，留在今日列表直到通过';
-      p4err = true;
-      focusId = null; checkRead = false; checkKnow = false; revealCheck = false;
-      renderBoard();
+      advanceQueue(session, isRetest);
+    } else {
+      if (!isRetest) {
+        if (F.statusOf(words[id]) === 'mastered') {
+          session.choiceFor = id;
+          session.reveal = false;
+          setSession(session);
+          renderBoard();
+          return;
+        }
+        failWord(id, words, today, session);
+        session.handled[id] = 'fail';
+        advanceQueue(session, false);
+      } else {
+        // 重测仍不过关：dueDate=明天，当成今天没抗遗忘，并继续进入下一轮重测
+        failRetestWord(id, words, today, session);
+        session.handled[id] = 'retestFail';
+        advanceQueue(session, true);
+      }
     }
-  }
-  function refresh() {
-    var today = todayStr();
-    var words = readWords();
-    var c1 = ensureSched(words, today);
-    var c2 = 0;
-    Object.keys(words).forEach(function (id) {
-      var w = words[id];
-      if (w && w.sched && recalcWord(w, today, { reschedule: false })) c2++;
-    });
-    if (c1 || c2) saveWords(words);
-    applyStubborn(words, today);
-    rollGraduated(words, today);
     renderBoard();
   }
-  window.WB_P4 = { makeSched: makeSched, refresh: refresh, getTodayList: getTodayList,
-    tierRule: tierRule, tierOfCount: tierOfCount, recalcWord: recalcWord, readd: readd, recalibrate: recalibrate,
-    bumpRecurrence: bumpRecurrence };
+  function listTotalSafe(words, today) { return getTodayList(words, today).total; }
+  function refresh() {
+    var today = todayStr(), words = readWords();
+    if (ensureSched(words, today)) saveWords(words);
+    renderBoard();
+  }
+  window.WB_P4 = {
+    makeSched: F.makeSched, refresh: refresh, getTodayList: getTodayList,
+    tierRule: tierRule, tierOfCount: tierOfCount, normalizeSched: normalizeSched,
+    recalcWord: recalcWord, readd: readd, recalibrate: recalibrate, bumpRecurrence: bumpRecurrence
+  };
   document.getElementById('review-board').addEventListener('click', onBoardClick);
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-p4act="choice-pass"], [data-p4act="choice-reinforce"]');
+    if (t) onBoardClick({ target: t });
+  });
   var tabs = document.querySelectorAll('.tab');
   for (var i = 0; i < tabs.length; i++) {
-    tabs[i].addEventListener('click', function () {
-      if (this.dataset.tab === 'review') renderBoard();
-    });
+    tabs[i].addEventListener('click', function () { if (this.dataset.tab === 'review') renderBoard(); });
   }
   refresh();
 })();
@@ -4503,7 +4775,7 @@
   function tableHTML(ids, words) {
     var h = '<table class="print-table"><thead><tr>' +
       '<th class="col-word">单词</th><th class="col-meaning">释义</th><th class="col-tier">层级</th>' +
-      '<th class="col-due">下次复习</th><th class="col-sent">来源句</th><th class="col-check">会读/会认</th>' +
+      '<th class="col-due">下次复习</th><th class="col-sent">来源句</th><th class="col-check">过关 / 不过关</th>' +
       '</tr></thead><tbody>';
     ids.forEach(function (id) {
       var w = words[id];
@@ -4512,7 +4784,7 @@
         '<td>' + (w.tier === 'high' ? '高' : '低') + '</td>' +
         '<td>' + esc(w.sched.dueDate) + '</td>' +
         '<td class="sent-cell" title="' + esc(sourceOf(w)) + '">' + esc(sourceOf(w)) + '</td>' +
-        '<td class="check-cell">读<input type="checkbox"> 认<input type="checkbox"></td></tr>';
+        '<td class="check-cell">过关<input type="checkbox"> 不过关<input type="checkbox"></td></tr>';
     });
     return h + '</tbody></table>';
   }
@@ -4536,7 +4808,7 @@
       if (g.low.length) {
         h += '<div class="tier-block low"><div class="tier-title">低频词（' + g.low.length + '）</div>' + tableHTML(g.low, words) + '</div>';
       }
-      h += '<div class="review-note">复盘记录：会读 __ &nbsp; 会认 __ &nbsp; 备注 ________________________________________</div>';
+      h += '<div class="review-note">复盘记录：过关 __ &nbsp; 不过关 __ &nbsp; 备注 ________________________________________</div>';
       h += '</div>';
     });
     h += '</div>';
@@ -5768,7 +6040,7 @@
   function defaults() {
     return { theme: 'light', fontSize: 'normal', density: 'comfortable', focusMode: false,
       animEnabled: true, ttsRate: 1, speakButtons: true, showMeaningSource: true,
-      dictFirst: true, shortcuts: true, rating: { lowMax: 1, highMin: 2 } };
+      dictFirst: true, shortcuts: true, masterInterval: 21, gradRounds: 3, preferHighFreq: true, rating: { lowMax: 1, highMin: 2 } };
   }
   function cfg() { var d = defaults(), s = getS(); Object.keys(d).forEach(function (k) { if (s[k] !== undefined) d[k] = s[k]; }); return d; }
   function todayStr() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
@@ -5819,7 +6091,7 @@
       var w = words[id], s = w.sched || {};
       if (w.tier === 'high') { high++; if ((Number(s.reviewsDone)||0) >= HIGH.length) highDone++; if (s.graduated) highGrad++; }
       else { low++; if ((Number(s.reviewsDone)||0) >= LOW.length) lowDone++; if (s.graduated) lowGrad++; }
-      if (s.graduated) grad++;
+      if (s.graduated || w.status === 'mastered' || w.status === 'graduated') grad++;
     });
     var streak = streakDays(log, today);
     var au = units && Array.isArray(units.units) ? units.units.filter(function (u) { return u.status === 'active'; })[0] : null;
@@ -5942,8 +6214,8 @@
     var box = document.querySelector('#set-sec-02 .set-rows');
     if (!box) return;
     box.textContent = '';
-    var rule = curRating();
-    box.appendChild(el('div', 'set-note', '复现遗忘次数：再次加入生词本，或复习、补测答错、翻错时 +1（同一次同词不重复累加）。达到下方阈值会自动调整低频 / 高频排期，修改后未掌握的词立即重新校准；已掌握词与复习记录不受影响。低频走 1/3/5/7 天共 4 次，高频走 1/2/4/6/8/11/14/17/19/21 天共 10 次。'));
+    var c = cfg(), rule = curRating();
+    box.appendChild(el('div', 'set-note', '复现遗忘次数：再次加入生词本，或复习、重测「不过关」时 +1（同一次同词不重复累加），并按「刚刚学」刷新排期。高频 / 低频标签不随状态自动改变，仅在生词本手动升降级；修改下方阈值后对未毕业词即时生效，不丢已过关轮数。低频走 1/3/5/7 天共 4 次，高频走 1/2/4/6/8/11/14/17/19/21 天共 10 次。'));
     row('02', '低频判定上限', '复现遗忘次数 ≤ 此值时按低频排期（默认 1）', stepper(rule.lowMax, 0, 30, function (n) {
       var cur = curRating();
       cur.lowMax = n;
@@ -5958,7 +6230,25 @@
       setS({ rating: { lowMax: cur.lowMax, highMin: cur.highMin } });
       afterRuleChange();
     }));
-    row('02', '当前分级表', '低频 4 次 / 7 天；高频 10 次 / 21 天；修改阈值后自动重排未掌握词。', el('span', 'hr-tag', '即时生效'));
+    row('02', '当前分级表', '低频 4 次 / 7 天；高频 10 次 / 21 天；高频 / 低频标签仅由用户手动升降级，不随状态自动改变。', el('span', 'hr-tag', '即时生效'));
+    row('02', '优先背高频词', '自动生成学习单元时优先取高频未掌握词（同层级按加入顺序）；关闭后按加入顺序取词。手动勾选选词不受影响。',
+      toggle(c.preferHighFreq !== false, function (on) {
+        setS({ preferHighFreq: on });
+        try { if (window.WB_P2 && window.WB_P2.render) window.WB_P2.render(); } catch (e) {}
+      }));
+    var mi = Number(c.masterInterval), gr = Number(c.gradRounds);
+    mi = isFinite(mi) && mi >= 1 && mi <= 365 ? mi : 21;
+    gr = isFinite(gr) && gr >= 1 && gr <= 50 ? gr : 3;
+    row('02', '已掌握复习间隔', '已掌握词从标记当天起算，默认 21 天复习一次；修改后对未毕业词即时生效，不丢已过关轮数。',
+      stepper(mi, 1, 90, function (n) {
+        setS({ masterInterval: n });
+        try { if (window.WB_FLOW) window.WB_FLOW.refreshAll(); } catch (e) {}
+      }, ' 天'));
+    row('02', '已毕业所需连续过关轮数', '已掌握词连续 N 轮到期复习都过关后转入已毕业，不再进入今日抗遗忘（默认 3 轮）。',
+      stepper(gr, 1, 10, function (n) {
+        setS({ gradRounds: n });
+        try { if (window.WB_FLOW) window.WB_FLOW.refreshAll(); } catch (e) {}
+      }, ' 轮'));
     var logBtn = el('button', 'btn', '查看学习记录 →');
     logBtn.type = 'button';
     logBtn.addEventListener('click', function () { goTab('stats'); });
@@ -5992,9 +6282,9 @@
     buildSec02();
 
     /* 03 词觉规则（固定规则说明 + 来源标签开关） */
-    row('03', '分组与步骤', '5 词一组 · 9 组 / 单元 · 16 步循环（固定规则）', el('span', 'hr-tag', '45 词 / 单元'));
-    row('03', '会读 + 会认 双项检测', '两项都勾选才放行（固定规则）', el('span', 'hr-tag', '已启用'));
-    row('03', '复现遗忘自动升频', '同一词再次加入或答错会自动升高频并重排（固定规则）', el('span', 'hr-tag', '已启用'));
+    row('03', '分组与步骤', '自选 1–15 词（默认高频优先，可手动勾选）；1–5 词一组按指定序列学习（1/4/8/13/21 步）+ 语境复习；单组再做 2 轮随机检测，多组按组间混合随机检测；轮末统一重测不过关词', el('span', 'hr-tag', '1–15 词 / 次'));
+    row('03', '过关 / 不过关检测', '可直接点「过关 / 不过关」，「显示释义」仅用于核对、不自动判定；随机检测默认只显示单词与来源句（英文高亮），点「显示释义」后展开单词释义与整句参考译文（匹配才高亮）；完成学习后整组进入待强化，中途退出未完成组回未掌握；不过关标红并进本轮重测', el('span', 'hr-tag', '已启用'));
+    row('03', '词频层级', '高频 / 低频标签不随学习状态自动改变，仅在生词本手动升降级', el('span', 'hr-tag', '手动维护'));
     row('03', '释义来源标签显示', '显示「内置词典 / 手填 / 待补充」标签。',
       toggle(c.showMeaningSource !== false, function (v) { setS({ showMeaningSource: v }); }));
 
@@ -6033,12 +6323,20 @@
     ib.addEventListener('click', function () { document.getElementById('file-import').click(); });
     dataBtns.appendChild(eb); dataBtns.appendChild(ib);
     row('06', '数据与备份', '数据只保存在本机浏览器；换设备或清缓存前请先导出备份。', dataBtns);
+    var clearBtn = el('button', 'btn danger', '清空个人学习数据');
+    clearBtn.type = 'button';
+    clearBtn.addEventListener('click', function () {
+      if (!window.confirm('确定清空个人学习数据吗？将清空生词本、单元进度、复习日志、复现计数、AI 对话与计划、翻译缓存和文章已学状态；主题、设置、翻译与 AI 配置、系统文章、内置目录、自建文章与自建目录都会保留。')) return;
+      try { if (window.WB_FLOW) window.WB_FLOW.clearPersonalData(); } catch (e) {}
+      toastP9('个人学习数据已清空，系统数据与自建内容已保留');
+    });
+    row('06', '清空个人学习数据', '清空生词本、单元进度、复习日志、复现计数、AI 对话/计划、翻译缓存与已学状态；保留主题、设置、翻译与 AI 配置、系统文章、内置目录、自建文章和自建目录。', clearBtn);
 
     /* 07 快捷键 */
-    row('07', '桌面端快捷键', '空格 下一词 / 确认 · 1 会读 · 2 会认 · H 或 ? 显示/收起释义 · Esc 退出专注；检测页先回忆再核对，输入框聚焦时不生效。',
+    row('07', '桌面端快捷键', '空格 下一词 / 确认 · 1 过关 · 2 不过关 · H 或 ? 显示/收起释义 · Esc 退出专注；检测页先回忆再核对，输入框聚焦时不生效。',
       toggle(c.shortcuts !== false, function (v) { setS({ shortcuts: v }); }));
     /* 08 关于 */
-    var about = el('div', 'set-note', '版本 1.1 · 本地记忆版。包含：阅读划词与来源句、内置词典释义与音标、5 词 9 组 16 步背词、会读会认双项检测、语境补测、低频 7 天 / 高频 21 天抗遗忘排期、今日复习、备份与复习包导出、学习统计与三套主题。纯本地离线可用。');
+    var about = el('div', 'set-note', '版本 1.2 · 本地记忆版。包含：阅读划词与来源句、内置词典释义与音标、自选 1–15 词分组学习与语境复习、统一过关/不过关检测、待强化/已掌握/已毕业抗遗忘排期、四类生词本、备份与复习包导出、学习统计、AI 助手与三套主题。纯本地离线可用。');
     document.querySelector('#set-sec-08 .set-rows').appendChild(about);
   }
 
@@ -6132,11 +6430,20 @@
       }
       return;
     }
-    if (tab !== 'study') return;
+    function clickP4(acts) {
+      for (var i = 0; i < acts.length; i++) {
+        var b = body.querySelector('button[data-p4act="' + acts[i] + '"]');
+        if (b && !b.disabled) { b.click(); return true; }
+      }
+      return false;
+    }
     if (e.code === 'Space') {
-      if (clickAct(['learn-next','learn-to-flash','pass','ctx-continue','commit-step','new-unit'])) e.preventDefault();
-    } else if (e.key === '1') { clickAct(['toggle-read']); }
-    else if (e.key === '2') { clickAct(['toggle-know']); }
+      if (clickAct(['pass', 'ctx-continue', 'commit-step', 'new-unit']) || (tab === 'review' && clickP4(['anti-start', 'anti-done']))) e.preventDefault();
+    } else if (e.key === '1') {
+      if (clickAct(['pass']) || clickP4(['pass'])) e.preventDefault();
+    } else if (e.key === '2') {
+      if (clickAct(['fail']) || clickP4(['fail'])) e.preventDefault();
+    }
   });
 
   /* ---------- TTS 语速：仅当用户设置过语速时应用到本地朗读，不改原有触发逻辑 ---------- */
@@ -7511,6 +7818,413 @@
   init();
   bind();
   render();
+})();
+</script>
+
+<script>
+/* ==================== P17：站内 AI 助手（window.WB_NAV / window.WB_ASSISTANT） ==================== */
+(function () {
+  'use strict';
+  var K_SETTINGS = 'wb:settings', K_HISTORY = 'wb:assistant', K_PLAN = 'wb:plan';
+  var TIMEOUT = 15000, MAX_HISTORY = 20, MAX_CTX = 6;
+  var NAV_LABELS = {
+    hub: '打开首页中枢', read: '打开阅读区', vocab: '打开生词本', study: '打开背词',
+    review: '打开今日复习', stats: '打开统计', settings: '打开设置',
+    'open-library': '打开文章库', 'open-settings-assistant': '打开 AI 助手设置',
+    'focus-export': '定位导出区'
+  };
+  var SYSTEM_PROMPT = [
+    '你是「词觉中枢」英语阅读背词网站的站内 AI 助手。只回答与本网站使用、学习规划、保姆级教程相关的问题；与网站无关的问题请礼貌说明只负责本站使用，并引导去相应页面。绝不编造本网站没有的功能。',
+    '网站入口与操作步骤：',
+    '1 首页中枢：查看今日待复习、高频/低频进度、连续天数，快捷入口有开始背词、今日复习、导入文章、导出复习包；右上角或侧栏「设置」进入设置中枢。',
+    '2 阅读区：粘贴英文文章或点「加载本地 .txt」载入；点「文章库 / 学习目录」可选系统文章、高考真题、各省模拟或自建目录、上传 txt、标记已学；单击单词查释义，双击或划选单词弹「加入生词本」，点句子设为来源句快照，开启「句子翻译」后点句子或「译」显示译文。',
+    '3 生词本：按未掌握、待强化、已掌握、已毕业四类筛选查看，显示释义、来源句与下次复习日；可用「转移至」下拉把任意词手动转入任意一类并重新计时，层级（高频/低频）仅手动维护。',
+    '4 背词：自选 1–15 词（默认优先高频词，可在设置关闭或在「手动选词生成单元」勾选，选词数大于实际未掌握数时按实际数学习并提示），1–5 词一组按指定序列学习（1/2/3/4/5 词分别 1/4/8/13/21 步）+ 语境复习；单组再做 2 轮随机检测，多组按组间混合随机检测。所有检测统一为「过关 / 不过关」，可直接判定，不要求先展开释义；「显示释义」仅用于核对，不自动判定过关。随机检测卡默认只显示单词与来源句（英文目标词高亮），点「显示释义」才展开单词释义与整句参考译文（匹配时高亮），再点收起；每轮先完整过一遍，不过关标红并记入本轮重测队列，轮末统一重测，过关移出、仍不过进入下一轮重测，直到全过或点「退出本次学习」。整组完整学完并通过检测后全部进入待强化（含不足 5 词的组），仅中途退出时未完成组回到未掌握。快捷键：空格下一词、1 过关、2 不过关、H 或 ? 显示/收起释义、Esc 退出专注。',
+    '5 今日复习与导出区：先看今日待复习预览（待强化词 + 到期已掌握词），确认后进入抗遗忘；按逾期天数降序、同逾期高频优先，逐词看来源句回忆 → 显示释义与整句译文 → 过关/不过关，第一遍后只重测不过关词，顶部有进度条，可点「退出抗遗忘」保留进度。已掌握词默认 21 天复习一次，连续 3 轮到期过关转入已毕业（间隔与轮数可在设置修改）。页面下方「导出复习包」支持今日/未来3天/未来5天/未来7天清单、打印 A4、下载离线复习页。若问「怎么导出未来5天」，回答步骤：进入今日复习页 → 找到「导出复习包」→ 点击「未来5天」→ 打印或下载离线复习页。',
+    '6 统计：累计词数、已掌握词、连续天数、高频/低频窗口完成度、21 天热力矩阵。',
+    '7 设置：主题/字号/密度/动效、遗忘曲线校准（含已掌握复习间隔与已毕业连续过关轮数）、词觉规则、阅读与翻译、界面与音效、数据与备份（导出 JSON 备份 / 导入备份 / 清空个人学习数据）、快捷键、关于、AI 助手。',
+    '8 数据备份：换设备或清缓存前，到「设置 → 数据与备份」点「导出备份」下载 JSON，恢复时点「导入备份」。导出备份会自动排除 API Key；API Key 只存本机浏览器。',
+    '9 学习规划与保姆级教程：当用户给出目标、每天分钟数、可用天数，或问「第一次怎么用」「怎么背词」「怎么导出带去学校」「今日计划 / 本周计划」时，按步骤回答：先清理逾期与高频词，再安排低频词与阅读；推荐具体文章标题与目录来源（只能使用提供的站内聚合摘要，不得编造标题）；给每一步配导航按钮标记。',
+    '输出规则：用简洁中文分步骤回答，不超过 8 步；在需要跳转的每一条步骤后单独一行写 [NAV:键名]，键名只能是 hub/read/vocab/study/review/stats/settings/open-library/open-settings-assistant/focus-export 之一，不要编造其他键名。不要声称替用户执行了删除、清空、提交背词或修改排期，所有操作由用户点击按钮自行完成。不确定时建议用户去对应页面查看，不要猜测具体数值或功能。'
+  ].join('\n');
+
+  function readJSON(k, fb) { try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; } }
+  function writeJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function todayStr() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function addDays(base, n) { var d = new Date(base + 'T00:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function getSettings() { var s = readJSON(K_SETTINGS, {}); return (s && typeof s === 'object' && !Array.isArray(s)) ? s : {}; }
+  function getCfg() {
+    var s = getSettings(), a = (s.assistant && typeof s.assistant === 'object') ? s.assistant : {};
+    return {
+      apiUrl: String(a.apiUrl || '').trim(),
+      model: String(a.model || '').trim(),
+      assistantKey: String(a.assistantKey || a.apiKey || '').trim(),
+      enabled: !!a.enabled,
+      allowSummary: a.allowSummary !== false
+    };
+  }
+  function ready(cfg) { return !!(cfg.enabled && cfg.apiUrl && cfg.assistantKey); }
+  function loadHistory() { var h = readJSON(K_HISTORY, []); return Array.isArray(h) ? h.slice(-MAX_HISTORY) : []; }
+  function saveHistory(h) { writeJSON(K_HISTORY, h.slice(-MAX_HISTORY)); }
+  function toast(msg) {
+    var el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg; el.style.display = 'block';
+    clearTimeout(toast._t); toast._t = setTimeout(function () { el.style.display = 'none'; }, 2600);
+  }
+  function goTab(name) {
+    var t = document.querySelector('.tab[data-tab="' + name + '"]');
+    if (t) t.click();
+    return !!t;
+  }
+  function highlight(el) {
+    if (!el) return;
+    el.classList.add('ai-export-focus');
+    setTimeout(function () { el.classList.remove('ai-export-focus'); }, 1600);
+  }
+  function nav(key) {
+    if (!Object.prototype.hasOwnProperty.call(NAV_LABELS, key)) return { ok: false, label: '' };
+    var done = false;
+    if (key === 'open-library') {
+      done = goTab('read');
+      if (window.WB_LIBRARY && typeof window.WB_LIBRARY.open === 'function') window.WB_LIBRARY.open();
+      else { var p = document.getElementById('lib-panel'); if (p) p.hidden = false; }
+    } else if (key === 'open-settings-assistant') {
+      done = goTab('settings');
+      var sec = document.getElementById('set-sec-09');
+      if (sec) { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); highlight(sec); }
+    } else if (key === 'focus-export') {
+      done = goTab('review');
+      var ep = document.getElementById('export-panel');
+      if (ep) { ep.scrollIntoView({ behavior: 'smooth', block: 'start' }); highlight(ep); }
+    } else {
+      done = goTab(key);
+    }
+    return { ok: done, label: NAV_LABELS[key] };
+  }
+  window.WB_NAV = { go: nav, labels: NAV_LABELS };
+
+  function findArticleMeta(id) {
+    var arr = window.WB_BUILTIN_ARTICLES;
+    if (Array.isArray(arr)) {
+      for (var i = 0; i < arr.length; i++) if (arr[i] && arr[i].id === id) return arr[i];
+    }
+    var lib = (window.WB_LIBRARY && typeof window.WB_LIBRARY.getState === 'function') ? window.WB_LIBRARY.getState() : null;
+    var custom = lib && Array.isArray(lib.customArticles) ? lib.customArticles : [];
+    for (var j = 0; j < custom.length; j++) if (custom[j] && custom[j].id === id) return custom[j];
+    return null;
+  }
+  function collectSummary() {
+    var words = readJSON('wb:words', {}); if (!words || typeof words !== 'object' || Array.isArray(words)) words = {};
+    var log = readJSON('wb:reviewLog', {}); if (!log || typeof log !== 'object' || Array.isArray(log)) log = {};
+    var today = todayStr();
+    var list = (window.WB_P4 && typeof window.WB_P4.getTodayList === 'function')
+      ? window.WB_P4.getTodayList(words, today) : { total: 0, high: 0, low: 0, overdue: 0 };
+    var high = 0, low = 0, grad = 0, highDone = 0, lowDone = 0;
+    Object.keys(words).forEach(function (id) {
+      var w = words[id] || {}, s = w.sched || {}, done = Number(s.reviewsDone) || 0;
+      if (w.tier === 'high') { high++; if (done >= 10) highDone++; }
+      else { low++; if (done >= 4) lowDone++; }
+      if (s.graduated || w.status === 'mastered' || w.status === 'graduated') grad++;
+    });
+    var streak = 0, cur = today;
+    while (log[cur] && Array.isArray(log[cur].reviewedWordIds) && log[cur].reviewedWordIds.length > 0) {
+      streak++; cur = addDays(cur, -1);
+    }
+    var recent7 = [];
+    for (var i = 6; i >= 0; i--) {
+      var d = addDays(today, -i);
+      recent7.push((log[d] && Array.isArray(log[d].reviewedWordIds)) ? log[d].reviewedWordIds.length : 0);
+    }
+    var lib = (window.WB_LIBRARY && typeof window.WB_LIBRARY.getState === 'function')
+      ? window.WB_LIBRARY.getState() : { folders: [], customArticles: [], builtinState: {} };
+    var folders = Array.isArray(lib.folders) ? lib.folders : [];
+    var custom = Array.isArray(lib.customArticles) ? lib.customArticles : [];
+    var bState = lib.builtinState || {};
+    var customMap = {};
+    custom.forEach(function (a) { if (a && a.id) customMap[a.id] = a; });
+    function isLearned(id) {
+      if (bState[id]) return !!bState[id].learned;
+      return !!(customMap[id] && customMap[id].learned);
+    }
+    var curFolder = null;
+    for (var fi = 0; fi < folders.length; fi++) if (folders[fi].id === lib.currentFolderId) { curFolder = folders[fi]; break; }
+    if (!curFolder && folders.length) curFolder = folders[0];
+    var curIds = curFolder && Array.isArray(curFolder.articleIds) ? curFolder.articleIds : [];
+    var curLearned = curIds.filter(isLearned).length;
+    var allBuiltin = Array.isArray(window.WB_BUILTIN_ARTICLES) ? window.WB_BUILTIN_ARTICLES : [];
+    var totalArticles = allBuiltin.length + custom.length;
+    var allLearned = 0;
+    allBuiltin.forEach(function (a) { if (a && isLearned(a.id)) allLearned++; });
+    custom.forEach(function (a) { if (a && a.learned) allLearned++; });
+    var sample = [];
+    function addSample(ids, folderName) {
+      for (var k = 0; k < ids.length && sample.length < 8; k++) {
+        if (isLearned(ids[k])) continue;
+        var m = findArticleMeta(ids[k]);
+        if (m && m.title) sample.push({ title: String(m.title).slice(0, 120), folder: folderName, category: m.category || '', sourceType: m.sourceType || '' });
+      }
+    }
+    if (curFolder) addSample(curIds, curFolder.name);
+    for (var fj = 0; fj < folders.length && sample.length < 8; fj++) {
+      if (curFolder && folders[fj].id === curFolder.id) continue;
+      addSample(Array.isArray(folders[fj].articleIds) ? folders[fj].articleIds : [], folders[fj].name);
+    }
+    return {
+      today: today, due: list.total || 0, overdue: list.overdue || 0,
+      highDue: list.high || 0, lowDue: list.low || 0,
+      highWords: high, lowWords: low, highDone: highDone, lowDone: lowDone,
+      mastered: grad, streak: streak, recent7: recent7,
+      currentFolder: curFolder ? curFolder.name : '系统文章',
+      currentFolderArticles: curIds.length, currentFolderLearned: curLearned,
+      currentFolderUnlearned: curIds.length - curLearned,
+      totalArticles: totalArticles, unlearnedArticles: Math.max(0, totalArticles - allLearned),
+      recommendedArticles: sample
+    };
+  }
+
+  var els = {};
+  var busy = false;
+  function fillSettingsForm() {
+    var c = getCfg();
+    if (!els.url) return;
+    els.url.value = c.apiUrl;
+    els.model.value = c.model;
+    els.key.value = c.assistantKey;
+    els.enabled.checked = c.enabled;
+    els.allowSummary.checked = c.allowSummary;
+    updateStatus();
+    updateNotice();
+  }
+  function updateStatus() {
+    if (!els.status) return;
+    var c = getCfg();
+    els.status.textContent = ready(c)
+      ? ('已保存 · 已启用 AI 助手' + (c.allowSummary ? '（允许读取站内摘要）' : '（仅通用使用问答）') + ' · Key 只存本机')
+      : (c.enabled ? '已开启但未填接口地址或 API Key · 助手暂不可用' : '未配置 · 助手已关闭');
+  }
+  function updateNotice() {
+    if (!els.notice) return;
+    els.notice.hidden = ready(getCfg());
+  }
+  function openDrawer() {
+    if (!els.drawer) return;
+    els.drawer.hidden = false;
+    updateNotice();
+    renderHistory();
+    var inp = document.getElementById('ai-input');
+    if (inp) inp.focus();
+  }
+  function closeDrawer() { if (els.drawer) els.drawer.hidden = true; }
+
+  function parseNavs(text) {
+    var out = [], re = /\[NAV:([a-z0-9-]+)\]/g, m;
+    while ((m = re.exec(text)) !== null) {
+      if (Object.prototype.hasOwnProperty.call(NAV_LABELS, m[1]) && out.indexOf(m[1]) < 0) out.push(m[1]);
+    }
+    return out;
+  }
+  function appendMsg(role, raw, opts) {
+    opts = opts || {};
+    var navs = parseNavs(raw);
+    var body = String(raw).replace(/\[NAV:[a-z0-9-]+\]/g, '').replace(/\n{3,}/g, '\n\n').trim();
+    var box = document.createElement('div');
+    box.className = 'ai-msg ' + (role === 'user' ? 'user' : 'assistant');
+    box.textContent = body || '（无内容）';
+    if (navs.length) {
+      var row = document.createElement('div');
+      row.className = 'ai-navs';
+      navs.forEach(function (key) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = NAV_LABELS[key];
+        b.dataset.aiNav = key;
+        b.addEventListener('click', function () {
+          var r = nav(key);
+          closeDrawer();
+          if (r.ok) toast('已' + r.label.replace(/^打开|^定位/, ''));
+        });
+        row.appendChild(b);
+      });
+      box.appendChild(row);
+    }
+    if (opts.planSaved) {
+      var note = document.createElement('div');
+      note.className = 'ai-plan-note';
+      note.textContent = '建议版计划已保存，不会自动修改背词排期或学习数据。';
+      box.appendChild(note);
+    }
+    els.msgs.appendChild(box);
+    els.msgs.scrollTop = els.msgs.scrollHeight;
+    return { body: body, navs: navs };
+  }
+  function renderHistory() {
+    if (!els.msgs) return;
+    els.msgs.textContent = '';
+    loadHistory().forEach(function (m) {
+      if (m && (m.role === 'user' || m.role === 'assistant')) appendMsg(m.role, m.content || '', { skipSave: true });
+    });
+  }
+  function clearHistory() {
+    writeJSON(K_HISTORY, []);
+    renderHistory();
+    toast('已清空助手对话历史');
+  }
+  function isPlanIntent(q) {
+    return /计划|规划|安排|学习目标|每天.{0,8}分钟|可用天数|本周|今日学习|第一次怎么用|保姆级/.test(q);
+  }
+  function savePlan(q, answer, navs) {
+    var steps = [];
+    answer.split(/\n+/).forEach(function (line) {
+      var clean = line.replace(/\[NAV:[a-z0-9-]+\]/g, '').replace(/^\s*\d+[\.、\)]\s*/, '').trim();
+      if (clean && steps.length < 10) steps.push(clean.slice(0, 240));
+    });
+    var s = collectSummary();
+    writeJSON(K_PLAN, {
+      createdAt: todayStr(), suggestionOnly: true, prompt: String(q).slice(0, 300),
+      text: String(answer).slice(0, 4000), steps: steps, navs: navs,
+      summary: { due: s.due, overdue: s.overdue, mastered: s.mastered, streak: s.streak, currentFolder: s.currentFolder, unlearnedArticles: s.unlearnedArticles }
+    });
+  }
+  function callApi(cfg, messages) {
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = null;
+    var timedOut = new Promise(function (_, reject) {
+      timer = setTimeout(function () { if (ctrl) ctrl.abort(); reject(new Error('timeout')); }, TIMEOUT);
+    });
+    var init = {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.assistantKey },
+      body: JSON.stringify({ model: cfg.model, messages: messages, temperature: 0.3 })
+    };
+    if (ctrl) init.signal = ctrl.signal;
+    var job = fetch(cfg.apiUrl, init).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      var c = d && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
+      if (typeof c !== 'string' || !c.trim()) throw new Error('empty');
+      return c.trim();
+    });
+    return Promise.race([job, timedOut]).then(function (out) { clearTimeout(timer); return out; },
+      function (err) { clearTimeout(timer); throw err; });
+  }
+  function send(text) {
+    var q = String(text || '').trim();
+    if (!q || busy) return Promise.resolve(false);
+    var cfg = getCfg();
+    var h = loadHistory();
+    h.push({ role: 'user', content: q.slice(0, 1000), at: todayStr() });
+    saveHistory(h);
+    appendMsg('user', q);
+    if (!ready(cfg)) {
+      var tip = '请先在设置里配置 AI 接口并启用';
+      appendMsg('assistant', tip);
+      h.push({ role: 'assistant', content: tip, at: todayStr() });
+      saveHistory(h);
+      return Promise.resolve(false);
+    }
+    busy = true;
+    if (els.send) { els.send.disabled = true; els.send.textContent = '发送中…'; }
+    var messages = [{ role: 'system', content: SYSTEM_PROMPT }];
+    if (cfg.allowSummary) {
+      messages.push({ role: 'system', content: '当前站内只读聚合摘要（仅聚合数字与必要标题，不含词库与正文）：' + JSON.stringify(collectSummary()) });
+    } else {
+      messages.push({ role: 'system', content: '用户已关闭「允许助手读取站内摘要用于规划」：不得引用或推测任何具体学习数据，只回答通用使用问题。' });
+    }
+    h.slice(-(MAX_CTX + 1), -1).forEach(function (m) {
+      if (m && (m.role === 'user' || m.role === 'assistant')) messages.push({ role: m.role, content: String(m.content || '').slice(0, 800) });
+    });
+    messages.push({ role: 'user', content: q.slice(0, 1000) });
+    return callApi(cfg, messages).then(function (answer) {
+      var planSaved = false;
+      if (isPlanIntent(q)) { savePlan(q, answer, parseNavs(answer)); planSaved = true; }
+      var parsed = appendMsg('assistant', answer, { planSaved: planSaved });
+      var nh = loadHistory();
+      nh.push({ role: 'assistant', content: parsed.body || answer, at: todayStr() });
+      saveHistory(nh);
+      return true;
+    })['catch'](function () {
+      var fail = '助手暂不可用，可稍后重试';
+      appendMsg('assistant', fail);
+      var nh = loadHistory();
+      nh.push({ role: 'assistant', content: fail, at: todayStr() });
+      saveHistory(nh);
+      return false;
+    }).then(function (ok) {
+      busy = false;
+      if (els.send) { els.send.disabled = false; els.send.textContent = '发送'; }
+      return ok;
+    });
+  }
+  function bind() {
+    els = {
+      fab: document.getElementById('ai-fab'),
+      drawer: document.getElementById('ai-drawer'),
+      msgs: document.getElementById('ai-msgs'),
+      notice: document.getElementById('ai-notice'),
+      status: document.getElementById('ai-status'),
+      url: document.getElementById('ai-api-url'),
+      model: document.getElementById('ai-model'),
+      key: document.getElementById('ai-api-key'),
+      enabled: document.getElementById('ai-enabled'),
+      allowSummary: document.getElementById('ai-allow-summary'),
+      send: document.getElementById('ai-send'),
+      input: document.getElementById('ai-input')
+    };
+    if (els.fab) els.fab.addEventListener('click', function () {
+      if (els.drawer && !els.drawer.hidden) closeDrawer(); else openDrawer();
+    });
+    var cl = document.getElementById('ai-btn-close');
+    if (cl) cl.addEventListener('click', closeDrawer);
+    var st = document.getElementById('ai-btn-settings');
+    if (st) st.addEventListener('click', function () { nav('open-settings-assistant'); });
+    var ng = document.getElementById('ai-notice-go');
+    if (ng) ng.addEventListener('click', function () { nav('open-settings-assistant'); });
+    var op = document.getElementById('ai-open-panel');
+    if (op) op.addEventListener('click', openDrawer);
+    var c1 = document.getElementById('ai-btn-clear'), c2 = document.getElementById('ai-clear-history');
+    if (c1) c1.addEventListener('click', clearHistory);
+    if (c2) c2.addEventListener('click', clearHistory);
+    var chips = document.getElementById('ai-chips');
+    if (chips) chips.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-ai-q]');
+      if (b) send(b.dataset.aiQ);
+    });
+    var form = document.getElementById('ai-form');
+    if (form) form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var q = els.input ? els.input.value : '';
+      if (els.input) els.input.value = '';
+      send(q);
+    });
+    var save = document.getElementById('ai-save');
+    if (save) save.addEventListener('click', function () {
+      var s = getSettings();
+      s.assistant = {
+        apiUrl: (els.url.value || '').trim(),
+        model: (els.model.value || '').trim(),
+        assistantKey: (els.key.value || '').trim(),
+        enabled: !!els.enabled.checked,
+        allowSummary: !!els.allowSummary.checked
+      };
+      if (!writeJSON(K_SETTINGS, s)) { toast('保存失败：本地存储不可用'); return; }
+      updateStatus(); updateNotice();
+      toast(ready(getCfg()) ? 'AI 助手设置已保存' : '设置已保存 · 需填写接口地址与 API Key 并启用');
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && els.drawer && !els.drawer.hidden) closeDrawer();
+    });
+  }
+  bind();
+  fillSettingsForm();
+  renderHistory();
+
+  window.WB_ASSISTANT = {
+    open: openDrawer, close: closeDrawer, send: send, clear: clearHistory,
+    nav: nav, cfg: getCfg, summary: collectSummary,
+    reload: function () { fillSettingsForm(); renderHistory(); }
+  };
 })();
 </script>
 </body>
