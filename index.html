@@ -1586,6 +1586,7 @@
   </section>
 
   <section id="tab-debug" data-panel="debug" hidden>
+    <p class="dbg-note">调试工作台仅供本机自测：身份校准码仅为 UI 入口开关，不构成访问控制或安全验证；请勿在此输入任何密钥。</p>
     <div class="dbg-grid">
       <div class="dbg-card wide">
         <h3>沙箱控制 <small>所有模拟默认运行在隔离沙箱，真实数据只读</small></h3>
@@ -1610,6 +1611,7 @@
         </div>
         <div class="dbg-keys" id="dbg-keys"></div>
         <textarea id="dbg-json" spellcheck="false" placeholder="选择上方 wb:* 键后可查看 / 编辑 JSON"></textarea>
+        <p class="dbg-note" id="dbg-mask-note">敏感字段（apiKey / api_key / assistantKey / token / secret）已打码；含打码字段时禁止应用编辑与复制原文。</p>
       </div>
 
       <div class="dbg-card">
@@ -1673,6 +1675,7 @@
   <div class="dbg-cal-card">
     <h2>内核校准域 / IDENTITY GATE</h2>
     <p class="dbg-cal-text">尊贵的记忆架构师，欢迎接入词觉中枢，请提交你的身份校准码，以解除表层记忆封锁，进入内核调试域。<br>校准码：</p>
+    <p class="dbg-note">提示：本校准仅为隐藏调试入口的 UI 开关，不构成访问控制或安全验证；请勿在此输入任何密钥。</p>
     <div class="dbg-cal-row">
       <input type="text" id="debug-cal-input" placeholder="请输入校准码" autocomplete="off" inputmode="numeric">
       <button class="btn" type="button" id="debug-cal-ok">提交校准</button>
@@ -8586,9 +8589,11 @@
 /* ==================== P19：调试模式 / 身份校准 / 08 内核校准工作台 / 沙箱隔离 ==================== */
 (function () {
   'use strict';
+  // CAL_CODE 为客户端明文常量，仅作 UI 入口开关与误触防护，不构成访问控制或安全边界；
+  // 不得依赖其保密性，也不得在此存放任何真实密钥。
   var CAL_CODE = '114514', MAX_LOGS = 200;
   var S = {
-    debug: false, verified: false, sandbox: false, realSnapshot: null, box: null,
+    debug: false, verified: false, masked: false, sandbox: false, realSnapshot: null, box: null,
     dateOffset: 0, logs: [], selectedKey: '', picking: false, pickEl: null, beforeSimTab: '',
     fps: 0, frameMs: 0, renderMs: 0, lastTick: 0, frames: 0, lastFpsAt: 0
   };
@@ -8863,12 +8868,15 @@
   function submitCalibration() {
     var v = ($('#debug-cal-input').value || '').trim();
     if (v === CAL_CODE) {
+      if (!window.confirm('即将开启调试模式：可查看/编辑本机学习数据并进入沙箱模拟。确认开启？')) {
+        S.verified = false;
+        closeCalibration();
+        return;
+      }
       S.verified = true;
       closeCalibration();
-      enterSandbox(true);
-      goTab('debug');
-      renderWorkbench();
-      toast('身份校准通过 · 已进入内核调试域');
+      setDebug(true);
+      toast('身份校准通过 · 调试模式已开启，可进入 08 内核校准');
     } else {
       S.verified = false;
       var m = $('#debug-cal-mask'), err = $('#debug-cal-err');
@@ -9038,6 +9046,30 @@
     } catch (e) { n = 1; }
     return n + ' 项' + extra;
   }
+  function maskSecrets(v) {
+    if (!v || typeof v !== 'object') return v;
+    if (Array.isArray(v)) return v.map(maskSecrets);
+    var out = {};
+    Object.keys(v).forEach(function (k) {
+      out[k] = /^(apiKey|api_key|assistantKey|token|secret)$/i.test(k) ? '[已打码]' : maskSecrets(v[k]);
+    });
+    return out;
+  }
+  function maskedStoreText(raw) {
+    if (!raw) { S.masked = false; return ''; }
+    try {
+      var parsed = JSON.parse(raw), masked = maskSecrets(parsed);
+      S.masked = JSON.stringify(masked) !== JSON.stringify(parsed);
+      return JSON.stringify(masked, null, 2);
+    } catch (e) {
+      if (/"(?:apiKey|api_key|assistantKey|token|secret)"\s*:/i.test(raw)) {
+        S.masked = true;
+        return '[已打码：非标准 JSON 含敏感字段]';
+      }
+      S.masked = false;
+      return raw;
+    }
+  }
   function renderStore() {
     var box = $('#dbg-keys'); if (!box) return;
     box.textContent = '';
@@ -9047,12 +9079,15 @@
       var d = el('div', 'dbg-key' + (S.selectedKey === k ? ' on' : ''));
       d.appendChild(el('span', '', k));
       d.appendChild(el('span', '', keyStat(k, raw) + ' · ' + raw.length + 'B'));
-      d.addEventListener('click', function () { S.selectedKey = k; $('#dbg-json').value = raw; renderStore(); });
+      d.addEventListener('click', function () { S.selectedKey = k; $('#dbg-json').value = maskedStoreText(raw); renderStore(); });
       box.appendChild(d);
     });
     if (!keys.length) box.appendChild(el('div', 'dbg-note', '暂无 wb:* 键'));
-    if (S.selectedKey && keys.indexOf(S.selectedKey) >= 0 && $('#dbg-json').value === '') {
-      $('#dbg-json').value = localStorage.getItem(S.selectedKey) || '';
+    if (S.selectedKey && keys.indexOf(S.selectedKey) >= 0) {
+      $('#dbg-json').value = maskedStoreText(localStorage.getItem(S.selectedKey) || '');
+    } else {
+      $('#dbg-json').value = '';
+      S.masked = false;
     }
   }
   function simSnapshot() {
@@ -9126,11 +9161,11 @@
   /* ---------- 事件绑定 ---------- */
   function bind() {
     var bt = $('#btn-debug-toggle');
-    if (bt) bt.addEventListener('click', function () { setDebug(!S.debug); });
+    if (bt) bt.addEventListener('click', function () { if (S.debug) setDebug(false); else openCalibration(); });
     document.addEventListener('click', function (e) {
       var tab = e.target.closest('.tab[data-tab="debug"]');
-      if (tab && !S.verified) { e.preventDefault(); e.stopPropagation(); openCalibration(); return; }
-      if (tab && S.verified) setTimeout(renderWorkbench, 0);
+      if (tab && !S.debug) { e.preventDefault(); e.stopPropagation(); openCalibration(); return; }
+      if (tab && S.debug) setTimeout(renderWorkbench, 0);
       if (S.picking) {
         e.preventDefault(); e.stopPropagation();
         inspectEl(e.target); stopPicking();
@@ -9170,6 +9205,7 @@
     $('#dbg-snap-import').addEventListener('click', function () { $('#dbg-snap-file').click(); });
     $('#dbg-store-refresh').addEventListener('click', function () { renderStore(); renderEnv(); });
     $('#dbg-store-apply').addEventListener('click', function () {
+      if (S.masked) { toast('含敏感字段，已打码，禁止写回或复制原文'); return; }
       if (!S.selectedKey) { toast('请先选择一个 wb:* 键'); return; }
       var txt = $('#dbg-json').value;
       try { JSON.parse(txt); } catch (e) { toast('JSON 格式错误：' + e.message); return; }
@@ -9179,6 +9215,7 @@
       toast('已写入 ' + S.selectedKey + ' 并刷新渲染');
     });
     $('#dbg-store-copy').addEventListener('click', function () {
+      if (S.masked) { toast('含敏感字段，已打码，禁止写回或复制原文'); return; }
       var t = $('#dbg-json'); t.select();
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.value).then(function () { toast('已复制 JSON'); });
       else toast('已选中 JSON，请按 Ctrl+C');
@@ -9299,6 +9336,7 @@
     });
   }
   bind();
+  setDebug(false); // 默认关闭：不持久化调试态，刷新页面即恢复入口隐藏
   window.WB_DEBUG = {
     toggle: setDebug, isDebug: function () { return S.debug; }, isVerified: function () { return S.verified; },
     isSandbox: function () { return S.sandbox; }, enterSandbox: enterSandbox, exitSandbox: exitSandbox,
