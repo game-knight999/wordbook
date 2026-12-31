@@ -1952,6 +1952,16 @@
   <div class="boot-crt-a"></div>
   <div class="boot-crt-b"></div>
   <button type="button" id="intro-skip" aria-label="跳过开机动画">CLICK TO SKIP / 跳过</button>
+  <div id="p26-hud" aria-live="polite">
+    <div class="p26-top"><span id="p26-current">准备中</span><span id="p26-pct">0%</span></div>
+    <div class="p26-track"><div class="p26-fill" id="p26-fill"></div></div>
+    <div class="p26-row" id="p26-row-data" data-status="等待"><span class="p26-name">核心数据</span><span class="p26-bar"><i></i></span><span class="p26-st">等待</span></div>
+    <div class="p26-row" id="p26-row-dict" data-status="等待"><span class="p26-name">词典索引</span><span class="p26-bar"><i></i></span><span class="p26-st">等待</span></div>
+    <div class="p26-row" id="p26-row-articles" data-status="等待"><span class="p26-name">文章索引</span><span class="p26-bar"><i></i></span><span class="p26-st">等待</span></div>
+    <div class="p26-row" id="p26-row-review" data-status="等待"><span class="p26-name">今日复习</span><span class="p26-bar"><i></i></span><span class="p26-st">等待</span></div>
+    <div class="p26-row" id="p26-row-ui" data-status="等待"><span class="p26-name">界面初始化</span><span class="p26-bar"><i></i></span><span class="p26-st">等待</span></div>
+  </div>
+  <div id="p26-loading" aria-live="polite">加载中<small id="p26-mini-text">加载中 · 准备中</small></div>
 </div>
 <style id="p26-style">
   /* P26：多板块真实加载进度 + 跳过按钮门控 + 极简加载态 */
@@ -1990,6 +2000,11 @@
   #intro-overlay.p26-mini-loading .boot-corner,
   #intro-overlay.p26-mini-loading #p26-hud { display: none !important; }
   #intro-overlay.p26-mini-loading #p26-loading { display: block; }
+  #p26-hud.p26-hidden, #p26-loading.p26-hidden,
+  #intro-overlay.done #p26-hud, #intro-overlay.done #p26-loading,
+  #intro-overlay.hidden #p26-hud, #intro-overlay.hidden #p26-loading {
+    display: none !important; pointer-events: none !important;
+  }
   @media (max-width: 768px) {
     #p26-hud { bottom: 76px; padding: 7px 10px; font-size: 9px; letter-spacing: .02em; }
     #p26-hud .p26-name { flex-basis: 64px; }
@@ -1998,16 +2013,6 @@
   }
   @media print { #p26-hud, #p26-loading { display: none !important; } }
 </style>
-<div id="p26-hud" aria-live="polite">
-  <div class="p26-top"><span id="p26-current">准备中</span><span id="p26-pct">0%</span></div>
-  <div class="p26-track"><div class="p26-fill" id="p26-fill"></div></div>
-  <div class="p26-row" id="p26-row-data" data-status="等待"><span class="p26-name">核心数据</span><span class="p26-bar"><i></i></span><span class="p26-st">等待</span></div>
-  <div class="p26-row" id="p26-row-dict" data-status="等待"><span class="p26-name">词典索引</span><span class="p26-bar"><i></i></span><span class="p26-st">等待</span></div>
-  <div class="p26-row" id="p26-row-articles" data-status="等待"><span class="p26-name">文章索引</span><span class="p26-bar"><i></i></span><span class="p26-st">等待</span></div>
-  <div class="p26-row" id="p26-row-review" data-status="等待"><span class="p26-name">今日复习</span><span class="p26-bar"><i></i></span><span class="p26-st">等待</span></div>
-  <div class="p26-row" id="p26-row-ui" data-status="等待"><span class="p26-name">界面初始化</span><span class="p26-bar"><i></i></span><span class="p26-st">等待</span></div>
-</div>
-<div id="p26-loading" aria-live="polite">加载中<small id="p26-mini-text">加载中 · 准备中</small></div>
 <script id="p26-boot">
 /* ==================== P26：首帧开机动画 + 并行核心预加载 + 多板块真实进度 ==================== */
 (function () {
@@ -2036,6 +2041,10 @@
       if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
       ov.classList.remove('glitch', 'closing', 'p26-mini-loading');
       if (skip) skip.classList.remove('p26-skip-visible');
+      ['p26-hud', 'p26-loading'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) { el.classList.add('p26-hidden'); el.style.display = 'none'; el.setAttribute('aria-hidden', 'true'); }
+      });
       ov.classList.add('done');
       setTimeout(function () { ov.classList.add('hidden'); }, 320);
     }
@@ -6860,7 +6869,13 @@ else startCore();
     b.dataset.density = c.density === 'compact' ? 'compact' : 'comfortable';
     b.dataset.speak = c.speakButtons === false ? 'off' : 'on';
     var ov = document.getElementById('intro-overlay');
-    if (ov && c.animEnabled === false) { ov.classList.add('done'); ov.classList.add('hidden'); }
+    if (ov && c.animEnabled === false) {
+      ov.classList.add('done'); ov.classList.add('hidden');
+      ['p26-hud', 'p26-loading'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) { el.classList.add('p26-hidden'); el.style.display = 'none'; }
+      });
+    }
     document.documentElement.style.setProperty('--tick-opacity', c.showMeaningSource === false ? '0' : '1');
     var style = document.getElementById('p9-source-toggle');
     if (!style) {
