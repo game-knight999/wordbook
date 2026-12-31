@@ -1406,6 +1406,28 @@
   }
   @media print { #wb-music, #wb-music-drawer { display: none !important; } }
 </style>
+<style id="p25-style">
+  /* ==================== P25：阅读区右侧选词/来源句/整句翻译面板视口跟随 ==================== */
+  @media screen and (min-width: 769px) {
+    .read-layout { min-width: 0; }
+    .read-layout > .panel { min-width: 0; }
+    #side-panel {
+      position: sticky; top: 20px; z-index: 5; align-self: start;
+      max-height: calc(100vh - 176px);
+      overflow-y: auto; overflow-x: hidden;
+      overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+    }
+    #side-panel::-webkit-scrollbar { width: 8px; }
+    #side-panel::-webkit-scrollbar-track { background: transparent; }
+    #side-panel::-webkit-scrollbar-thumb { background: var(--line); border-radius: 999px; }
+    #side-panel::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+    body.wb-sandbox-on #side-panel { top: 66px; max-height: calc(100vh - 222px); }
+  }
+  @media print {
+    #side-panel { position: static !important; max-height: none !important; overflow: visible !important; }
+  }
+</style>
 </head>
 <body>
 <div class="bg-layer" aria-hidden="true">
@@ -1931,6 +1953,562 @@
   <div class="boot-crt-b"></div>
   <button type="button" id="intro-skip" aria-label="跳过开机动画">CLICK TO SKIP / 跳过</button>
 </div>
+<style id="p26-style">
+  /* P26：多板块真实加载进度 + 跳过按钮门控 + 极简加载态 */
+  #intro-skip { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .25s ease, visibility .25s ease; }
+  #intro-skip.p26-skip-visible { opacity: 1; visibility: visible; pointer-events: auto; }
+  #p26-hud {
+    position: absolute; left: 50%; bottom: 82px; transform: translateX(-50%);
+    z-index: 18; width: min(430px, calc(100vw - 36px));
+    padding: 9px 12px; border: 1px solid var(--boot-line);
+    background: rgba(3, 6, 13, .72); color: var(--boot-dim);
+    font: 10px/1.45 var(--mono); letter-spacing: .05em;
+    pointer-events: none; box-sizing: border-box;
+  }
+  #p26-hud .p26-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--boot-signal); margin-bottom: 5px; }
+  #p26-hud .p26-top span:last-child { font-weight: 600; }
+  #p26-hud .p26-track { height: 2px; background: rgba(var(--boot-glow-rgb), .18); margin-bottom: 7px; overflow: hidden; }
+  #p26-hud .p26-fill { height: 100%; width: 0; background: var(--boot-signal); transition: width .2s linear; }
+  #p26-hud .p26-row { display: flex; align-items: center; gap: 8px; margin: 3px 0; white-space: nowrap; }
+  #p26-hud .p26-name { flex: 0 0 76px; overflow: hidden; text-overflow: ellipsis; }
+  #p26-hud .p26-bar { flex: 1 1 auto; min-width: 24px; height: 2px; background: rgba(var(--boot-glow-rgb), .16); }
+  #p26-hud .p26-bar i { display: block; height: 100%; width: 0; background: var(--boot-signal); transition: width .2s linear; }
+  #p26-hud .p26-st { flex: 0 0 48px; text-align: right; }
+  #p26-hud .p26-row[data-status="done"] .p26-st { color: #7dd3a8; }
+  #p26-hud .p26-row[data-status="degraded"] .p26-st { color: #f5b971; }
+  #p26-hud .p26-row[data-status="loading"] .p26-st { color: var(--boot-signal); }
+  #p26-loading {
+    display: none; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    z-index: 19; text-align: center; color: var(--boot-signal);
+    font: 12px/1.8 var(--mono); letter-spacing: .12em; white-space: nowrap;
+  }
+  #p26-loading small { display: block; margin-top: 4px; color: var(--boot-dim); font-size: 10px; }
+  #intro-overlay.p26-mini-loading .boot-p,
+  #intro-overlay.p26-mini-loading .boot-sky,
+  #intro-overlay.p26-mini-loading .boot-vignette,
+  #intro-overlay.p26-mini-loading .boot-twinkles,
+  #intro-overlay.p26-mini-loading .boot-corner,
+  #intro-overlay.p26-mini-loading #p26-hud { display: none !important; }
+  #intro-overlay.p26-mini-loading #p26-loading { display: block; }
+  @media (max-width: 768px) {
+    #p26-hud { bottom: 76px; padding: 7px 10px; font-size: 9px; letter-spacing: .02em; }
+    #p26-hud .p26-name { flex-basis: 64px; }
+    #p26-hud .p26-st { flex-basis: 44px; }
+    #p26-loading { font-size: 11px; }
+  }
+  @media print { #p26-hud, #p26-loading { display: none !important; } }
+</style>
+<div id="p26-hud" aria-live="polite">
+  <div class="p26-top"><span id="p26-current">准备中</span><span id="p26-pct">0%</span></div>
+  <div class="p26-track"><div class="p26-fill" id="p26-fill"></div></div>
+  <div class="p26-row" id="p26-row-data" data-status="等待"><span class="p26-name">核心数据</span><span class="p26-bar"><i></i></span><span class="p26-st">等待</span></div>
+  <div class="p26-row" id="p26-row-dict" data-status="等待"><span class="p26-name">词典索引</span><span class="p26-bar"><i></i></span><span class="p26-st">等待</span></div>
+  <div class="p26-row" id="p26-row-articles" data-status="等待"><span class="p26-name">文章索引</span><span class="p26-bar"><i></i></span><span class="p26-st">等待</span></div>
+  <div class="p26-row" id="p26-row-review" data-status="等待"><span class="p26-name">今日复习</span><span class="p26-bar"><i></i></span><span class="p26-st">等待</span></div>
+  <div class="p26-row" id="p26-row-ui" data-status="等待"><span class="p26-name">界面初始化</span><span class="p26-bar"><i></i></span><span class="p26-st">等待</span></div>
+</div>
+<div id="p26-loading" aria-live="polite">加载中<small id="p26-mini-text">加载中 · 准备中</small></div>
+<script id="p26-boot">
+/* ==================== P26：首帧开机动画 + 并行核心预加载 + 多板块真实进度 ==================== */
+(function () {
+'use strict';
+  /* ---------- P8/P26：CIJU-CORE BOOT · 15s 工业终端开机动画（跳过受核心加载门控） ---------- */
+  function initIntro() {
+    var ov = document.getElementById('intro-overlay');
+    var skip = document.getElementById('intro-skip');
+    if (!ov) return;
+    var settings = {};
+    try { settings = JSON.parse(localStorage.getItem('wb:settings') || '{}') || {}; } catch (e) {}
+    var closed = false, timers = [], rafId = 0;
+    function later(fn, ms) { var id = setTimeout(fn, ms); timers.push(id); return id; }
+    function onKey(e) {
+      if (closed || !canSkip()) return;
+      if (e.key === 'Escape' || e.code === 'Space' || e.key === ' ') {
+        e.preventDefault(); e.stopPropagation(); close();
+      }
+    }
+    function close() {
+      if (closed) return;
+      closed = true;
+      document.removeEventListener('keydown', onKey, true);
+      for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]);
+      timers = [];
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+      ov.classList.remove('glitch', 'closing', 'p26-mini-loading');
+      if (skip) skip.classList.remove('p26-skip-visible');
+      ov.classList.add('done');
+      setTimeout(function () { ov.classList.add('hidden'); }, 320);
+    }
+    var animDone = false;
+    function canSkip() { return !closed && !animDone && !!(window.WB_BOOT && window.WB_BOOT.coreDone); }
+    function syncSkip() {
+      if (!skip) return;
+      var vis = canSkip();
+      skip.classList.toggle('p26-skip-visible', vis);
+      skip.setAttribute('aria-hidden', vis ? 'false' : 'true');
+    }
+    window.WB_BOOT = window.WB_BOOT || {};
+    window.WB_BOOT.canSkip = canSkip;
+    window.WB_BOOT.onCoreReady = function () {
+      if (closed) return;
+      if (animDone) close(); else syncSkip();
+    };
+    window.WB_BOOT.onAnimationEnd = function () {
+      if (closed) return;
+      animDone = true;
+      window.WB_BOOT.animDone = true;
+      syncSkip();
+      if (window.WB_BOOT.coreDone) close();
+      else ov.classList.add('p26-mini-loading');
+    };
+    if (settings.animEnabled === false) {
+      animDone = true;
+      window.WB_BOOT.animDone = true;
+      close();
+      return;
+    }
+
+    /* ---------- P8.1 深空星野：离屏 Canvas 预渲染，动画仅做 CSS 漂移/闪烁 ---------- */
+    var skyCanvas = document.getElementById('boot-sky');
+    var twinkleBox = document.getElementById('boot-twinkles');
+    var skyBuilt = false;
+
+    function cssVar(obj, name, fb) {
+      var v = obj.getPropertyValue(name);
+      v = v ? v.trim() : '';
+      return v || fb;
+    }
+    function numVar(obj, name, fb) {
+      var n = parseFloat(cssVar(obj, name, ''));
+      return isNaN(n) ? fb : n;
+    }
+    function rgbaOf(rgb, a) { return 'rgba(' + rgb + ',' + a + ')'; }
+
+    function buildSky() {
+      if (!skyCanvas || closed) return;
+      var cs = getComputedStyle(document.body);
+      var w = ov.clientWidth || window.innerWidth || 1280;
+      var h = ov.clientHeight || window.innerHeight || 800;
+      if (w < 10 || h < 10) { w = window.innerWidth; h = window.innerHeight; }
+      var narrow = window.innerWidth <= 768;
+      var dpr = Math.min(window.devicePixelRatio || 1, narrow ? 1.5 : 2);
+      var countBase = numVar(cs, '--boot-star-count', 900);
+      var count = Math.max(24, Math.round(countBase * (narrow ? 0.5 : 1)));
+      var milkyOp = numVar(cs, '--boot-milky-op', 1);
+      var starOp = numVar(cs, '--boot-star-op', 1);
+      var noiseOp = numVar(cs, '--boot-noise-op', 0.04);
+      var sky1 = cssVar(cs, '--boot-sky-1', '#03060d');
+      var sky2 = cssVar(cs, '--boot-sky-2', '#02040a');
+      var starRgb = cssVar(cs, '--boot-star-rgb', '228,236,250');
+      var star2Rgb = cssVar(cs, '--boot-star2-rgb', '150,190,246');
+      var warmRgb = cssVar(cs, '--boot-warm-rgb', '255,228,198');
+      var milkyRgb = cssVar(cs, '--boot-milky-rgb', '132,152,182');
+      var milkyWarm = cssVar(cs, '--boot-milky-warm', '214,204,190');
+      var dustRgb = cssVar(cs, '--boot-dust-rgb', '2,4,10');
+
+      skyCanvas.width = Math.max(1, Math.round(w * dpr));
+      skyCanvas.height = Math.max(1, Math.round(h * dpr));
+      var ctx = skyCanvas.getContext('2d');
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      /* 1) 底色：深空暗部对角渐变 + 极弱天光 */
+      var bg = ctx.createLinearGradient(0, 0, w, h);
+      bg.addColorStop(0, sky1);
+      bg.addColorStop(1, sky2);
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+      var skyHalo = ctx.createRadialGradient(w * 0.5, h * 0.42, 0, w * 0.5, h * 0.42, Math.max(w, h) * 0.62);
+      skyHalo.addColorStop(0, rgbaOf(milkyRgb, 0.10 * milkyOp));
+      skyHalo.addColorStop(0.55, rgbaOf(milkyRgb, 0.035 * milkyOp));
+      skyHalo.addColorStop(1, rgbaOf(milkyRgb, 0));
+      ctx.fillStyle = skyHalo;
+      ctx.fillRect(0, 0, w, h);
+
+      /* 2) 银河尘埃带：斜向多层低透明云团 + 暗尘裂缝 */
+      var ang = -(0.17 + Math.random() * 0.13);
+      var cx = w * 0.5, cy = h * 0.54;
+      var bandLen = Math.max(w, h) * 0.98;
+      var bandHalf = h * 0.15;
+      function bandPoint(t, o) {
+        var bx = (t - 0.5) * bandLen;
+        var by = o * bandHalf;
+        return [cx + bx * Math.cos(ang) - by * Math.sin(ang), cy + bx * Math.sin(ang) + by * Math.cos(ang)];
+      }
+      function cloud(x, y, rx, ry, rgb, a) {
+        if (rx <= 0 || ry <= 0) return;
+        var g = ctx.createRadialGradient(x, y, 0, x, y, rx);
+        g.addColorStop(0, rgbaOf(rgb, a));
+        g.addColorStop(0.5, rgbaOf(rgb, a * 0.5));
+        g.addColorStop(1, rgbaOf(rgb, 0));
+        ctx.save();
+        ctx.translate(x, y); ctx.scale(1, ry / rx); ctx.translate(-x, -y);
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(x, y, rx, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(ang);
+      var blurOk = false;
+      try { ctx.filter = 'blur(9px)'; blurOk = ctx.filter === 'blur(9px)'; } catch (e) {}
+      cloud(0, 0, bandLen * 0.52, h * 0.14, milkyRgb, 0.10 * milkyOp);
+      cloud(0, 0, bandLen * 0.36, h * 0.085, milkyWarm, 0.055 * milkyOp);
+      var clusters = narrow ? 7 : 11;
+      for (var ci = 0; ci < clusters; ci++) {
+        var ct = 0.12 + Math.random() * 0.76;
+        var cxp = (ct - 0.5) * bandLen * 0.94;
+        var cyp = (Math.random() - 0.5) * h * 0.11;
+        var crx = (0.08 + Math.random() * 0.16) * bandLen;
+        var cry = (0.035 + Math.random() * 0.075) * h;
+        var warm = Math.random() < 0.4;
+        cloud(cxp, cyp, crx, cry, warm ? milkyWarm : milkyRgb, (warm ? 0.05 : 0.07) * milkyOp);
+      }
+      for (var di = 0; di < (narrow ? 4 : 6); di++) {
+        var dt = 0.2 + Math.random() * 0.6;
+        var dx = (dt - 0.5) * bandLen * 0.9;
+        var dy = (Math.random() - 0.5) * h * 0.055;
+        var drx = (0.07 + Math.random() * 0.15) * bandLen;
+        var dry = (0.012 + Math.random() * 0.03) * h;
+        cloud(dx, dy, drx, dry, dustRgb, 0.16 * milkyOp);
+      }
+      if (blurOk) ctx.filter = 'none';
+      ctx.restore();
+
+      /* 3) 星点：全屏随机 + 银河带内加密，避免规则网格 */
+      function drawStar(x, y, r, rgb, a) {
+        if (a <= 0.01) return;
+        ctx.fillStyle = rgbaOf(rgb, Math.min(1, a));
+        if (r < 0.8) {
+          ctx.fillRect(x - r, y - r, r * 2, r * 2);
+        } else {
+          ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      var dustCount = Math.round(count * 0.5);
+      for (var si = 0; si < dustCount; si++) {
+        var st = Math.random();
+        var so = (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+        var bp = bandPoint(st, so);
+        var sr = 0.35 + Math.pow(Math.random(), 2.4) * 0.95;
+        var sa = (0.16 + Math.random() * 0.55) * starOp;
+        drawStar(bp[0], bp[1], sr, Math.random() < 0.82 ? starRgb : (Math.random() < 0.7 ? star2Rgb : warmRgb), sa);
+      }
+      var fieldCount = Math.max(16, count - dustCount);
+      for (var fi = 0; fi < fieldCount; fi++) {
+        var fx = Math.random() * w;
+        var fy = Math.random() * h;
+        var fr = 0.4 + Math.pow(Math.random(), 2.2) * 1.4;
+        var fa = (0.22 + Math.pow(Math.random(), 1.7) * 0.72) * starOp;
+        var pick = Math.random();
+        var frgb = pick < 0.72 ? starRgb : (pick < 0.95 ? star2Rgb : warmRgb);
+        drawStar(fx, fy, fr, frgb, fa);
+      }
+
+      /* 4) 亮星（3-5 颗）：静态星核 + CSS 十字星芒闪烁 */
+      if (twinkleBox) {
+        twinkleBox.innerHTML = '';
+        var twCount = countBase >= 700 ? (narrow ? 3 : 4) : (countBase >= 150 ? 2 : 1);
+        for (var ti = 0; ti < twCount; ti++) {
+          var tx = 0.1, ty = 0.1, tries = 0;
+          do {
+            tx = 0.08 + Math.random() * 0.84;
+            ty = 0.08 + Math.random() * 0.84;
+            tries++;
+          } while (tries < 24 && tx > 0.3 && tx < 0.7 && ty > 0.3 && ty < 0.72);
+          var coreR = countBase >= 700 ? 1.9 : 1.2;
+          drawStar(tx * w, ty * h, coreR, countBase >= 700 ? '255,255,255' : starRgb, 0.92 * starOp);
+          drawStar(tx * w, ty * h, coreR * 2.6, starRgb, 0.16 * starOp);
+          var el = document.createElement('span');
+          el.className = 'boot-twinkle';
+          el.style.left = (tx * 100).toFixed(2) + '%';
+          el.style.top = (ty * 100).toFixed(2) + '%';
+          el.style.setProperty('--tw-size', (countBase >= 700 ? 17 + Math.random() * 14 : 9 + Math.random() * 6).toFixed(0) + 'px');
+          el.style.setProperty('--tw-len', (countBase >= 700 ? 18 + Math.random() * 16 : 7 + Math.random() * 6).toFixed(0) + 'px');
+          el.style.setProperty('--tw-dur', (5 + Math.random() * 5).toFixed(1) + 's');
+          el.style.setProperty('--tw-delay', (-Math.random() * 6).toFixed(1) + 's');
+          el.appendChild(document.createElement('i'));
+          twinkleBox.appendChild(el);
+        }
+      }
+
+      /* 5) 胶片细噪（低透明噪点 pattern；移动端省略） */
+      if (noiseOp > 0.001 && !narrow) {
+        var nc = document.createElement('canvas');
+        nc.width = 96; nc.height = 96;
+        var nctx = nc.getContext('2d');
+        if (nctx) {
+          var img = nctx.createImageData(96, 96);
+          for (var ni = 0; ni < img.data.length; ni += 4) {
+            var bright = Math.random() < 0.5 ? 226 : 12;
+            img.data[ni] = bright; img.data[ni + 1] = bright; img.data[ni + 2] = bright;
+            img.data[ni + 3] = Math.round(Math.random() * 64);
+          }
+          nctx.putImageData(img, 0, 0);
+          var pat = ctx.createPattern(nc, 'repeat');
+          if (pat) {
+            ctx.save();
+            ctx.globalAlpha = Math.min(0.5, noiseOp * 3.2);
+            ctx.fillStyle = pat;
+            ctx.fillRect(0, 0, w, h);
+            ctx.restore();
+          }
+        }
+      }
+      skyBuilt = true;
+    }
+
+    window.WB_P8 = {
+      refresh: function () { if (!closed) buildSky(); },
+      canSkip: canSkip,
+      syncSkip: syncSkip
+    };
+    function deferIdle(fn) {
+      if (window.requestIdleCallback) window.requestIdleCallback(fn, { timeout: 300 });
+      else setTimeout(fn, 0);
+    }
+    deferIdle(function () { if (!closed && !skyBuilt) buildSky(); });
+
+    ov.dataset.phase = 'p0';
+    var t0 = Date.now(), lastPct = -1;
+    function tick() {
+      if (closed) return;
+      var t = Date.now() - t0;
+      var chk = document.getElementById('boot-check');
+      if (chk && t < 2000) {
+        var pct = Math.min(100, Math.round(t / 1880 * 100));
+        if (pct !== lastPct) { chk.textContent = pct + '%'; lastPct = pct; }
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+    rafId = requestAnimationFrame(tick);
+    later(function () {
+      var chk = document.getElementById('boot-check'); if (chk) chk.textContent = '100%';
+      ov.dataset.phase = 'p2';
+    }, 2000);
+    later(function () { ov.classList.add('glitch'); }, 3500);
+    later(function () { ov.classList.remove('glitch'); }, 3580);
+    later(function () {
+      ov.dataset.phase = 'p3';
+    }, 5000);
+    later(function () { ov.dataset.phase = 'p4'; }, 8000);
+    later(function () { ov.dataset.phase = 'p5'; }, 11000);
+    later(function () { ov.classList.add('closing'); }, 11700);
+    function onAnimEnd() {
+      if (closed) return;
+      animDone = true;
+      if (window.WB_BOOT) window.WB_BOOT.animDone = true;
+      syncSkip();
+      if (window.WB_BOOT && typeof window.WB_BOOT.onAnimationEnd === 'function') window.WB_BOOT.onAnimationEnd();
+    }
+    later(onAnimEnd, 12000);
+
+    ov.addEventListener('click', function () { if (canSkip()) close(); });
+    if (skip) skip.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (canSkip()) close();
+    });
+    document.addEventListener('keydown', onKey, true);
+    syncSkip();
+  }
+
+/* ---------- WB_BOOT：五板块等权加载编排（真实子步骤，失败降级不阻断） ---------- */
+var SEGS = [
+  ['data', '核心数据'], ['dict', '词典索引'], ['articles', '文章索引'],
+  ['review', '今日复习'], ['ui', '界面初始化']
+];
+var state = {};
+SEGS.forEach(function (s) { state[s[0]] = { label: s[1], status: '等待', frac: 0 }; });
+var started = false;
+var boot = window.WB_BOOT = window.WB_BOOT || {};
+boot.coreDone = false;
+boot.animDone = false;
+boot.segments = state;
+initIntro();
+
+function renderHUD() {
+  var total = 0, active = null;
+  SEGS.forEach(function (s) {
+    var st = state[s[0]];
+    total += st.frac;
+    if (!active && st.status === '加载中') active = st;
+    var row = document.getElementById('p26-row-' + s[0]);
+    if (row) {
+      row.setAttribute('data-status', st.status);
+      var bar = row.querySelector('.p26-bar i');
+      var lab = row.querySelector('.p26-st');
+      if (bar) bar.style.width = Math.round(st.frac * 100) + '%';
+      if (lab) lab.textContent = st.status;
+    }
+  });
+  var pct = Math.min(100, Math.round(total / SEGS.length * 100));
+  var el = document.getElementById('boot-load'); if (el) el.textContent = pct + '/100';
+  var fill = document.getElementById('p26-fill'); if (fill) fill.style.width = pct + '%';
+  var p = document.getElementById('p26-pct'); if (p) p.textContent = pct + '%';
+  var cur = document.getElementById('p26-current');
+  if (cur) cur.textContent = boot.coreDone ? '核心就绪' : (active ? ('当前：' + active.label + ' · ' + active.status) : '准备中');
+  var mini = document.getElementById('p26-mini-text');
+  if (mini) mini.textContent = boot.coreDone ? '正在进入…' : ('加载中 · ' + (active ? active.label + ' / ' + active.status : '准备中') + ' ' + pct + '%');
+}
+function setSeg(id, status, frac) {
+  var st = state[id]; if (!st) return;
+  st.status = status;
+  var v = typeof frac === 'number' ? Math.max(0, Math.min(1, frac)) : st.frac;
+  st.frac = Math.max(st.frac, v);
+  if (status === '完成' || status === '已降级') st.frac = 1;
+  if (boot.trace) boot.trace.push(Math.round(performance.now()) + ' ' + id + ':' + status + '/' + Math.round(st.frac * 100));
+  renderHUD();
+}
+function failSeg(id, err) {
+  try { console.warn('[P26] ' + id + ' 降级：' + (err && err.message ? err.message : err)); } catch (e) {}
+  setSeg(id, '已降级', 1);
+}
+function idle(fn) {
+  return new Promise(function (resolve) {
+    function run() {
+      try { resolve(fn()); }
+      catch (e) { resolve(); }
+    }
+    if (window.requestIdleCallback) window.requestIdleCallback(run, { timeout: 120 });
+    else setTimeout(run, 0);
+  });
+}
+function loadAsset(src) {
+  return new Promise(function (resolve) {
+    var s = document.createElement('script');
+    var done = false;
+    function fin(ok) { if (done) return; done = true; s.onload = s.onerror = null; resolve(ok); }
+    s.async = false;
+    s.src = src;
+    s.onload = function () { fin(true); };
+    s.onerror = function () { fin(false); };
+    (document.head || document.documentElement).appendChild(s);
+  });
+}
+function runInline(block) {
+  var s = document.createElement('script');
+  s.textContent = block.textContent;
+  (document.head || document.documentElement).appendChild(s);
+  if (s.parentNode) s.parentNode.removeChild(s);
+}
+function runSteps(tasks, segId) {
+  setSeg(segId, '加载中', 0);
+  var i = 0;
+  function next() {
+    if (i >= tasks.length) { setSeg(segId, '完成', 1); return Promise.resolve(); }
+    var p;
+    try { p = Promise.resolve(tasks[i]()); }
+    catch (e) { failSeg(segId, e); return Promise.resolve(); }
+    return p.then(function () {
+      i++;
+      setSeg(segId, '加载中', i / tasks.length);
+      return idle(next);
+    }, function (e) { failSeg(segId, e); });
+  }
+  return next();
+}
+function todayStr() {
+  var d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function scheduleIdleAssets(list) {
+  if (!list.length) return;
+  var i = 0;
+  function step() {
+    if (i >= list.length) {
+      try { if (window.WB_LIBRARY && WB_LIBRARY.refreshBuiltin) WB_LIBRARY.refreshBuiltin(); } catch (e) {}
+      return;
+    }
+    var src = list[i++].getAttribute('data-src');
+    loadAsset(src).then(function () { idle(step); });
+  }
+  idle(step);
+}
+function startCore() {
+  if (started) return;
+  started = true;
+  boot.startCount = (boot.startCount || 0) + 1;
+  var assets = Array.prototype.slice.call(document.querySelectorAll('script[type="text/x-wb-asset"]'));
+  var inlineBlocks = Array.prototype.slice.call(document.querySelectorAll('script[type="text/x-wb-boot"]'));
+  var dictAssets = assets.filter(function (n) {
+    return n.getAttribute('data-core') === '1' && /^dict(\/|\.js$)/.test(n.getAttribute('data-src') || '');
+  });
+  var artAssets = assets.filter(function (n) {
+    return n.getAttribute('data-core') === '1' && (n.getAttribute('data-src') || '').indexOf('articles/') === 0;
+  });
+  var idleAssets = assets.filter(function (n) { return n.getAttribute('data-core') !== '1'; });
+
+  var chain = Promise.resolve();
+  /* 1/5 核心数据：真实读取五个 wb:* 键，逐个推进 */
+  chain = chain.then(function () {
+    var keys = ['wb:settings', 'wb:meta', 'wb:words', 'wb:library', 'wb:reviewLog'];
+    var cache = {};
+    return runSteps(keys.map(function (k) {
+      return function () {
+        try { var raw = localStorage.getItem(k); cache[k] = raw ? JSON.parse(raw) : null; }
+        catch (e) { cache[k] = null; }
+      };
+    }), 'data').then(function () { boot.coreData = cache; });
+  });
+  /* 2/5 词典索引：dict.js + manifest.js */
+  chain = chain.then(function () {
+    return runSteps(dictAssets.map(function (n) {
+      return function () { return loadAsset(n.getAttribute('data-src')); };
+    }), 'dict').then(function () {
+      if (!window.WB_ECDICT || !window.WB_ECDICT_MANIFEST) setSeg('dict', '已降级', 1);
+    });
+  });
+  /* 3/5 文章索引：pack.js（pack_gk / pack_sim 延后到核心就绪后的空闲时段） */
+  chain = chain.then(function () {
+    return runSteps(artAssets.map(function (n) {
+      return function () { return loadAsset(n.getAttribute('data-src')); };
+    }), 'articles').then(function () {
+      if (!Array.isArray(window.WB_BUILTIN_ARTICLES)) setSeg('articles', '已降级', 1);
+    });
+  });
+  /* 4/5 今日复习：分批执行前半内联业务脚本，并计算今日待复习 */
+  chain = chain.then(function () {
+    var split = Math.ceil(inlineBlocks.length * 0.55);
+    var tasks = [];
+    for (var i = 0; i < split; i++) {
+      (function (blk) { tasks.push(function () { runInline(blk); }); })(inlineBlocks[i]);
+    }
+    tasks.push(function () {
+      try {
+        var words = window.WB_P1 && WB_P1.getWords ? WB_P1.getWords() : {};
+        boot.todayDue = window.WB_P4 ? WB_P4.getTodayList(words, todayStr()).total : 0;
+      } catch (e) { boot.todayDue = 0; }
+    });
+    return runSteps(tasks, 'review');
+  });
+  /* 5/5 界面初始化：执行余下模块并刷新状态 */
+  chain = chain.then(function () {
+    var split = Math.ceil(inlineBlocks.length * 0.55);
+    var tasks = [];
+    for (var i = split; i < inlineBlocks.length; i++) {
+      (function (blk) { tasks.push(function () { runInline(blk); }); })(inlineBlocks[i]);
+    }
+    tasks.push(function () { if (window.WB_P9 && WB_P9.refreshStatus) WB_P9.refreshStatus(); });
+    tasks.push(function () { if (window.WB_LIBRARY && WB_LIBRARY.render) WB_LIBRARY.render(); });
+    return runSteps(tasks, 'ui');
+  });
+  chain = chain.then(function () {
+    boot.coreDone = true;
+    renderHUD();
+    idle(function () { scheduleIdleAssets(idleAssets); });
+    if (typeof boot.onCoreReady === 'function') boot.onCoreReady();
+  }, function (e) {
+    failSeg('ui', e);
+    boot.coreDone = true;
+    if (typeof boot.onCoreReady === 'function') boot.onCoreReady();
+  });
+}
+renderHUD();
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startCore);
+else startCore();
+})();
+</script>
 <div id="toast"></div>
 <div id="lib-modal" class="lib-modal" hidden>
   <div class="lib-modal-box">
@@ -2102,12 +2680,12 @@
   }
 </style>
 
-<script src="dict.js"></script>
-<script src="dict/manifest.js"></script>
-<script src="articles/pack.js"></script>
-<script src="articles/pack_gk.js"></script>
-<script src="articles/pack_sim.js"></script>
-<script>
+<script type="text/x-wb-asset" data-src="dict.js" data-core="1"></script>
+<script type="text/x-wb-asset" data-src="dict/manifest.js" data-core="1"></script>
+<script type="text/x-wb-asset" data-src="articles/pack.js" data-core="1"></script>
+<script type="text/x-wb-asset" data-src="articles/pack_gk.js" data-core="0"></script>
+<script type="text/x-wb-asset" data-src="articles/pack_sim.js" data-core="0"></script>
+<script type="text/x-wb-boot">
 /* ==================== P11：内置词典查询（window.WB_DICT） ==================== */
 /* 查词顺序：wb:words 已存释义 → dict/ 分片 → lemma 原型反查 → 简单词形规则 → dict.js 兜底 → 待补充 */
 (function () {
@@ -2435,7 +3013,7 @@
   };
 })();
 </script>
-<script>
+<script type="text/x-wb-boot">
 /* ==================== P13：统一「显示释义」核对组件（不改任何存储键与数据结构） ==================== */
 (function () {
   'use strict';
@@ -2532,7 +3110,7 @@
   window.WB_REVEAL = { create: create };
 })();
 </script>
-<script>
+<script type="text/x-wb-boot">
 /* ==================== P11：系统语音朗读（window.WB_SPEAK） ==================== */
 (function () {
   'use strict';
@@ -2609,7 +3187,7 @@
 })();
 </script>
 
-<script>
+<script type="text/x-wb-boot">
 (function () {
   'use strict';
 
@@ -2639,8 +3217,25 @@
       return fallback;
     }
   }
+  var quotaToastAt = 0;
   function writeJSON(key, val) {
-    localStorage.setItem(key, JSON.stringify(val));
+    try { localStorage.setItem(key, JSON.stringify(val)); return true; }
+    catch (e) {
+      var now = Date.now();
+      if (now - quotaToastAt > 3000) {
+        quotaToastAt = now;
+        toast('本地存储空间不足：请先导出 JSON 备份，或清理部分文章/音频后重试');
+      }
+      return false;
+    }
+  }
+  function sanitizeWords(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+    var out = {};
+    Object.keys(raw).forEach(function (id) {
+      if (raw[id] && typeof raw[id] === 'object' && !Array.isArray(raw[id])) out[id] = raw[id];
+    });
+    return out;
   }
   function normalize(w) {
     return String(w).trim().toLowerCase();
@@ -2671,8 +3266,7 @@
 
     passages = readJSON(K_PASSAGES, []);
     if (!Array.isArray(passages)) passages = [];
-    words = readJSON(K_WORDS, {});
-    if (!words || typeof words !== 'object' || Array.isArray(words)) words = {};
+    words = sanitizeWords(readJSON(K_WORDS, {}));
 
     writeJSON(K_META, meta);
     writeJSON(K_PASSAGES, passages);
@@ -3340,13 +3934,23 @@
         if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('格式错误');
         var keys = Object.keys(data).filter(function (k) { return k.indexOf(PFX) === 0; });
         if (!keys.length) throw new Error('没有可导入的本机数据');
-        var oldKeys = [];
+        var oldKeys = [], oldValues = {};
         for (var i = 0; i < localStorage.length; i++) {
           var k = localStorage.key(i);
-          if (k && k.indexOf(PFX) === 0) oldKeys.push(k);
+          if (k && k.indexOf(PFX) === 0) { oldKeys.push(k); oldValues[k] = localStorage.getItem(k); }
         }
-        oldKeys.forEach(function (k) { localStorage.removeItem(k); });
-        keys.forEach(function (k) { writeJSON(k, stripApiKey(data[k])); });
+        // 先序列化全部待导入值；写入失败时回滚到导入前快照，避免先删后写导致数据丢失
+        var prepared = {};
+        keys.forEach(function (k) { prepared[k] = JSON.stringify(stripApiKey(data[k])); });
+        var written = [];
+        try {
+          oldKeys.forEach(function (k) { localStorage.removeItem(k); });
+          keys.forEach(function (k) { localStorage.setItem(k, prepared[k]); written.push(k); });
+        } catch (e) {
+          written.forEach(function (k) { try { localStorage.removeItem(k); } catch (_) {} });
+          oldKeys.forEach(function (k) { try { if (oldValues[k] != null) localStorage.setItem(k, oldValues[k]); } catch (_) {} });
+          throw e;
+        }
         initState();
         selectedWord = null;
         renderArticle();
@@ -3489,8 +4093,7 @@
     renderVocab: renderVocab,
     addWord: addWord,
     reloadWords: function () {
-      words = readJSON(K_WORDS, {});
-      if (!words || typeof words !== 'object' || Array.isArray(words)) words = {};
+      words = sanitizeWords(readJSON(K_WORDS, {}));
       renderVocab();
       renderSidebar();
     },
@@ -3507,7 +4110,7 @@
 })();
 </script>
 
-<script>
+<script type="text/x-wb-boot">
 /* ==================== P18：四类状态与排期统一入口（window.WB_FLOW） ==================== */
 (function () {
   'use strict';
@@ -3770,8 +4373,8 @@
     var hit = false;
     for (var i = 0; i < cands.length && !hit; i++) {
       var needle = esc(cands[i]);
-      var re = new RegExp(needle);
-      if (re.test(out)) { out = out.replace(re, '<mark class="p18-zh-hl">' + needle + '</mark>'); hit = true; }
+      var re = new RegExp(escapeRe(needle));
+      if (re.test(out)) { out = out.replace(re, function () { return '<mark class="p18-zh-hl">' + needle + '</mark>'; }); hit = true; }
     }
     return out;
   }
@@ -3818,7 +4421,7 @@
 })();
 </script>
 
-<script>
+<script type="text/x-wb-boot">
 /* ==================== P2：背词引擎（P18 过关/不过关 + 分组语境复习） ==================== */
 (function () {
   'use strict';
@@ -4563,7 +5166,7 @@
   initP2();
 })();
 </script>
-<script>
+<script type="text/x-wb-boot">
 /* ---------- P4：抗遗忘流程（P18 预览 → 来源句回忆 → 结尾重测 → 退出续接） ---------- */
 (function () {
   'use strict';
@@ -4711,8 +5314,9 @@
     var ids = [];
     var session = getSession();
     Object.keys(words).forEach(function (id) {
-      var w = words[id], s = w.sched;
-      if (!w || !s) return;
+      var w = words[id];
+      if (!w || typeof w !== 'object' || !w.sched) return;
+      var s = w.sched;
       var st = F.statusOf(w);
       if (st !== 'reinforce' && st !== 'mastered') return;
       if (F.isDate(s.dueDate) && s.dueDate <= today) ids.push(id);
@@ -5129,7 +5733,7 @@
   refresh();
 })();
 </script>
-<script>
+<script type="text/x-wb-boot">
 /* ---------- P5：M7 导出复习包 / 打印 / 离线 HTML + 学习统计 ---------- */
 (function () {
   'use strict';
@@ -5420,7 +6024,7 @@
   initP5();
 })();
 </script>
-<script>
+<script type="text/x-wb-boot">
 /* ==================== P6：功能收尾（本地词库 / 翻译配置 / 进入动画） ==================== */
 /* 内置词典：dict.js（window.WB_ECDICT，ECDICT MIT 词库，含音标与词形变化），本地离线，不联网不编造 */
 (function () {
@@ -5436,7 +6040,23 @@
     try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fb; }
     catch (e) { return fb; }
   }
-  function writeJSON(key, v) { localStorage.setItem(key, JSON.stringify(v)); }
+  var p6QuotaAt = 0;
+  function toastP6(msg) {
+    var t = document.getElementById('toast'); if (!t) return;
+    t.textContent = msg; t.style.display = 'block';
+    clearTimeout(toastP6._t); toastP6._t = setTimeout(function () { t.style.display = 'none'; }, 2600);
+  }
+  function writeJSON(key, v) {
+    try { localStorage.setItem(key, JSON.stringify(v)); return true; }
+    catch (e) {
+      var now = Date.now();
+      if (now - p6QuotaAt > 3000) {
+        p6QuotaAt = now;
+        toastP6('本地存储空间不足：翻译缓存未保存，不影响当前阅读与背词');
+      }
+      return false;
+    }
+  }
   function normalize(w) { return String(w).trim().toLowerCase(); }
   function getSettings() {
     var s = readJSON(K_SETTINGS, {});
@@ -5658,20 +6278,19 @@
     opts = opts || {};
     var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var timer = null;
-    if (ctrl) {
-      opts.signal = ctrl.signal;
-      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, ms || TRANS_TIMEOUT);
-    }
-    return fetch(url, opts).then(function (r) {
+    var timeout = new Promise(function (_, rej) {
+      timer = setTimeout(function () {
+        if (ctrl) { try { ctrl.abort(); } catch (e) {} }
+        rej(new Error('timeout'));
+      }, ms || TRANS_TIMEOUT);
+    });
+    if (ctrl) opts.signal = ctrl.signal;
+    var job = fetch(url, opts).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r;
-    }).then(function (r) {
-      if (timer) clearTimeout(timer);
-      return r;
-    }, function (e) {
-      if (timer) clearTimeout(timer);
-      throw e;
     });
+    return Promise.race([job, timeout]).then(function (r) { clearTimeout(timer); return r; },
+      function (e) { clearTimeout(timer); throw e; });
   }
   function splitChunks(text) {
     text = String(text || '').replace(/\s+/g, ' ').trim();
@@ -5988,268 +6607,7 @@
     if (imp) imp.addEventListener('change', function () { setTimeout(fillTransForm, 400); });
   }
 
-  /* ---------- 进入动画（1.55s + 0.35s 淡出，可跳过，不阻断主界面） ---------- */
-  /* ---------- P8：CIJU-CORE BOOT · 15s 工业终端开机动画（不写业务状态，可随时跳过） ---------- */
-  function initIntro() {
-    var ov = document.getElementById('intro-overlay');
-    var skip = document.getElementById('intro-skip');
-    if (!ov) return;
-    var settings = {};
-    try { settings = JSON.parse(localStorage.getItem('wb:settings') || '{}') || {}; } catch (e) {}
-    var closed = false, timers = [], rafId = 0;
-    function later(fn, ms) { var id = setTimeout(fn, ms); timers.push(id); return id; }
-    function onKey(e) {
-      if (closed) return;
-      if (e.key === 'Escape' || e.code === 'Space' || e.key === ' ') {
-        e.preventDefault(); e.stopPropagation(); close();
-      }
-    }
-    function close() {
-      if (closed) return;
-      closed = true;
-      document.removeEventListener('keydown', onKey, true);
-      for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]);
-      timers = [];
-      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
-      ov.classList.remove('glitch', 'closing');
-      ov.classList.add('done');
-      setTimeout(function () { ov.classList.add('hidden'); }, 320);
-    }
-    if (settings.animEnabled === false) { close(); return; }
-
-    /* ---------- P8.1 深空星野：离屏 Canvas 预渲染，动画仅做 CSS 漂移/闪烁 ---------- */
-    var skyCanvas = document.getElementById('boot-sky');
-    var twinkleBox = document.getElementById('boot-twinkles');
-    var skyBuilt = false;
-
-    function cssVar(obj, name, fb) {
-      var v = obj.getPropertyValue(name);
-      v = v ? v.trim() : '';
-      return v || fb;
-    }
-    function numVar(obj, name, fb) {
-      var n = parseFloat(cssVar(obj, name, ''));
-      return isNaN(n) ? fb : n;
-    }
-    function rgbaOf(rgb, a) { return 'rgba(' + rgb + ',' + a + ')'; }
-
-    function buildSky() {
-      if (!skyCanvas || closed) return;
-      var cs = getComputedStyle(document.body);
-      var w = ov.clientWidth || window.innerWidth || 1280;
-      var h = ov.clientHeight || window.innerHeight || 800;
-      if (w < 10 || h < 10) { w = window.innerWidth; h = window.innerHeight; }
-      var narrow = window.innerWidth <= 768;
-      var dpr = Math.min(window.devicePixelRatio || 1, narrow ? 1.5 : 2);
-      var countBase = numVar(cs, '--boot-star-count', 900);
-      var count = Math.max(24, Math.round(countBase * (narrow ? 0.5 : 1)));
-      var milkyOp = numVar(cs, '--boot-milky-op', 1);
-      var starOp = numVar(cs, '--boot-star-op', 1);
-      var noiseOp = numVar(cs, '--boot-noise-op', 0.04);
-      var sky1 = cssVar(cs, '--boot-sky-1', '#03060d');
-      var sky2 = cssVar(cs, '--boot-sky-2', '#02040a');
-      var starRgb = cssVar(cs, '--boot-star-rgb', '228,236,250');
-      var star2Rgb = cssVar(cs, '--boot-star2-rgb', '150,190,246');
-      var warmRgb = cssVar(cs, '--boot-warm-rgb', '255,228,198');
-      var milkyRgb = cssVar(cs, '--boot-milky-rgb', '132,152,182');
-      var milkyWarm = cssVar(cs, '--boot-milky-warm', '214,204,190');
-      var dustRgb = cssVar(cs, '--boot-dust-rgb', '2,4,10');
-
-      skyCanvas.width = Math.max(1, Math.round(w * dpr));
-      skyCanvas.height = Math.max(1, Math.round(h * dpr));
-      var ctx = skyCanvas.getContext('2d');
-      if (!ctx) return;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-
-      /* 1) 底色：深空暗部对角渐变 + 极弱天光 */
-      var bg = ctx.createLinearGradient(0, 0, w, h);
-      bg.addColorStop(0, sky1);
-      bg.addColorStop(1, sky2);
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, w, h);
-      var skyHalo = ctx.createRadialGradient(w * 0.5, h * 0.42, 0, w * 0.5, h * 0.42, Math.max(w, h) * 0.62);
-      skyHalo.addColorStop(0, rgbaOf(milkyRgb, 0.10 * milkyOp));
-      skyHalo.addColorStop(0.55, rgbaOf(milkyRgb, 0.035 * milkyOp));
-      skyHalo.addColorStop(1, rgbaOf(milkyRgb, 0));
-      ctx.fillStyle = skyHalo;
-      ctx.fillRect(0, 0, w, h);
-
-      /* 2) 银河尘埃带：斜向多层低透明云团 + 暗尘裂缝 */
-      var ang = -(0.17 + Math.random() * 0.13);
-      var cx = w * 0.5, cy = h * 0.54;
-      var bandLen = Math.max(w, h) * 0.98;
-      var bandHalf = h * 0.15;
-      function bandPoint(t, o) {
-        var bx = (t - 0.5) * bandLen;
-        var by = o * bandHalf;
-        return [cx + bx * Math.cos(ang) - by * Math.sin(ang), cy + bx * Math.sin(ang) + by * Math.cos(ang)];
-      }
-      function cloud(x, y, rx, ry, rgb, a) {
-        if (rx <= 0 || ry <= 0) return;
-        var g = ctx.createRadialGradient(x, y, 0, x, y, rx);
-        g.addColorStop(0, rgbaOf(rgb, a));
-        g.addColorStop(0.5, rgbaOf(rgb, a * 0.5));
-        g.addColorStop(1, rgbaOf(rgb, 0));
-        ctx.save();
-        ctx.translate(x, y); ctx.scale(1, ry / rx); ctx.translate(-x, -y);
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(x, y, rx, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-      }
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(ang);
-      var blurOk = false;
-      try { ctx.filter = 'blur(9px)'; blurOk = ctx.filter === 'blur(9px)'; } catch (e) {}
-      cloud(0, 0, bandLen * 0.52, h * 0.14, milkyRgb, 0.10 * milkyOp);
-      cloud(0, 0, bandLen * 0.36, h * 0.085, milkyWarm, 0.055 * milkyOp);
-      var clusters = narrow ? 7 : 11;
-      for (var ci = 0; ci < clusters; ci++) {
-        var ct = 0.12 + Math.random() * 0.76;
-        var cxp = (ct - 0.5) * bandLen * 0.94;
-        var cyp = (Math.random() - 0.5) * h * 0.11;
-        var crx = (0.08 + Math.random() * 0.16) * bandLen;
-        var cry = (0.035 + Math.random() * 0.075) * h;
-        var warm = Math.random() < 0.4;
-        cloud(cxp, cyp, crx, cry, warm ? milkyWarm : milkyRgb, (warm ? 0.05 : 0.07) * milkyOp);
-      }
-      for (var di = 0; di < (narrow ? 4 : 6); di++) {
-        var dt = 0.2 + Math.random() * 0.6;
-        var dx = (dt - 0.5) * bandLen * 0.9;
-        var dy = (Math.random() - 0.5) * h * 0.055;
-        var drx = (0.07 + Math.random() * 0.15) * bandLen;
-        var dry = (0.012 + Math.random() * 0.03) * h;
-        cloud(dx, dy, drx, dry, dustRgb, 0.16 * milkyOp);
-      }
-      if (blurOk) ctx.filter = 'none';
-      ctx.restore();
-
-      /* 3) 星点：全屏随机 + 银河带内加密，避免规则网格 */
-      function drawStar(x, y, r, rgb, a) {
-        if (a <= 0.01) return;
-        ctx.fillStyle = rgbaOf(rgb, Math.min(1, a));
-        if (r < 0.8) {
-          ctx.fillRect(x - r, y - r, r * 2, r * 2);
-        } else {
-          ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-        }
-      }
-      var dustCount = Math.round(count * 0.5);
-      for (var si = 0; si < dustCount; si++) {
-        var st = Math.random();
-        var so = (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
-        var bp = bandPoint(st, so);
-        var sr = 0.35 + Math.pow(Math.random(), 2.4) * 0.95;
-        var sa = (0.16 + Math.random() * 0.55) * starOp;
-        drawStar(bp[0], bp[1], sr, Math.random() < 0.82 ? starRgb : (Math.random() < 0.7 ? star2Rgb : warmRgb), sa);
-      }
-      var fieldCount = Math.max(16, count - dustCount);
-      for (var fi = 0; fi < fieldCount; fi++) {
-        var fx = Math.random() * w;
-        var fy = Math.random() * h;
-        var fr = 0.4 + Math.pow(Math.random(), 2.2) * 1.4;
-        var fa = (0.22 + Math.pow(Math.random(), 1.7) * 0.72) * starOp;
-        var pick = Math.random();
-        var frgb = pick < 0.72 ? starRgb : (pick < 0.95 ? star2Rgb : warmRgb);
-        drawStar(fx, fy, fr, frgb, fa);
-      }
-
-      /* 4) 亮星（3-5 颗）：静态星核 + CSS 十字星芒闪烁 */
-      if (twinkleBox) {
-        twinkleBox.innerHTML = '';
-        var twCount = countBase >= 700 ? (narrow ? 3 : 4) : (countBase >= 150 ? 2 : 1);
-        for (var ti = 0; ti < twCount; ti++) {
-          var tx = 0.1, ty = 0.1, tries = 0;
-          do {
-            tx = 0.08 + Math.random() * 0.84;
-            ty = 0.08 + Math.random() * 0.84;
-            tries++;
-          } while (tries < 24 && tx > 0.3 && tx < 0.7 && ty > 0.3 && ty < 0.72);
-          var coreR = countBase >= 700 ? 1.9 : 1.2;
-          drawStar(tx * w, ty * h, coreR, countBase >= 700 ? '255,255,255' : starRgb, 0.92 * starOp);
-          drawStar(tx * w, ty * h, coreR * 2.6, starRgb, 0.16 * starOp);
-          var el = document.createElement('span');
-          el.className = 'boot-twinkle';
-          el.style.left = (tx * 100).toFixed(2) + '%';
-          el.style.top = (ty * 100).toFixed(2) + '%';
-          el.style.setProperty('--tw-size', (countBase >= 700 ? 17 + Math.random() * 14 : 9 + Math.random() * 6).toFixed(0) + 'px');
-          el.style.setProperty('--tw-len', (countBase >= 700 ? 18 + Math.random() * 16 : 7 + Math.random() * 6).toFixed(0) + 'px');
-          el.style.setProperty('--tw-dur', (5 + Math.random() * 5).toFixed(1) + 's');
-          el.style.setProperty('--tw-delay', (-Math.random() * 6).toFixed(1) + 's');
-          el.appendChild(document.createElement('i'));
-          twinkleBox.appendChild(el);
-        }
-      }
-
-      /* 5) 胶片细噪（低透明噪点 pattern；移动端省略） */
-      if (noiseOp > 0.001 && !narrow) {
-        var nc = document.createElement('canvas');
-        nc.width = 96; nc.height = 96;
-        var nctx = nc.getContext('2d');
-        if (nctx) {
-          var img = nctx.createImageData(96, 96);
-          for (var ni = 0; ni < img.data.length; ni += 4) {
-            var bright = Math.random() < 0.5 ? 226 : 12;
-            img.data[ni] = bright; img.data[ni + 1] = bright; img.data[ni + 2] = bright;
-            img.data[ni + 3] = Math.round(Math.random() * 64);
-          }
-          nctx.putImageData(img, 0, 0);
-          var pat = ctx.createPattern(nc, 'repeat');
-          if (pat) {
-            ctx.save();
-            ctx.globalAlpha = Math.min(0.5, noiseOp * 3.2);
-            ctx.fillStyle = pat;
-            ctx.fillRect(0, 0, w, h);
-            ctx.restore();
-          }
-        }
-      }
-      skyBuilt = true;
-    }
-
-    window.WB_P8 = {
-      refresh: function () { if (!closed) buildSky(); }
-    };
-    setTimeout(function () { if (!closed && !skyBuilt) buildSky(); }, 0);
-
-    ov.dataset.phase = 'p0';
-    var t0 = Date.now(), lastPct = -1, lastLoad = -1;
-    function tick() {
-      if (closed) return;
-      var t = Date.now() - t0;
-      var chk = document.getElementById('boot-check');
-      if (chk && t < 2000) {
-        var pct = Math.min(100, Math.round(t / 1880 * 100));
-        if (pct !== lastPct) { chk.textContent = pct + '%'; lastPct = pct; }
-      }
-      var load = document.getElementById('boot-load');
-      if (load && t >= 2000 && t < 5000) {
-        var n = Math.min(87, 12 + Math.round((t - 2000) / 2880 * 75));
-        if (n !== lastLoad) { load.textContent = n + '/100'; lastLoad = n; }
-      }
-      rafId = requestAnimationFrame(tick);
-    }
-    rafId = requestAnimationFrame(tick);
-    later(function () {
-      var chk = document.getElementById('boot-check'); if (chk) chk.textContent = '100%';
-      ov.dataset.phase = 'p2';
-    }, 2000);
-    later(function () { ov.classList.add('glitch'); }, 3500);
-    later(function () { ov.classList.remove('glitch'); }, 3580);
-    later(function () {
-      var load = document.getElementById('boot-load'); if (load) load.textContent = '87/100';
-      ov.dataset.phase = 'p3';
-    }, 5000);
-    later(function () { ov.dataset.phase = 'p4'; }, 8000);
-    later(function () { ov.dataset.phase = 'p5'; }, 11000);
-    later(function () { ov.classList.add('closing'); }, 11700);
-    later(close, 12000);
-
-    ov.addEventListener('click', close);
-    if (skip) skip.addEventListener('click', function (e) { e.stopPropagation(); close(); });
-    document.addEventListener('keydown', onKey, true);
-  }
+  /* P26：开机动画已前移至首屏 WB_BOOT 立即启动，此处不再重复定义 */
 
   window.WB_P6 = {
     BUILTIN_DICT: BUILTIN_DICT,
@@ -6269,10 +6627,9 @@
   for (var ri = 0; ri < pendingRefs.length; ri++) {
     bindRef(pendingRefs[ri], pendingRefs[ri].dataset.refFor || '');
   }
-  initIntro();
 })();
 </script>
-<script>
+<script type="text/x-wb-boot">
 /* ==================== P7：移动端适配（仅响应式与触摸，不改 P1–P6 逻辑/数据结构） ==================== */
 (function () {
   function isNarrow() {
@@ -6446,7 +6803,7 @@
   }, true);
 })();
 </script>
-<script>
+<script type="text/x-wb-boot">
 /* ==================== P9：词觉中枢 · 主题 / 首页 / 设置 / 统计增强（不改 P1–P7 状态机） ==================== */
 (function () {
   'use strict';
@@ -6921,7 +7278,7 @@
 })();
 </script>
 
-<script>
+<script type="text/x-wb-boot">
 /* ==================== P10：三主题背景（Canvas 预渲染）+ 首页复习曲线 + 线性图标 ==================== */
 (function () {
   'use strict';
@@ -7751,7 +8108,7 @@
 })();
 </script>
 
-<script>
+<script type="text/x-wb-boot">
 /* ==================== P14：文章库 / 学习目录（window.WB_LIBRARY） ==================== */
 /* 只读内置文章包 window.WB_BUILTIN_ARTICLES，学习状态单独存 wb:library（schemaVersion:1） */
 (function () {
@@ -8281,7 +8638,7 @@
 })();
 </script>
 
-<script>
+<script type="text/x-wb-boot">
 /* ==================== P17：站内 AI 助手（window.WB_NAV / window.WB_ASSISTANT） ==================== */
 (function () {
   'use strict';
@@ -8688,7 +9045,7 @@
   };
 })();
 </script>
-<script>
+<script type="text/x-wb-boot">
 /* ==================== P19：调试模式 / 身份校准 / 08 内核校准工作台 / 沙箱隔离 ==================== */
 (function () {
   'use strict';
@@ -8714,6 +9071,10 @@
   function nativeToday() { return fmtDate(new NativeDate()); }
   function addDays(base, n) { var d = new Date(base + 'T00:00:00'); d.setDate(d.getDate() + n); return fmtDate(d); }
   function isWb(k) { return typeof k === 'string' && k.indexOf('wb:') === 0; }
+  // P24：损坏 JSON 不应让调试快照/模拟/功能按钮抛未捕获异常
+  function readAny(raw, fb) { try { return raw ? JSON.parse(raw) : fb; } catch (e) { return fb; } }
+  function readObj(raw) { try { var v = JSON.parse(raw || '{}'); return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {}; } catch (e) { return {}; } }
+  function readArr(raw) { try { var v = JSON.parse(raw || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
   function toast(msg) {
     var t = $('#dbg-toast'); if (!t) return;
     t.textContent = msg; t.style.display = 'block';
@@ -8777,8 +9138,8 @@
     return orig.key.call(this, i);
   };
   SP.clear = function () {
+    // P24：沙箱内 clear 只清空内存镜像，绝不删除真实 localStorage 的任何键
     if (S.sandbox && this === localStorage) {
-      visibleKeys().forEach(function (k) { if (!isWb(k)) orig.removeItem.call(localStorage, k); });
       S.box = {};
       return;
     }
@@ -9092,7 +9453,7 @@
         startAntiSim();
         return;
       } else if (feature === 'stats') {
-        var log = {}, words = JSON.parse(localStorage.getItem('wb:words') || '{}');
+        var log = {}, words = readObj(localStorage.getItem('wb:words'));
         Object.keys(words).forEach(function (id) { if (log[id]) return; });
         for (var i = 0; i < 14; i++) {
           var day = addDays(today, -i);
@@ -9110,7 +9471,7 @@
         if (window.WB_P1 && WB_P1.addWord) WB_P1.addWord('simulus', text, 4, 11);
         simOut('已向沙箱加入模拟生词 simulus（含来源句）');
       } else if (feature === 'ai') {
-        var hist = JSON.parse(localStorage.getItem('wb:assistant') || '[]');
+        var hist = readArr(localStorage.getItem('wb:assistant'));
         hist.push({ role: 'user', content: '模拟测试：如何开始一轮背词？', at: today });
         hist.push({ role: 'assistant', content: '模拟回复：进入「背词」页，选择词数或手动勾选 1–15 词，点「开始背词」即可按序列学习并完成随机检测。', at: today });
         localStorage.setItem('wb:assistant', JSON.stringify(hist.slice(-20)));
@@ -9250,8 +9611,7 @@
     }
     localStorage.setItem('wb:words', JSON.stringify(words));
     localStorage.setItem('wb:transCache', JSON.stringify(cache));
-    var u = JSON.parse(localStorage.getItem('wb:units') || '{}');
-    if (!u || typeof u !== 'object' || Array.isArray(u)) u = {};
+    var u = readObj(localStorage.getItem('wb:units'));
     u.antiSession = null;
     localStorage.setItem('wb:units', JSON.stringify(u));
     refreshViews();
@@ -9335,7 +9695,7 @@
   }
   function simSnapshot() {
     var data = {};
-    visibleKeys().filter(isWb).forEach(function (k) { data[k] = stripSecrets(JSON.parse(localStorage.getItem(k) || 'null')); });
+    visibleKeys().filter(isWb).forEach(function (k) { data[k] = stripSecrets(readAny(localStorage.getItem(k), null)); });
     return { schemaVersion: 1, exportedAt: todayStr(), sandbox: S.sandbox, data: data };
   }
   function stripSecrets(v) {
@@ -9463,14 +9823,14 @@
     $('#dbg-store-copy').addEventListener('click', function () {
       if (S.masked) { toast('含敏感字段，已打码，禁止写回或复制原文'); return; }
       var t = $('#dbg-json'); t.select();
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.value).then(function () { toast('已复制 JSON'); });
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.value).then(function () { toast('已复制 JSON'); }, function () { toast('已选中 JSON，请按 Ctrl+C'); });
       else toast('已选中 JSON，请按 Ctrl+C');
     });
     $('#dbg-store-export').addEventListener('click', function () { downloadJSON('wb-store-' + todayStr() + '.json', simSnapshot()); toast('已导出存储快照'); });
     $('#dbg-log-clear').addEventListener('click', function () { S.logs = []; renderLog(); });
     $('#dbg-log-copy').addEventListener('click', function () {
       var txt = S.logs.map(function (r) { return '[' + r.at + '] ' + r.level + ' ' + r.text; }).join('\n');
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { toast('已复制日志'); });
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { toast('已复制日志'); }, function () { toast('日志共 ' + S.logs.length + ' 条，可手动选择复制'); });
       else toast('日志共 ' + S.logs.length + ' 条');
     });
     $('#dbg-date-input').value = todayStr();
@@ -9496,7 +9856,7 @@
     $('#dbg-word-add').addEventListener('click', function () {
       var id = ($('#dbg-word-input').value || '').trim().toLowerCase();
       if (!id) { simOut('请输入词条'); return; }
-      var words = JSON.parse(localStorage.getItem('wb:words') || '{}');
+      var words = readObj(localStorage.getItem('wb:words'));
       if (words[id]) { delete words[id]; simOut('已从当前视图删除词条 ' + id); }
       else {
         words[id] = {
@@ -9514,7 +9874,7 @@
     $('#dbg-word-due').addEventListener('click', function () {
       var id = ($('#dbg-word-input').value || '').trim().toLowerCase(), due = ($('#dbg-due-input').value || '').trim();
       if (!id || !/^\d{4}-\d{2}-\d{2}$/.test(due)) { simOut('需填写词条与 YYYY-MM-DD 到期日'); return; }
-      var words = JSON.parse(localStorage.getItem('wb:words') || '{}');
+      var words = readObj(localStorage.getItem('wb:words'));
       if (!words[id]) { simOut('词条不存在：' + id); return; }
       words[id].sched = words[id].sched || {}; words[id].sched.dueDate = due;
       localStorage.setItem('wb:words', JSON.stringify(words));
@@ -9529,7 +9889,7 @@
     });
     $('#dbg-trans').addEventListener('click', function () {
       var s = ($('#dbg-word-input').value || '').trim() || 'The simulus crossed the kernely.';
-      var cache = JSON.parse(localStorage.getItem('wb:transCache') || '{}');
+      var cache = readObj(localStorage.getItem('wb:transCache'));
       cache[s] = '（模拟译文）' + s;
       localStorage.setItem('wb:transCache', JSON.stringify(cache));
       simOut('已写入模拟翻译缓存：' + s);
@@ -9537,20 +9897,20 @@
     $('#dbg-theme').addEventListener('click', function () {
       var cfg = window.WB_P9 && WB_P9.cfg ? WB_P9.cfg() : {};
       var order = ['light', 'dark', 'eye'], next = order[(order.indexOf(cfg.theme) + 1) % order.length];
-      var s = JSON.parse(localStorage.getItem('wb:settings') || '{}'); s.theme = next;
+      var s = readObj(localStorage.getItem('wb:settings')); s.theme = next;
       localStorage.setItem('wb:settings', JSON.stringify(s));
       if (window.WB_P9 && WB_P9.applySettings) WB_P9.applySettings(); else refreshViews();
       simOut('主题切换为 ' + next);
     });
     $('#dbg-anim').addEventListener('click', function () {
-      var s = JSON.parse(localStorage.getItem('wb:settings') || '{}');
+      var s = readObj(localStorage.getItem('wb:settings'));
       s.animEnabled = s.animEnabled === false;
       localStorage.setItem('wb:settings', JSON.stringify(s));
       if (window.WB_P9 && WB_P9.applySettings) WB_P9.applySettings(); else refreshViews();
       simOut('动画开关：' + (s.animEnabled ? '开' : '关'));
     });
     $('#dbg-ai').addEventListener('click', function () {
-      var hist = JSON.parse(localStorage.getItem('wb:assistant') || '[]');
+      var hist = readArr(localStorage.getItem('wb:assistant'));
       hist.push({ role: 'user', content: '调试模拟：给我一份今日复习步骤', at: todayStr() });
       hist.push({ role: 'assistant', content: '1 打开「今日复习」查看预览；2 进入抗遗忘先看来源句回忆，按需点「显示释义」；3 不过关词在结尾统一重测。[NAV:review]', at: todayStr() });
       localStorage.setItem('wb:assistant', JSON.stringify(hist.slice(-20)));
@@ -9603,7 +9963,7 @@
 })();
 </script>
 
-<script>
+<script type="text/x-wb-boot">
 /* ==================== P20：AI 助手 / 高级翻译「测试连接」（只读探测，不写业务数据） ==================== */
 (function () {
   'use strict';
@@ -9773,7 +10133,7 @@
   </div>
 </div>
 
-<script>
+<script type="text/x-wb-boot">
 /* ==================== P23：本地背景音乐（IndexedDB 音频二进制 + wb:music 元数据） ==================== */
 (function () {
   'use strict';
@@ -9858,7 +10218,11 @@
   function currentPlaylist() { return findPlaylist(M.currentPlaylistId); }
   function queue() { var p = currentPlaylist(); return p ? p.trackIds : []; }
   function validQueue() { var q = queue(); return q.filter(function (id) { return !!findTrack(id); }); }
-  function save() { return writeJSON(K_MUSIC, M); }
+  function save() {
+    if (writeJSON(K_MUSIC, M)) return true;
+    toast('本地存储空间不足：音乐列表元数据未保存，请导出 JSON 备份后清理空间');
+    return false;
+  }
   function reload() {
     M = normalize(readJSON(K_MUSIC, null));
     if (currentId && !findTrack(currentId)) {
@@ -10444,6 +10808,54 @@
     stats: function () { return { tracks: M.tracks.length, playlists: M.playlists.length, history: M.history.length, idbOk: idbOk, mode: M.mode, playing: playing }; },
     data: function () { return M; }, idbGet: idbGet, idbPut: idbPut, probeDuration: probeDuration
   };
+})();
+</script>
+<script type="text/x-wb-boot">
+/* ==================== P25：右侧粘性面板内部滚动定位（不改变查词/翻译逻辑） ==================== */
+(function () {
+  var panel = document.getElementById('side-panel');
+  var article = document.getElementById('article');
+  function stickyActive() {
+    if (!panel || !article) return false;
+    var tab = document.getElementById('tab-read');
+    if (tab && tab.hidden) return false;
+    return window.innerWidth > 768 && window.getComputedStyle(panel).position === 'sticky';
+  }
+  function reveal(target) {
+    if (!stickyActive()) return false;
+    if (target === 'top') { panel.scrollTop = 0; return true; }
+    var el = panel;
+    if (target === 'word') el = document.getElementById('side-word') || panel;
+    else if (target === 'meaning') el = document.getElementById('side-meaning') || panel;
+    else if (target === 'source') el = document.getElementById('side-source') || panel;
+    else if (target === 'translation') {
+      var blk = document.getElementById('sent-trans-block');
+      if (!blk || blk.hidden) return false;
+      el = document.getElementById('side-trans') || blk;
+    }
+    if (panel.scrollHeight <= panel.clientHeight + 1) return true;
+    var pr = panel.getBoundingClientRect(), er = el.getBoundingClientRect();
+    var pad = 16;
+    if (er.top >= pr.top + pad && er.bottom <= pr.bottom - pad) return true;
+    var delta = er.top - pr.top - pad;
+    var next = Math.max(0, Math.min(panel.scrollHeight - panel.clientHeight, panel.scrollTop + delta));
+    panel.scrollTop = next;
+    return true;
+  }
+  if (article) {
+    article.addEventListener('click', function (e) {
+      if (!stickyActive() || !e.target.closest) return;
+      if (e.target.closest('.sent-trans-btn')) { setTimeout(function () { reveal('translation'); }, 40); return; }
+      if (e.target.closest('.w')) reveal('word');
+      else if (e.target.closest('.sentence')) reveal('source');
+    });
+  }
+  var transBox = document.getElementById('side-trans');
+  if (transBox && typeof MutationObserver !== 'undefined') {
+    new MutationObserver(function () { if (stickyActive()) reveal('translation'); })
+      .observe(transBox, { childList: true, characterData: true, subtree: true });
+  }
+  window.WB_P25 = { reveal: reveal, stickyActive: stickyActive };
 })();
 </script>
 </body>
