@@ -3582,6 +3582,8 @@ else startCore();
         toast(id + ' 已在生词本，加入次数 +1');
       }
       if (window.WB_FLOW) w.status = window.WB_FLOW.statusOf(w);
+      // readd 内会刷新界面并从存储重载 words，把已累加 addCount 的当前对象放回，避免再次加入计数丢失
+      words[id] = w;
     } else {
       words[id] = {
         id: id,
@@ -11167,7 +11169,7 @@ else startCore();
   }
 
   /* ==================== 一、成就系统 ==================== */
-  var ACH_SERIES = { A: '词海拾贝', B: '抗遗忘长征', C: '语境行者', D: '校准大师', E: '中枢探索者' };
+  var ACH_SERIES = { A: '词海拾贝', B: '抗遗忘长征', C: '语境行者', D: '校准大师', E: '中枢探索者', F: '重点攻坚' };
   var ACH_DEFS = [
     { id: 'a_10', series: 'A', name: '初识词海', desc: '收录 10 个单词', rarity: '铜', points: 5, target: 10, val: function (m) { return m.wordCount; } },
     { id: 'a_100', series: 'A', name: '百词斩获', desc: '收录 100 个单词', rarity: '银', points: 15, target: 100, val: function (m) { return m.wordCount; } },
@@ -11196,7 +11198,14 @@ else startCore();
     { id: 'e_print', series: 'E', name: '纸笔之约', desc: '打印 / PDF 1 次', rarity: '铜', points: 5, target: 1, val: function (m) { return m.print; } },
     { id: 'e_themes', series: 'E', name: '三境漫游', desc: '浅白、深空、护眼三套主题实际生效过', rarity: '铜', points: 5, target: 3, val: function (m) { return m.themes; } },
     { id: 'e_calib', series: 'E', name: '内核校准', desc: '通过调试身份校准', rarity: '银', points: 15, target: 1, val: function (m) { return m.verified ? 1 : 0; } },
-    { id: 'e_ai', series: 'E', name: '智能参谋', desc: 'AI 助手成功生成一次计划', rarity: '银', points: 15, target: 1, val: function (m) { return m.aiPlan; } }
+    { id: 'e_ai', series: 'E', name: '智能参谋', desc: 'AI 助手成功生成一次计划', rarity: '银', points: 15, target: 1, val: function (m) { return m.aiPlan; } },
+    /* P28：F 系列「重点攻坚」6 项（仅追加，不改动 A–E） */
+    { id: 'f_first', series: 'F', name: '初标重点', desc: '标记 1 个重点词', rarity: '铜', points: 5, target: 1, val: function (m) { return m.keywordCount; } },
+    { id: 'f_ten', series: 'F', name: '重点十词', desc: '标记 10 个重点词', rarity: '银', points: 15, target: 10, val: function (m) { return m.keywordCount; } },
+    { id: 'f_root1', series: 'F', name: '词根寻踪', desc: '通过词根/词族溯源成功收录 1 个词', rarity: '铜', points: 5, target: 1, val: function (m) { return m.rootAdded; } },
+    { id: 'f_root5', series: 'F', name: '词族扩展', desc: '通过溯源累计收录 5 个词/同根词', rarity: '银', points: 15, target: 5, val: function (m) { return m.rootAdded; } },
+    { id: 'f_master10', series: 'F', name: '重点精通', desc: '重点词中已掌握 10 个', rarity: '金', points: 30, target: 10, val: function (m) { return m.keywordMastered; } },
+    { id: 'f_forms3', series: 'F', name: '变形全览', desc: '重点词学习中查看 3 种不同词性的变形/释义', rarity: '金', points: 30, target: 3, val: function (m) { return m.kwPosSeen; } }
   ];
   function achTotal(a) { var p = 0; Object.keys(a.unlocked).forEach(function (id) { p += Number(a.unlocked[id] && a.unlocked[id].points) || 0; }); return p; }
   function titleOf(points) { return points >= 300 ? '词觉中枢长' : points >= 150 ? '词觉校准师' : points >= 50 ? '词觉行者' : '见习词觉师'; }
@@ -11211,6 +11220,8 @@ else startCore();
     ['reviewDone', 'dictHit', 'backupCount', 'printCount', 'aiPlan'].forEach(function (k) { c[k] = Number(c[k]) || 0; });
     if (!c.themesUsed || typeof c.themesUsed !== 'object' || Array.isArray(c.themesUsed)) c.themesUsed = {};
     c.verified = !!c.verified;
+    c.rootAdded = Number(c.rootAdded) || 0;
+    if (!c.kwPosSeen || typeof c.kwPosSeen !== 'object' || Array.isArray(c.kwPosSeen)) c.kwPosSeen = {};
     if (typeof a.init !== 'boolean') a.init = false;
     return a;
   }
@@ -11235,7 +11246,7 @@ else startCore();
     var lib = readJSON(K_LIB, null); if (!lib || typeof lib !== 'object' || Array.isArray(lib)) lib = {};
     var log = readJSON(K_LOG, null); if (!log || typeof log !== 'object' || Array.isArray(log)) log = {};
     var daily = readDaily(); var d = daily[today] || blankDaily();
-    var wordCount = 0, mastered = 0, graduated = 0, highMastered = 0, addedFromArticle = 0;
+    var wordCount = 0, mastered = 0, graduated = 0, highMastered = 0, addedFromArticle = 0, keywordCount = 0, keywordMastered = 0;
     Object.keys(words).forEach(function (id) {
       var w = words[id]; if (!w || typeof w !== 'object') return;
       wordCount++;
@@ -11243,6 +11254,7 @@ else startCore();
       if (st === 'mastered' || st === 'graduated') mastered++;
       if (st === 'graduated') graduated++;
       if (w.tier === 'high' && (st === 'mastered' || st === 'graduated')) highMastered++;
+      if (w.keyword === true) { keywordCount++; if (st === 'mastered' || st === 'graduated') keywordMastered++; }
       if (Array.isArray(w.sources) ? w.sources.length > 0 : (Number(w.addCount) || 0) > 0) addedFromArticle++;
     });
     var bs = (lib.builtinState && typeof lib.builtinState === 'object' && !Array.isArray(lib.builtinState)) ? lib.builtinState : {};
@@ -11277,6 +11289,8 @@ else startCore();
     });
     var c = a.counters;
     var themes = ['light', 'dark', 'eye'].filter(function (t) { return !!(c.themesUsed && c.themesUsed[t]); }).length;
+    var kwPosSeen = (c.kwPosSeen && typeof c.kwPosSeen === 'object' && !Array.isArray(c.kwPosSeen))
+      ? Object.keys(c.kwPosSeen).filter(function (k) { return !!c.kwPosSeen[k]; }).length : 0;
     var firstPass = Number(d.firstPass) || 0, retestPass = Number(d.retestPass) || 0, fail = Number(d.fail) || 0;
     var dueStart = typeof d.dueStart === 'number' ? d.dueStart : dueNow;
     var overdueStart = typeof d.overdueStart === 'number' ? d.overdueStart : overdueNow;
@@ -11286,6 +11300,8 @@ else startCore();
       streak: streak, reviewDone: Number(c.reviewDone) || 0, dictHit: Number(c.dictHit) || 0,
       backup: Number(c.backupCount) || 0, print: Number(c.printCount) || 0, themes: themes,
       verified: !!c.verified, aiPlan: Number(c.aiPlan) || 0,
+      keywordCount: keywordCount, keywordMastered: keywordMastered,
+      rootAdded: Number(c.rootAdded) || 0, kwPosSeen: kwPosSeen,
       todayCleared: dueStart >= 1 && dueNow === 0 && overdueNow === 0,
       allFirst: !!d.allFirst || (fail === 0 && firstPass >= 5),
       hardDone: !!d.hardDone || retestPass >= 1,
@@ -12045,7 +12061,7 @@ else startCore();
     var nextTitle = pts < 50 ? '50' : pts < 150 ? '150' : pts < 300 ? '300' : '已满级';
     p3.appendChild(el('div', 'p27-sub', pts < 300 ? ('下一称号需 ' + nextTitle + ' 分（当前 ' + pts + ' 分）') : '已达成最高称号'));
     var wrapGrid = el('div', 'p27-ach-wall');
-    ['A', 'B', 'C', 'D', 'E'].forEach(function (s) {
+    ['A', 'B', 'C', 'D', 'E', 'F'].forEach(function (s) {
       var sec = el('div', 'p27-ach-sec');
       var defs = ACH_DEFS.filter(function (d) { return d.series === s; });
       var done = defs.filter(function (d) { return !!a.unlocked[d.id]; }).length;
@@ -12803,6 +12819,1371 @@ else startCore();
     achievements: function () { return readAch(); }
   };
   try { init(); } catch (e) { try { console.error('[P27] init failed:', e); } catch (_) {} }
+})();
+
+</script>
+
+<style id="p28-style">
+  /* P28：词根/词族溯源 · 重点词 · 变形辅助 */
+  .p28-trace { margin-top: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); font-size: 12px; text-align: left; }
+  .p28-trace > summary { cursor: pointer; padding: 8px 10px; font-weight: 600; color: var(--accent); list-style: none; user-select: none; }
+  .p28-trace > summary::-webkit-details-marker { display: none; }
+  .p28-trace > summary::before { content: '▸ '; }
+  .p28-trace[open] > summary::before { content: '▾ '; }
+  .p28-tr-body { padding: 4px 10px 10px; border-top: 1px dashed var(--line); }
+  .p28-tr-line { margin: 5px 0; line-height: 1.7; word-break: break-word; }
+  .p28-tr-k { color: var(--muted); }
+  .p28-muted { color: var(--muted); }
+  .p28-tr-base, .p28-tr-root, .p28-tr-word { font-weight: 600; }
+  .p28-tr-root.p28-tr-noroot { font-weight: 400; }
+  .p28-src { display: inline-block; margin-left: 4px; padding: 0 5px; border: 1px solid var(--line); border-radius: 3px; font-size: 11px; color: var(--muted); }
+  .p28-tr-chips { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+  .p28-chip { display: inline-block; padding: 1px 6px; border: 1px solid var(--line); border-radius: 3px; background: var(--tag, var(--input-bg)); }
+  .p28-tr-list { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+  .p28-tr-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+  .p28-tr-row input[type="checkbox"] { margin: 0; }
+  .p28-tr-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+  .p28-tr-status { color: var(--muted); margin: 2px 0; }
+  .p28-tr-ai { color: var(--accent); }
+  .p28-btn-sm { padding: 2px 8px; font-size: 12px; }
+  .p28-tr-preview { flex: 1 1 100%; padding-left: 4px; color: var(--ink); font-size: 12px; line-height: 1.6; word-break: break-word; }
+  .p28-tr-preview:empty { display: none; }
+  .p28-tr-more { margin-top: 6px; }
+  .p28-tr-more > summary { cursor: pointer; color: var(--muted); }
+  .p28-tr-edit-row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 4px; }
+  .p28-tr-edit-row select, .p28-tr-edit-row input { font: inherit; font-size: 12px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--input-bg); color: var(--ink); min-width: 0; }
+  .p28-tr-edit-row input { flex: 1 1 90px; }
+  .p28-tr-more .p28-tr-edit-row input[type="text"] { flex: 1 1 80px; }
+  .p28-kw-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+  #p28-side-block, #p28-pop-block { margin-top: 8px; }
+  .p28-kw-btn.active { background: var(--accent-soft, var(--input-bg)); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .tag.p28-kw-tag { border-color: #d8b45a; background: #fdf3d8; color: #8a5a00; }
+  body[data-theme="dark"] .tag.p28-kw-tag { background: #3a2f14; color: #f0c869; border-color: #6b5522; }
+  body[data-theme="eye"] .tag.p28-kw-tag { background: #f3e7c4; color: #7a5a12; border-color: #cdb680; }
+  /* 变形态辅助区 */
+  #study-body { position: relative; }
+  .p28-kw-assist { text-align: left; border: 1px solid var(--line); border-radius: 6px; background: var(--card); padding: 8px 10px; margin-top: 10px; font-size: 12px; position: relative; z-index: 2; }
+  .p28-ka-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .p28-ka-head strong { font-size: 12px; color: var(--accent); }
+  .p28-ka-fold { padding: 3px 10px; font-size: 12px; }
+  .p28-ka-note { color: var(--muted); font-size: 11px; margin: 4px 0 2px; }
+  .p28-ka-body { margin-top: 6px; }
+  .p28-ka-body[hidden] { display: none; }
+  .p28-ka-row { padding: 6px 0; border-top: 1px dashed var(--line); }
+  .p28-ka-row:first-child { border-top: none; }
+  .p28-ka-posline { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .p28-ka-pos { font-weight: 700; min-width: 34px; }
+  .p28-ka-btn { padding: 4px 8px; font-size: 12px; }
+  .p28-ka-btn.active { background: var(--accent-soft, var(--input-bg)); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .p28-ka-out { margin-top: 4px; padding: 4px 6px; border-radius: 4px; background: var(--input-bg); line-height: 1.6; word-break: break-word; }
+  .p28-ka-out[hidden] { display: none; }
+  /* 宽屏侧栏模式（由脚本按容器宽度加类） */
+  .p28-kw-assist.p28-side { position: absolute; right: 14px; top: 52px; width: 220px; margin: 0; }
+  #study-body.p28-side-kw > *:not(.p28-kw-assist) { max-width: calc(100% - 470px); margin-left: auto; margin-right: auto; }
+  #study-body.p28-side-kw .p28-ka-fold, .ctx-item.p28-side-kw .p28-ka-fold { display: none; }
+  #study-body.p28-side-kw .p28-ka-body[hidden], .ctx-item.p28-side-kw .p28-ka-body[hidden] { display: block; }
+  .ctx-item.p28-side-kw { position: relative; }
+  .ctx-item.p28-side-kw > *:not(.p28-kw-assist) { max-width: calc(100% - 230px); }
+  .ctx-item.p28-side-kw > .p28-kw-assist.p28-side { top: 42px; right: 10px; width: 200px; }
+  .ctx-item .p28-kw-assist { text-align: left; }
+  @media (max-width: 768px) {
+    .p28-trace > summary, .p28-tr-actions .btn, .p28-tr-row .btn, .p28-tr-edit-row .btn, .p28-tr-edit-row select, .p28-tr-edit-row input,
+    .p28-kw-btn, .p28-ka-btn, .p28-ka-fold, #p28-side-block .p28-kw-row .btn, #p28-pop-block .p28-kw-row .btn { min-height: 42px; }
+    .p28-tr-row { gap: 4px; }
+    .p28-tr-preview { padding-left: 0; }
+    .p28-ka-posline { gap: 5px; }
+    .p28-kw-assist { margin-top: 8px; }
+    .p28-kw-assist.p28-side { position: static; width: auto; margin-top: 8px; }
+  }
+  @media print {
+    .p28-trace, #p28-side-block, #p28-pop-block, .p28-kw-assist, .p28-kw-btn, .p28-tr-edit, .p28-tr-more { display: none !important; }
+  }
+</style>
+
+<script type="text/x-wb-boot">
+/* ==================== P28：词根 / 词族溯源与按需收录 · 重点词标记 · 词性变形辅助 · F 系列成就 ==================== */
+(function () {
+  'use strict';
+
+  var K_WORDS = 'wb:words', K_ACH = 'wb:achievements', K_ROOTS = 'wb:roots', K_SETTINGS = 'wb:settings';
+  var POS_ORDER = ['n', 'v', 'adj', 'adv', 'prep', 'conj', 'pron', 'num', 'art', 'int', 'other'];
+  var POS_LABEL = { n: 'n.', v: 'v.', adj: 'adj.', adv: 'adv.', prep: 'prep.', conj: 'conj.', pron: 'pron.', num: 'num.', art: 'art.', int: 'int.', other: '释义' };
+  var EX_DEF = {
+    p: { label: '过去式', pos: 'v' }, d: { label: '过去分词', pos: 'v' }, i: { label: '现在分词', pos: 'v' },
+    '3': { label: '第三人称单数', pos: 'v' }, s: { label: '复数', pos: 'n' }, r: { label: '比较级', pos: 'adj' }, t: { label: '最高级', pos: 'adj' }
+  };
+  var PREFIXES = ['counter', 'inter', 'super', 'trans', 'under', 'anti', 'auto', 'over', 'post', 'semi', 'sub', 'dis', 'mis', 'non', 'pre', 're', 'un', 'in', 'im', 'ir', 'il', 'co', 'de', 'ex', 'en', 'em', 'fore', 'mid', 'out', 'up', 'by'];
+  var STRIP_PREFIX = ['counter', 'inter', 'super', 'trans', 'under', 'anti', 'auto', 'over', 'post', 'semi', 'sub', 'dis', 'mis', 'non', 'pre', 'pro', 'per', 'con', 'com', 'col', 'cor', 'sur', 'sus', 'syn', 'sym', 'tele', 'micro', 'macro', 'multi', 'poly', 'mono', 'uni', 're', 'un', 'in', 'im', 'ir', 'il', 'co', 'de', 'ex', 'en', 'em', 'ad', 'ac', 'ap', 'ar', 'as', 'at', 'ob', 'oc', 'of', 'op'];
+  var STRIP_SUFFIX = ['ization', 'isation', 'ations', 'ation', 'ition', 'ment', 'ness', 'ance', 'ence', 'able', 'ible', 'less', 'ful', 'ously', 'ious', 'ous', 'ative', 'ical', 'ive', 'ity', 'ety', 'ist', 'ism', 'ship', 'hood', 'dom', 'ward', 'wise', 'like', 'ish', 'ize', 'ise', 'ify', 'fy', 'tion', 'sion', 'ant', 'ent', 'age', 'ure', 'ly', 'er', 'or', 'ar', 'al', 'ic', 'ing', 'ed', 'es', 'ty', 'en', 's', 'y'];
+  var DERIV_SUFFIX = [
+    { suf: 'ment', pos: 'n' }, { suf: 'ness', pos: 'n' }, { suf: 'tion', pos: 'n' }, { suf: 'ation', pos: 'n' }, { suf: 'sion', pos: 'n' },
+    { suf: 'er', pos: 'n' }, { suf: 'or', pos: 'n' }, { suf: 'ist', pos: 'n' }, { suf: 'ism', pos: 'n' }, { suf: 'ity', pos: 'n' },
+    { suf: 'ance', pos: 'n' }, { suf: 'ence', pos: 'n' }, { suf: 'ness', pos: 'n' },
+    { suf: 'able', pos: 'adj' }, { suf: 'ible', pos: 'adj' }, { suf: 'ful', pos: 'adj' }, { suf: 'less', pos: 'adj' },
+    { suf: 'ous', pos: 'adj' }, { suf: 'ive', pos: 'adj' }, { suf: 'al', pos: 'adj' }, { suf: 'ic', pos: 'adj' },
+    { suf: 'ly', pos: 'adv' }, { suf: 'ize', pos: 'v' }, { suf: 'ise', pos: 'v' }, { suf: 'ify', pos: 'v' }, { suf: 'en', pos: 'v' }
+  ];
+
+  /* ---------- 基础工具 ---------- */
+  function readJSON(k, fb) { try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; } }
+  function writeJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function todayStr() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function norm(w) { return String(w == null ? '' : w).trim().toLowerCase(); }
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = String(txt); return e; }
+  function isSandbox() { try { return !!(window.WB_DEBUG && WB_DEBUG.isSandbox && WB_DEBUG.isSandbox()); } catch (e) { return false; } }
+  function toast(msg) {
+    var box = document.getElementById('toast'); if (!box) return;
+    box.textContent = msg; box.style.display = 'block';
+    if (toast._t) clearTimeout(toast._t);
+    toast._t = setTimeout(function () { box.style.display = 'none'; }, 2800);
+  }
+  function wordsStore() {
+    var w = readJSON(K_WORDS, null);
+    if (!w || typeof w !== 'object' || Array.isArray(w)) w = {};
+    return w;
+  }
+  function isKw(id) { var w = wordsStore()[norm(id)]; return !!(w && w.keyword === true); }
+  function readRoots() {
+    var r = readJSON(K_ROOTS, null);
+    if (!r || typeof r !== 'object' || Array.isArray(r)) r = {};
+    return r;
+  }
+  function writeRoots(r) { return writeJSON(K_ROOTS, r); }
+
+  /* ---------- 成就计数（复用 P27 的 wb:achievements 与 evaluate；沙箱不写） ---------- */
+  function readAchRaw() {
+    var a = readJSON(K_ACH, null);
+    if (!a || typeof a !== 'object' || Array.isArray(a)) a = {};
+    if (!a.unlocked || typeof a.unlocked !== 'object' || Array.isArray(a.unlocked)) a.unlocked = {};
+    if (!a.counters || typeof a.counters !== 'object' || Array.isArray(a.counters)) a.counters = {};
+    return a;
+  }
+  function callEvaluate() { try { if (window.WB_P27 && typeof WB_P27.evaluate === 'function') WB_P27.evaluate(); } catch (e) {} }
+  function bumpCounter(key, by) {
+    if (isSandbox()) return;
+    try {
+      var a = readAchRaw();
+      a.counters[key] = (Number(a.counters[key]) || 0) + (by || 1);
+      writeJSON(K_ACH, a);
+      callEvaluate();
+    } catch (e) {}
+  }
+  function noteKwPos(pos) {
+    if (isSandbox() || !pos) return;
+    try {
+      var a = readAchRaw();
+      if (!a.counters.kwPosSeen || typeof a.counters.kwPosSeen !== 'object' || Array.isArray(a.counters.kwPosSeen)) a.counters.kwPosSeen = {};
+      if (a.counters.kwPosSeen[pos]) return;
+      a.counters.kwPosSeen[pos] = true;
+      writeJSON(K_ACH, a);
+      callEvaluate();
+    } catch (e) {}
+  }
+
+  /* ==================== 一、词典辅助（分片 / lemma.js 按需加载，不触发查词统计） ==================== */
+  var loadingShards = {};
+  var lemmaLoading = null;
+  function shardsMap() { return (window.WB_ECDICT_SHARDS && typeof window.WB_ECDICT_SHARDS === 'object') ? window.WB_ECDICT_SHARDS : {}; }
+  function manifestShards() { return (window.WB_ECDICT_MANIFEST && window.WB_ECDICT_MANIFEST.shards) ? window.WB_ECDICT_MANIFEST.shards : null; }
+  function assetPath(key) { var m = manifestShards(); return (m && m[key]) || null; }
+  function shardKeyOf(w) {
+    var k = norm(w); if (!k) return null;
+    var two = k.slice(0, 2); if (assetPath(two)) return two;
+    var one = k.slice(0, 1); if (assetPath(one)) return one;
+    return assetPath('other') ? 'other' : null;
+  }
+  function loadShard(key) {
+    if (!key) return Promise.resolve(false);
+    if (shardsMap()[key]) return Promise.resolve(true);
+    if (loadingShards[key]) return loadingShards[key];
+    var src = assetPath(key);
+    if (!src) return Promise.resolve(false);
+    var p = new Promise(function (resolve) {
+      var s = document.createElement('script');
+      var done = false;
+      function finish(ok) { if (done) return; done = true; s.onload = s.onerror = null; resolve(ok && !!shardsMap()[key]); }
+      s.src = src; s.async = true;
+      s.onload = function () { finish(true); };
+      s.onerror = function () { finish(false); };
+      (document.head || document.documentElement).appendChild(s);
+    });
+    loadingShards[key] = p;
+    return p;
+  }
+  function loadLemmaFile() {
+    if (window.WB_ECDICT_LEMMA) return Promise.resolve(true);
+    if (lemmaLoading) return lemmaLoading;
+    lemmaLoading = new Promise(function (resolve) {
+      var s = document.createElement('script');
+      var done = false;
+      function finish(ok) { if (done) return; done = true; s.onload = s.onerror = null; resolve(ok && !!window.WB_ECDICT_LEMMA); }
+      s.src = 'dict/lemma.js'; s.async = true;
+      s.onload = function () { finish(true); };
+      s.onerror = function () { finish(false); };
+      (document.head || document.documentElement).appendChild(s);
+    });
+    return lemmaLoading;
+  }
+  function entryFields(e) {
+    if (!e) return { phonetic: '', translation: '', definition: '', exchange: '', detail: '', w: '' };
+    return {
+      phonetic: e.phonetic || e.p || '',
+      translation: e.translation || e.t || '',
+      definition: e.definition || '',
+      exchange: e.exchange || e.e || '',
+      detail: e.detail || '',
+      w: e.w || ''
+    };
+  }
+  function entryFor(key) {
+    key = norm(key); if (!key) return null;
+    var sk = shardKeyOf(key);
+    var sh = sk ? shardsMap()[sk] : null;
+    if (sh && sh[key] && (sh[key].translation || sh[key].definition)) return { key: key, entry: sh[key], form: '' };
+    var D = window.WB_ECDICT || {};
+    if (D[key] && D[key].t) return { key: key, entry: D[key], form: '' };
+    return null;
+  }
+  function getEntry(key) {
+    var hit = entryFor(key);
+    if (hit) return Promise.resolve(hit);
+    var sk = shardKeyOf(key);
+    if (!sk) return Promise.resolve(null);
+    return loadShard(sk).then(function () { return entryFor(key); });
+  }
+  function infoFor(id) {
+    id = norm(id); if (!id) return Promise.resolve(null);
+    return getEntry(id).then(function (hit) {
+      if (hit) return hit;
+      return loadLemmaFile().then(function (ok) {
+        if (!ok) return null;
+        var L = window.WB_ECDICT_LEMMA || {};
+        var lem = L[id] || '';
+        if (!lem || lem === id) return null;
+        return getEntry(lem).then(function (h2) { if (!h2) return null; h2.form = id; return h2; });
+      });
+    }).catch(function () { return null; });
+  }
+  function prettyEcdictEntry(e) {
+    var f = entryFields(e);
+    var t = f.translation || f.definition || '';
+    return String(t).replace(/\\r\\n|\\n|\\r/g, '\n').replace(/\r/g, '')
+      .split('\n').map(function (x) { return x.trim(); }).filter(Boolean).join('；');
+  }
+  function shortText(s, n) { s = String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); n = n || 60; return s.length > n ? s.slice(0, n) + '…' : s; }
+  function parseDetailSafe(raw) {
+    if (!raw) return '';
+    try {
+      var val = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      var out = [];
+      (function collect(x) {
+        if (typeof x === 'string') { var t = x.trim(); if (t) out.push(t); }
+        else if (Array.isArray(x)) x.forEach(collect);
+        else if (x && typeof x === 'object') Object.keys(x).forEach(function (k) { collect(x[k]); });
+      })(val);
+      return out.join('；');
+    } catch (e) { return ''; }
+  }
+
+  /* ---------- 词形 / 词性解析 ---------- */
+  function parseExchange(ex) {
+    var out = [];
+    if (!ex) return out;
+    String(ex).split('/').forEach(function (part) {
+      var i = part.indexOf(':');
+      if (i <= 0) return;
+      var code = part.slice(0, i).trim(), vals = part.slice(i + 1).split(',').map(function (x) { return norm(x); }).filter(Boolean);
+      if (!vals.length) return;
+      var def = EX_DEF[code];
+      out.push({ code: code, label: def ? def.label : '词形', pos: def ? def.pos : '', values: vals });
+    });
+    return out;
+  }
+  function canonTag(tag) {
+    tag = String(tag || '').toLowerCase();
+    if (tag === 'n') return 'n';
+    if (tag === 'v' || tag === 'vt' || tag === 'vi' || tag === 'aux' || tag === 'modal') return 'v';
+    if (tag === 'a' || tag === 'adj') return 'adj';
+    if (tag === 'ad' || tag === 'adv') return 'adv';
+    if (tag === 'prep') return 'prep';
+    if (tag === 'conj') return 'conj';
+    if (tag === 'pron') return 'pron';
+    if (tag === 'num') return 'num';
+    if (tag === 'art') return 'art';
+    if (tag === 'int' || tag === 'interj') return 'int';
+    return '';
+  }
+  function splitMeaning(text) {
+    var raw = String(text == null ? '' : text).replace(/\\r\\n|\\n|\\r/g, '\n').replace(/\r/g, '');
+    var parts = raw.split(/[；;\n]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+    var groups = {}, order = [];
+    function push(k, txt) {
+      if (!groups[k]) { groups[k] = []; order.push(k); }
+      if (groups[k].length < 4 && groups[k].indexOf(txt) < 0) groups[k].push(txt);
+    }
+    parts.forEach(function (p) {
+      var m = p.match(/^([A-Za-z]{1,7})\.\s*/);
+      if (m) {
+        var k = canonTag(m[1]);
+        if (k) { push(k, p.slice(m[0].length).trim()); return; }
+      }
+      push('other', p);
+    });
+    return { groups: groups, order: order };
+  }
+  function formsFromExchange(ex) {
+    var map = {};
+    parseExchange(ex).forEach(function (it) {
+      if (!it.pos) return;
+      if (!map[it.pos]) map[it.pos] = [];
+      it.values.forEach(function (v) { if (map[it.pos].indexOf(v) < 0) map[it.pos].push(v); });
+    });
+    return map;
+  }
+  function posGuess(w) {
+    w = norm(w);
+    if (/(tion|sion|ment|ness|ity|ance|ence|ist|ism|ship|hood|dom)$/.test(w)) return 'n';
+    if (/(ful|less|able|ible|ous|ive|al|ic|ish)$/.test(w)) return 'adj';
+    if (/(ize|ise|ify|fy|en)$/.test(w)) return 'v';
+    if (/ly$/.test(w)) return 'adv';
+    return '';
+  }
+  function deriveCandidates(base) {
+    base = norm(base); var out = [], seen = {};
+    function add(w, pos, rel) {
+      w = norm(w);
+      if (!w || w === base || seen[w]) return;
+      if (!/^[a-z][a-z'-]{2,}$/.test(w) || w.length > 24) return;
+      seen[w] = true; out.push({ w: w, pos: pos || posGuess(w), rel: rel });
+    }
+    DERIV_SUFFIX.forEach(function (d) {
+      if (base.length + d.suf.length > 22) return;
+      if (base.slice(-d.suf.length) === d.suf) return;
+      add(base + d.suf, d.pos, '派生');
+      if (/e$/.test(base)) add(base.slice(0, -1) + d.suf, d.pos, '派生');
+      if (/y$/.test(base) && /^(ness|ly|ful|less|ment|able|ible|al|ous|ive|ity|ist|ism)$/.test(d.suf)) add(base.slice(0, -1) + 'i' + d.suf, d.pos, '派生');
+    });
+    PREFIXES.forEach(function (p) {
+      if (base.indexOf(p) === 0) return;
+      if (base.length + p.length > 18) return;
+      add(p + base, posGuess(base), '同根');
+    });
+    return out.slice(0, 24);
+  }
+  function ruleStem(word) {
+    var w = norm(word);
+    if (w.length < 6) return '';
+    var cur = w;
+    for (var i = 0; i < STRIP_SUFFIX.length; i++) {
+      var sf = STRIP_SUFFIX[i];
+      if (cur.length - sf.length >= 4 && cur.slice(-sf.length) === sf) { cur = cur.slice(0, -sf.length); break; }
+    }
+    for (var j = 0; j < STRIP_PREFIX.length; j++) {
+      var pf = STRIP_PREFIX[j];
+      if (cur.length - pf.length >= 4 && cur.indexOf(pf) === 0) { cur = cur.slice(pf.length); break; }
+    }
+    if (!cur || cur === w || cur.length < 4) return '';
+    return cur;
+  }
+  function relatedStem(stem, base) {
+    if (!stem || stem.length < 4) return false;
+    base = norm(base);
+    var D = window.WB_ECDICT || {};
+    var keys = Object.keys(D);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (k !== base && k.length > stem.length && k.indexOf(stem) === 0) return true;
+    }
+    var sh = shardsMap();
+    var sk = Object.keys(sh);
+    for (var s = 0; s < sk.length; s++) {
+      var keys2 = Object.keys(sh[sk[s]] || {});
+      for (var t = 0; t < keys2.length; t++) {
+        var k2 = keys2[t];
+        if (k2 !== base && k2.length > stem.length && k2.indexOf(stem) === 0) return true;
+      }
+    }
+    return false;
+  }
+  // 依次校验候选词是否真实收录（限制加载分片数，未找到不编造）
+  function checkCandidates(cands, cap) {
+    var used = {}, loadedCount = 0, seen = {};
+    var out = [];
+    function step(i) {
+      if (i >= cands.length) return Promise.resolve(out);
+      var c = cands[i];
+      if (!c || !c.w || seen[c.w]) return step(i + 1);
+      seen[c.w] = true;
+      function take(hit) {
+        if (hit) {
+          var m = prettyEcdictEntry(hit.entry);
+          out.push({ w: c.w, pos: c.pos || posGuess(c.w) || '', meaning: shortText(m, 56), rel: c.rel || '派生', src: '词典' });
+        }
+        return step(i + 1);
+      }
+      var hit0 = entryFor(c.w);
+      if (hit0) return take(hit0);
+      var k = shardKeyOf(c.w);
+      if (!k || !assetPath(k)) return step(i + 1);
+      if (!used[k]) {
+        if (loadedCount >= cap) return step(i + 1);
+        used[k] = true; loadedCount++;
+      }
+      return loadShard(k).then(function () { return take(entryFor(c.w)); });
+    }
+    return step(0);
+  }
+  function lemmaFormsOf(base) {
+    var L = window.WB_ECDICT_LEMMA;
+    if (!L || !base) return [];
+    var out = [];
+    var keys = Object.keys(L);
+    for (var i = 0; i < keys.length && out.length < 32; i++) {
+      if (keys[i] !== base && L[keys[i]] === base) out.push(keys[i]);
+    }
+    return out;
+  }
+
+  /* ==================== 二、词根 / 词族溯源 ==================== */
+  var traceSeq = 0, assistSeq = 0;
+
+  function rootsOv(id) { var r = readRoots(); var ov = r[norm(id)]; return (ov && typeof ov === 'object' && !Array.isArray(ov)) ? ov : {}; }
+
+  function buildTrace(id) {
+    id = norm(id);
+    return infoFor(id).then(function (hit) {
+      var base = hit ? hit.key : id;
+      var variant = !!(hit && hit.form && hit.form !== hit.key);
+      var fields = hit ? entryFields(hit.entry) : { phonetic: '', exchange: '', detail: '' };
+      var meaning = hit ? prettyEcdictEntry(hit.entry) : '';
+      var detail = parseDetailSafe(fields.detail);
+      var exList = parseExchange(fields.exchange).map(function (it) { return { code: it.code, label: it.label, values: it.values, pos: it.pos }; });
+      var ov = rootsOv(id);
+      return loadLemmaFile().catch(function () { return false; }).then(function () {
+        var lemForms = lemmaFormsOf(base);
+        var cands = deriveCandidates(base).filter(function (c) { return c.w !== id; });
+        return checkCandidates(cands, 6).then(function (family) {
+          var rootInfo = null;
+          if (ov.root && String(ov.root).trim()) rootInfo = { text: String(ov.root).trim(), source: '手填' };
+          else {
+            var dl = '';
+            if (detail) {
+              var segs = detail.split(/[；;\n]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+              for (var i = 0; i < segs.length; i++) { if (/词根|词缀/.test(segs[i])) { dl = segs[i]; break; } }
+            }
+            if (dl) rootInfo = { text: shortText(dl, 80), source: '词典' };
+            else {
+              var stem = ruleStem(base);
+              if (stem && (relatedStem(stem, base) || family.some(function (f) { return f.w.indexOf(stem) === 0; }))) rootInfo = { text: stem, source: '规则' };
+            }
+          }
+          return {
+            id: id, base: base, variant: variant, phonetic: fields.phonetic, meaning: meaning,
+            exchange: fields.exchange, forms: exList, lemmaForms: lemForms, family: family,
+            rootInfo: rootInfo, manual: ov, form: hit ? hit.form : ''
+          };
+        });
+      });
+    }).catch(function () {
+      var ov = rootsOv(id);
+      return { id: id, base: id, variant: false, phonetic: '', meaning: '', exchange: '', forms: [], lemmaForms: [], family: [], rootInfo: ov.root ? { text: String(ov.root), source: '手填' } : null, manual: ov, form: '' };
+    });
+  }
+
+  function makeTraceEl(id, ctx) {
+    var d = document.createElement('details');
+    d.className = 'p28-trace';
+    d.setAttribute('data-p28trace', id);
+    var s = document.createElement('summary');
+    s.textContent = '词根 / 词族溯源';
+    d.appendChild(s);
+    var b = el('div', 'p28-tr-body'); b.hidden = true;
+    d.appendChild(b);
+    d._p28 = { id: id, ctx: ctx || {}, loaded: false, token: 0, data: null, aiBusy: false, ai: null };
+    return d;
+  }
+
+  function onTraceToggle(details) {
+    if (!details || !details._p28) return;
+    var meta = details._p28;
+    var body = details.querySelector('.p28-tr-body');
+    if (!details.open) { if (body) body.hidden = true; return; }
+    if (body) body.hidden = false;
+    if (meta.loaded) return;
+    meta.loaded = true;
+    loadTrace(details);
+  }
+  function loadTrace(details) {
+    var meta = details._p28; if (!meta) return;
+    var body = details.querySelector('.p28-tr-body'); if (!body) return;
+    var tok = ++traceSeq; meta.token = tok;
+    body.textContent = '';
+    body.appendChild(el('div', 'p28-tr-status', '正在整理词根 / 词族…'));
+    buildTrace(meta.id).then(function (data) {
+      if (!details.isConnected || details._p28 !== meta || meta.token !== tok) return;
+      meta.data = data;
+      renderTraceBody(details, data);
+    }, function () {
+      if (!details.isConnected || details._p28 !== meta || meta.token !== tok) return;
+      var ov = rootsOv(meta.id);
+      renderTraceBody(details, { id: meta.id, base: meta.id, variant: false, phonetic: '', forms: [], lemmaForms: [], family: [], rootInfo: ov.root ? { text: String(ov.root), source: '手填' } : null, manual: ov });
+    });
+  }
+
+  function renderTraceBody(details, data) {
+    var meta = details._p28;
+    var body = details.querySelector('.p28-tr-body'); if (!body) return;
+    body.textContent = '';
+    var id = data.id, base = data.base || id;
+    meta.data = data;
+
+    // 原型 / 音标
+    var l1 = el('div', 'p28-tr-line');
+    l1.appendChild(el('span', 'p28-tr-k', '原型 / 词干：'));
+    l1.appendChild(el('span', 'p28-tr-base', base));
+    if (base !== id) l1.appendChild(el('span', 'p28-src', '由变形词反查'));
+    if (data.phonetic) l1.appendChild(el('span', 'p28-tr-k', '  /' + data.phonetic + '/'));
+    body.appendChild(l1);
+
+    // 词根
+    var l2 = el('div', 'p28-tr-line');
+    l2.appendChild(el('span', 'p28-tr-k', '词根：'));
+    if (data.rootInfo) {
+      l2.appendChild(el('span', 'p28-tr-root', data.rootInfo.text));
+      l2.appendChild(el('span', 'p28-src', '来源：' + data.rootInfo.source));
+    } else {
+      l2.appendChild(el('span', 'p28-muted p28-tr-root p28-tr-noroot', '未找到可靠词根信息，可在下方手动填写'));
+    }
+    body.appendChild(l2);
+
+    // 手动词根
+    var rr = el('div', 'p28-tr-edit-row p28-tr-rootrow');
+    var ri = document.createElement('input'); ri.type = 'text'; ri.placeholder = '手动词根 / 词干，可留空恢复自动';
+    ri.value = (data.manual && data.manual.root) ? String(data.manual.root) : '';
+    ri.setAttribute('data-p28-root-input', '1');
+    var rb = el('button', 'btn', '保存词根'); rb.type = 'button'; rb.setAttribute('data-p28', 'save-root');
+    rr.appendChild(ri); rr.appendChild(rb);
+    body.appendChild(rr);
+
+    // 词性变形
+    var l3 = el('div', 'p28-tr-line');
+    l3.appendChild(el('span', 'p28-tr-k', '词性变形：'));
+    if (data.forms && data.forms.length) {
+      var chips = el('span', 'p28-tr-chips');
+      data.forms.forEach(function (f) { chips.appendChild(el('span', 'p28-chip', f.label + ' ' + f.values.join(' / '))); });
+      l3.appendChild(chips);
+    } else l3.appendChild(el('span', 'p28-muted', '未找到词形变化'));
+    body.appendChild(l3);
+    if (data.lemmaForms && data.lemmaForms.length) {
+      var l3b = el('div', 'p28-tr-line');
+      l3b.appendChild(el('span', 'p28-tr-k', '其他词形：'));
+      var chips2 = el('span', 'p28-tr-chips');
+      data.lemmaForms.slice(0, 14).forEach(function (w) { chips2.appendChild(el('span', 'p28-chip', w)); });
+      l3b.appendChild(chips2);
+      body.appendChild(l3b);
+    }
+
+    // 词族 / 同根词
+    var l4 = el('div', 'p28-tr-line');
+    l4.appendChild(el('span', 'p28-tr-k', '词族 / 同根词：'));
+    var list = el('div', 'p28-tr-list');
+    var fam = data.family || [];
+    if (!fam.length) list.appendChild(el('div', 'p28-muted', '未找到更多同根 / 派生词'));
+    fam.forEach(function (f) {
+      var row = el('div', 'p28-tr-row');
+      row.dataset.p28word = f.w;
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.className = 'p28-tr-cb';
+      cb.setAttribute('data-p28word', f.w); cb.setAttribute('aria-label', '选择 ' + f.w);
+      row.appendChild(cb);
+      row.appendChild(el('span', 'p28-tr-word', f.w));
+      if (f.pos) row.appendChild(el('span', 'p28-src', POS_LABEL[f.pos] || f.pos));
+      var pb = el('button', 'btn p28-btn-sm', '预览'); pb.type = 'button'; pb.setAttribute('data-p28', 'preview'); pb.setAttribute('data-word', f.w);
+      row.appendChild(pb);
+      var ab = el('button', 'btn p28-btn-sm', '收录'); ab.type = 'button'; ab.setAttribute('data-p28', 'addrow'); ab.setAttribute('data-word', f.w);
+      row.appendChild(ab);
+      var pv = el('span', 'p28-tr-preview', ''); row.appendChild(pv);
+      list.appendChild(row);
+    });
+    l4.appendChild(list);
+    body.appendChild(l4);
+
+    // 操作按钮
+    var acts = el('div', 'p28-tr-actions');
+    var b1 = el('button', 'btn', '收录当前词'); b1.type = 'button'; b1.setAttribute('data-p28', 'addcur'); b1.setAttribute('data-word', id); acts.appendChild(b1);
+    var b2 = el('button', 'btn', '收录选中词'); b2.type = 'button'; b2.setAttribute('data-p28', 'addsel'); b2.setAttribute('data-word', id); acts.appendChild(b2);
+    if (aiReady()) {
+      var b3 = el('button', 'btn', 'AI 词根解析'); b3.type = 'button'; b3.setAttribute('data-p28', 'ai'); b3.setAttribute('data-word', id); acts.appendChild(b3);
+    }
+    body.appendChild(acts);
+    var st = el('div', 'p28-tr-status', ''); st.setAttribute('data-p28-status', '1'); body.appendChild(st);
+    var aiOut = el('div', 'p28-tr-line p28-tr-ai', ''); aiOut.hidden = true; aiOut.setAttribute('data-p28-aiout', '1'); body.appendChild(aiOut);
+
+    // 手动补充 / 修正词性
+    var more = document.createElement('details'); more.className = 'p28-tr-more p28-tr-edit';
+    var ms = document.createElement('summary'); ms.textContent = '手动补充 / 修正词性变形或释义'; more.appendChild(ms);
+    var er = el('div', 'p28-tr-edit-row');
+    var sel = document.createElement('select'); sel.setAttribute('data-p28-pos-sel', '1');
+    ['n', 'v', 'adj', 'adv', 'prep', 'conj', 'pron', 'num', 'other'].forEach(function (k) {
+      var o = document.createElement('option'); o.value = k; o.textContent = POS_LABEL[k] || k; sel.appendChild(o);
+    });
+    var fi = document.createElement('input'); fi.type = 'text'; fi.placeholder = '变形，如 abilities'; fi.setAttribute('data-p28-pos-forms', '1');
+    var mi = document.createElement('input'); mi.type = 'text'; mi.placeholder = '该词性释义，如 能力'; mi.setAttribute('data-p28-pos-mean', '1');
+    var sb = el('button', 'btn', '保存词性'); sb.type = 'button'; sb.setAttribute('data-p28', 'save-pos'); sb.setAttribute('data-word', id);
+    er.appendChild(sel); er.appendChild(fi); er.appendChild(mi); er.appendChild(sb);
+    more.appendChild(er);
+    body.appendChild(more);
+    body.appendChild(el('div', 'p28-tr-line p28-muted', '来源：内置词典 / 词形规则 / 手动填写' + (aiReady() ? ' / AI 解析（只读，不改动排期）' : '')));
+
+    // 回填当前选中的词性手填值
+    fillPosEditor(details, id, sel.value);
+    if (meta.ai && meta.ai.__done) {
+      // 保留本次打开期间的 AI 结果
+      renderAiResult(details, meta.ai);
+    }
+  }
+  function fillPosEditor(details, id, pos) {
+    var ov = rootsOv(id);
+    var fi = details.querySelector('[data-p28-pos-forms]');
+    var mi = details.querySelector('[data-p28-pos-mean]');
+    if (fi) fi.value = (ov.forms && typeof ov.forms[pos] === 'string') ? ov.forms[pos] : '';
+    if (mi) mi.value = (ov.meaning && typeof ov.meaning[pos] === 'string') ? ov.meaning[pos] : '';
+  }
+  function renderAiResult(details, obj) {
+    var outEl = details.querySelector('[data-p28-aiout]');
+    var stEl = details.querySelector('[data-p28-status]');
+    if (!outEl || !obj) return;
+    var rootTxt = (obj.root && String(obj.root).trim()) || '未给出';
+    var famTxt = (Array.isArray(obj.family) && obj.family.length)
+      ? obj.family.slice(0, 10).map(function (f) { return (f && (f.w || f.word)) ? (String(f.w || f.word) + (f.pos ? '（' + f.pos + '）' : '')) : ''; }).filter(Boolean).join('、')
+      : '未给出同根词';
+    outEl.hidden = false;
+    outEl.textContent = 'AI 词根（来源：AI，只读）：' + rootTxt + ' · 同根/派生：' + famTxt;
+    if (stEl) stEl.textContent = 'AI 解析完成，已保留本地结果';
+  }
+
+  /* ==================== 三、重点词标记 ==================== */
+  function syncP1() {
+    // 不再调用 WB_P1.reloadWords()：重载会重渲染生词本并触发整表词典查询，污染词典命中统计；
+    // 生词本内存态由 P1 自身及各写入方（addWord / import / clearPersonalData）负责同步。
+  }
+  function p1Words() {
+    try { if (window.WB_P1 && WB_P1.getWords) return WB_P1.getWords(); } catch (e) {}
+    return wordsStore();
+  }
+  function persistWords(words) {
+    try { if (window.WB_P1 && WB_P1.saveWords) { WB_P1.saveWords(); return; } } catch (e) {}
+    writeJSON(K_WORDS, words);
+  }
+  function ctxInfo(ctx) {
+    try { if (ctx && typeof ctx.getSentence === 'function') { var x = ctx.getSentence(); if (x) return { sentence: x.sentence || '', start: Number(x.start) || 0, end: Number(x.end) || 0 }; } } catch (e) {}
+    return { sentence: '', start: 0, end: 0 };
+  }
+  function addByTrace(raw, ctx) {
+    var id = norm(raw); if (!id) return false;
+    var before = wordsStore();
+    var existed = !!(before[id] && typeof before[id] === 'object');
+    var info = ctxInfo(ctx);
+    var sentence = info.sentence || '';
+    var start = info.start >= 0 ? info.start : 0;
+    if (sentence && (info.end <= start || info.end > sentence.length)) {
+      var idx = sentence.toLowerCase().indexOf(id);
+      if (idx >= 0) { start = idx; }
+      info.end = start + id.length;
+    }
+    syncP1();
+    try {
+      if (window.WB_P1 && typeof WB_P1.addWord === 'function') WB_P1.addWord(id, sentence, start, start + id.length);
+      else return false;
+    } catch (e) { return false; }
+    if (!existed) bumpCounter('rootAdded', 1);
+    return true;
+  }
+  function setKeyword(id, on, ctx) {
+    id = norm(id); if (!id) return false;
+    syncP1();
+    var words = p1Words();
+    if (!words[id] || typeof words[id] !== 'object') {
+      if (!on) { toast('该词尚未加入生词本'); return false; }
+      var info = ctxInfo(ctx);
+      try { if (window.WB_P1 && WB_P1.addWord) WB_P1.addWord(id, info.sentence || '', info.start || 0, info.end || ((info.start || 0) + id.length)); } catch (e) { return false; }
+      words = p1Words();
+      if (!words[id]) return false;
+    }
+    var w = words[id];
+    if (on) w.keyword = true; else delete w.keyword;
+    persistWords(words);
+    callEvaluate();
+    toast(on ? (id + ' 已标为重点词') : (id + ' 已取消重点标记'));
+    refreshKeywordViews();
+    return true;
+  }
+  function toggleKeyword(id, ctx) { return setKeyword(id, !isKw(id), ctx); }
+  function updateKwBtn(btn, id) {
+    if (!btn) return;
+    var on = isKw(id);
+    var txt = on ? '取消重点' : '标为重点';
+    if (btn.textContent !== txt) btn.textContent = txt;
+    if (on) { if (!btn.classList.contains('active')) btn.classList.add('active'); }
+    else if (btn.classList.contains('active')) btn.classList.remove('active');
+    if (btn.getAttribute('aria-pressed') !== (on ? 'true' : 'false')) btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (btn.getAttribute('data-word') !== norm(id)) btn.setAttribute('data-word', norm(id));
+  }
+
+  /* ---------- 上下文获取（来源句快照） ---------- */
+  function sidebarCtx(id) {
+    return {
+      getSentence: function () {
+        var src = document.getElementById('side-source');
+        var t = (src && !src.classList.contains('none')) ? String(src.textContent || '').trim() : '';
+        if (!t) return { sentence: '', start: 0, end: 0 };
+        var i = t.toLowerCase().indexOf(norm(id));
+        return { sentence: t, start: i >= 0 ? i : 0, end: i >= 0 ? i + norm(id).length : 0 };
+      }
+    };
+  }
+  function popCtx(id) {
+    return {
+      getSentence: function () {
+        var pe = document.getElementById('pop-sent');
+        var t = String((pe && pe.textContent) || '').replace(/^来源句：/, '').trim();
+        if (!t) return { sentence: '', start: 0, end: 0 };
+        var i = t.toLowerCase().indexOf(norm(id));
+        return { sentence: t, start: i >= 0 ? i : 0, end: i >= 0 ? i + norm(id).length : 0 };
+      }
+    };
+  }
+  function latestSourceCtx(id) {
+    return {
+      getSentence: function () {
+        var w = wordsStore()[norm(id)];
+        var arr = (w && Array.isArray(w.sources)) ? w.sources : [];
+        var s = arr.length ? arr[arr.length - 1] : null;
+        if (!s) return { sentence: '', start: 0, end: 0 };
+        return { sentence: s.sentenceText || '', start: Number(s.wordStart) || 0, end: Number(s.wordEnd) || 0 };
+      }
+    };
+  }
+  function cardCtx(host, id) {
+    return {
+      getSentence: function () {
+        var se = host ? host.querySelector('.ctx-sentence') : null;
+        var t = se ? String(se.textContent || '').trim() : '';
+        if (!t) return { sentence: '', start: 0, end: 0 };
+        var i = t.toLowerCase().indexOf(norm(id));
+        return { sentence: t, start: i >= 0 ? i : 0, end: i >= 0 ? i + norm(id).length : 0 };
+      }
+    };
+  }
+
+  /* ---------- 侧边栏 / 弹层 / 生词本 装饰 ---------- */
+  function refreshSidebarBlock(force) {
+    var wEl = document.getElementById('side-word');
+    var panel = document.getElementById('side-panel');
+    if (!wEl || !panel) return;
+    var word = String(wEl.textContent || '').trim();
+    var id = (word && word !== '—') ? norm(word) : '';
+    var block = document.getElementById('p28-side-block');
+    if (!block) {
+      block = el('div'); block.id = 'p28-side-block';
+      var ex = document.getElementById('side-extras');
+      if (ex && ex.parentNode) ex.parentNode.insertBefore(block, ex.nextSibling);
+      else {
+        var act = panel.querySelector('.side-actions');
+        if (act && act.parentNode) act.parentNode.insertBefore(block, act);
+        else panel.appendChild(block);
+      }
+    }
+    if (block.dataset.word === id && !force) { updateKwBtn(block.querySelector('.p28-kw-btn'), id); return; }
+    block.dataset.word = id; block.textContent = '';
+    if (!id) { block.hidden = true; return; }
+    block.hidden = false;
+    var row = el('div', 'p28-kw-row');
+    var b = el('button', 'btn p28-kw-btn', '标为重点'); b.type = 'button'; b.setAttribute('data-p28', 'kw'); b.setAttribute('data-word', id);
+    row.appendChild(b); block.appendChild(row);
+    updateKwBtn(b, id);
+    block.appendChild(makeTraceEl(id, sidebarCtx(id)));
+  }
+  function refreshPopBlock(force) {
+    var pe = document.getElementById('pop-word');
+    var pop = document.getElementById('popover');
+    if (!pe || !pop) return;
+    var word = String(pe.textContent || '').trim();
+    var id = word ? norm(word) : '';
+    var block = document.getElementById('p28-pop-block');
+    if (!block) {
+      block = el('div'); block.id = 'p28-pop-block';
+      var sent = document.getElementById('pop-sent');
+      if (sent && sent.parentNode) sent.parentNode.insertBefore(block, sent.nextSibling);
+      else pop.appendChild(block);
+    }
+    if (block.dataset.word === id && !force) { updateKwBtn(block.querySelector('.p28-kw-btn'), id); return; }
+    block.dataset.word = id; block.textContent = '';
+    if (!id) { block.hidden = true; return; }
+    block.hidden = false;
+    var row = el('div', 'p28-kw-row');
+    var b = el('button', 'btn p28-kw-btn', '标为重点'); b.type = 'button'; b.setAttribute('data-p28', 'kw'); b.setAttribute('data-word', id);
+    row.appendChild(b); block.appendChild(row);
+    updateKwBtn(b, id);
+    block.appendChild(makeTraceEl(id, popCtx(id)));
+  }
+  var kwOnly = false;
+  function decorateVocab() {
+    var list = document.getElementById('vocab-list');
+    var filters = document.getElementById('vocab-filters');
+    var words = wordsStore();
+    if (filters) {
+      var fb = document.getElementById('p28-kw-filter');
+      if (!fb) {
+        fb = el('button', 'btn p28-kwfilter-btn', '重点'); fb.type = 'button'; fb.id = 'p28-kw-filter';
+        fb.setAttribute('data-p28', 'kwfilter');
+        filters.appendChild(fb);
+      }
+      var n = 0; Object.keys(words).forEach(function (k) { if (words[k] && words[k].keyword === true) n++; });
+      var fbTxt = '重点 ' + n;
+      if (fb.textContent !== fbTxt) fb.textContent = fbTxt;
+      if (kwOnly) { if (!fb.classList.contains('active')) fb.classList.add('active'); }
+      else if (fb.classList.contains('active')) fb.classList.remove('active');
+    }
+    if (!list) return;
+    var rows = list.querySelectorAll('.entry');
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      var we = row.querySelector('.entry-word');
+      var id = we ? norm(we.textContent) : '';
+      if (!id) continue;
+      var w = words[id];
+      if (row.dataset.p28id !== id || !row.querySelector('.p28-trace')) {
+        row.dataset.p28id = id;
+        var acts = row.querySelector('.entry-actions');
+        if (acts && !acts.querySelector('.p28-kw-btn')) {
+          var kb = el('button', 'btn p28-kw-btn', ''); kb.type = 'button'; kb.setAttribute('data-p28', 'kw'); kb.setAttribute('data-word', id);
+          acts.insertBefore(kb, acts.firstChild);
+        }
+        var trace = row.querySelector('.p28-trace');
+        if (!trace) {
+          trace = makeTraceEl(id, latestSourceCtx(id));
+          if (acts) row.insertBefore(trace, acts); else row.appendChild(trace);
+        }
+      }
+      var topEl = row.querySelector('.entry-top');
+      var oldTag = topEl ? topEl.querySelector('.p28-kw-tag') : null;
+      if (w && w.keyword === true && topEl && !oldTag) {
+        var tag = el('span', 'tag p28-kw-tag', '重点'); tag.setAttribute('data-p28-tag', '1');
+        topEl.appendChild(tag);
+      } else if ((!w || w.keyword !== true) && oldTag && oldTag.parentNode) {
+        oldTag.parentNode.removeChild(oldTag);
+      }
+      var kb2 = row.querySelector('.p28-kw-btn');
+      if (kb2) updateKwBtn(kb2, id);
+      var hide = kwOnly && !(w && w.keyword === true);
+      if (hide) { row.style.display = 'none'; row.dataset.p28hid = '1'; }
+      else if (row.dataset.p28hid === '1') { row.style.display = ''; delete row.dataset.p28hid; }
+    }
+  }
+
+  /* ==================== 四、重点词变形辅助（背词 / 抗遗忘单词卡） ==================== */
+  function uniqList(arr) {
+    var out = [];
+    (arr || []).forEach(function (x) { x = String(x || '').trim(); if (x && out.indexOf(x) < 0) out.push(x); });
+    return out;
+  }
+  function buildRowModels(id, dict) {
+    id = norm(id);
+    var ov = rootsOv(id);
+    var groups = splitMeaning(dict.meaning || '');
+    var forms = formsFromExchange(dict.exchange || '');
+    var baseLow = norm(dict.base || '');
+    if (/ly$/.test(baseLow)) {
+      var adjForms = forms['adj'] || [];
+      if (adjForms.length) forms['adv'] = uniqList((forms['adv'] || []).concat(adjForms));
+    }
+    if (Array.isArray(dict.family)) {
+      dict.family.forEach(function (f) {
+        if (!f || !f.w || !f.pos) return;
+        if (!forms[f.pos]) forms[f.pos] = [];
+        if (forms[f.pos].indexOf(f.w) < 0) forms[f.pos].push(f.w);
+      });
+    }
+    var w = wordsStore()[id];
+    if (!groups.order.length && w && w.meaning) { groups.groups['other'] = [String(w.meaning)]; groups.order = ['other']; }
+    var keys = [];
+    POS_ORDER.forEach(function (k) {
+      if (groups.groups[k] || (forms[k] && forms[k].length) || (ov.forms && ov.forms[k]) || (ov.meaning && ov.meaning[k])) keys.push(k);
+    });
+    if (!keys.length) keys = ['n', 'v', 'adj', 'adv'];
+    var rows = {};
+    keys.forEach(function (k) {
+      var mf = (ov.forms && typeof ov.forms[k] === 'string' && ov.forms[k].trim()) ? ov.forms[k].trim() : '';
+      var mm = (ov.meaning && typeof ov.meaning[k] === 'string' && ov.meaning[k].trim()) ? ov.meaning[k].trim() : '';
+      rows[k] = {
+        key: k, label: POS_LABEL[k] || k,
+        forms: mf || uniqList(forms[k] || []).join(', '),
+        mean: mm || uniqList(groups.groups[k] || []).join('；'),
+        manual: !!(mf || mm)
+      };
+    });
+    return { rows: rows, order: keys, base: dict.base || '', ov: ov };
+  }
+  function quickDict(id) {
+    var hit = entryFor(id);
+    if (!hit) {
+      var L = window.WB_ECDICT_LEMMA || {};
+      var lem = L[id];
+      if (lem) hit = entryFor(lem);
+    }
+    var fields = hit ? entryFields(hit.entry) : { exchange: '' };
+    return { base: hit ? hit.key : '', meaning: hit ? prettyEcdictEntry(hit.entry) : '', exchange: fields.exchange || '' };
+  }
+  function quickRows(id) { return buildRowModels(id, quickDict(id)); }
+  function assistData(id) {
+    id = norm(id);
+    return infoFor(id).then(function (hit) {
+      var base = hit ? hit.key : id;
+      var fields = hit ? entryFields(hit.entry) : { exchange: '' };
+      var dict = { base: base, meaning: hit ? prettyEcdictEntry(hit.entry) : '', exchange: fields.exchange || '' };
+      var cands = deriveCandidates(base).filter(function (c) { return c.w !== id; });
+      return checkCandidates(cands, 4).then(function (fam) {
+        dict.family = fam.slice(0, 12);
+        var model = buildRowModels(id, dict);
+        model.family = fam; model.exchange = dict.exchange; model.base = base;
+        return model;
+      });
+    }).catch(function () { return quickRows(id); });
+  }
+  function renderAssistRows(panel, model) {
+    var bodyEl = panel.querySelector('.p28-ka-body'); if (!bodyEl) return;
+    var meta = panel._p28;
+    meta.rows = model.rows; meta.order = model.order;
+    bodyEl.textContent = '';
+    var note = panel.querySelector('.p28-ka-note');
+    if (note) note.textContent = (model.base && model.base !== meta.id ? ('原型 ' + model.base + ' · ') : '') + '单词与释义默认隐藏，按词性点击查看';
+    model.order.forEach(function (k) {
+      var r = model.rows[k];
+      var row = el('div', 'p28-ka-row'); row.dataset.pos = k;
+      var line = el('div', 'p28-ka-posline');
+      line.appendChild(el('span', 'p28-ka-pos', r.label));
+      ['word', 'mean'].forEach(function (kind) {
+        var btn = el('button', 'btn p28-ka-btn', kind === 'word' ? '显示单词' : '显示释义');
+        btn.type = 'button';
+        btn.setAttribute('data-p28', 'show'); btn.setAttribute('data-kind', kind);
+        var key = kind + ':' + k;
+        if (meta.open[key]) {
+          btn.classList.add('active');
+          btn.textContent = kind === 'word' ? '收起单词' : '收起释义';
+          btn.setAttribute('aria-expanded', 'true');
+        } else btn.setAttribute('aria-expanded', 'false');
+        line.appendChild(btn);
+      });
+      row.appendChild(line);
+      ['word', 'mean'].forEach(function (kind) {
+        var key = kind + ':' + k;
+        var out = el('div', 'p28-ka-out'); out.dataset.out = kind;
+        if (meta.open[key]) {
+          out.hidden = false;
+          out.textContent = (kind === 'word' ? '变形：' : '释义：') + (kind === 'word' ? (r.forms || '待补充') : (r.mean || '待补充'));
+        } else { out.hidden = true; out.textContent = ''; }
+        row.appendChild(out);
+      });
+      bodyEl.appendChild(row);
+    });
+  }
+  function makeAssistEl(id, ctx) {
+    id = norm(id);
+    var panel = el('div', 'p28-kw-assist');
+    panel.setAttribute('data-p28assist', id);
+    panel.dataset.word = id;
+    var head = el('div', 'p28-ka-head');
+    head.appendChild(el('strong', '', '重点词 · 变形辅助'));
+    var fold = el('button', 'btn p28-ka-fold', '展开'); fold.type = 'button';
+    fold.setAttribute('data-p28', 'fold'); fold.setAttribute('aria-expanded', 'false');
+    head.appendChild(fold);
+    panel.appendChild(head);
+    var note = el('div', 'p28-ka-note', '单词与释义默认隐藏，按词性点击查看');
+    panel.appendChild(note);
+    var bodyEl = el('div', 'p28-ka-body'); bodyEl.hidden = true;
+    panel.appendChild(bodyEl);
+    var token = ++assistSeq;
+    panel._p28 = { id: id, token: token, ctx: ctx || {}, rows: {}, order: [], open: {}, data: null };
+    renderAssistRows(panel, quickRows(id));
+    assistData(id).then(function (model) {
+      var meta = panel._p28;
+      if (!meta || meta.token !== token || !panel.isConnected || panel.dataset.word !== id) return;
+      meta.data = model;
+      renderAssistRows(panel, model);
+      layoutAssist(panel);
+    }, function () {});
+    return panel;
+  }
+  function layoutAssist(panel) {
+    if (!panel || !panel.parentNode) return;
+    var host = panel.parentNode;
+    var isReview = host.classList && host.classList.contains('ctx-item');
+    var need = isReview ? 760 : 940;
+    var fit = !!(host.clientWidth >= need && window.innerWidth > 768);
+    if (fit) { panel.classList.add('p28-side'); host.classList.add('p28-side-kw'); }
+    else { panel.classList.remove('p28-side'); host.classList.remove('p28-side-kw'); }
+    return fit;
+  }
+  function removeAssist(panel, host) {
+    if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
+    if (host) host.classList.remove('p28-has-kw', 'p28-side-kw');
+  }
+  var decorating = false;
+  function decorateCard(host, id, ctx) {
+    if (!host || !id) return;
+    var w = wordsStore()[id];
+    var ctrls = host.querySelectorAll('.study-controls');
+    var c = ctrls.length ? ctrls[ctrls.length - 1] : null;
+    if (c) {
+      var kb = c.querySelector('.p28-kw-btn');
+      if (!kb) {
+        kb = el('button', 'btn p28-kw-btn', ''); kb.type = 'button';
+        kb.setAttribute('data-p28', 'kw'); kb.setAttribute('data-word', id);
+        c.appendChild(kb);
+      }
+      updateKwBtn(kb, id);
+    }
+    var existing = null;
+    var kids = host.children || [];
+    for (var i = 0; i < kids.length; i++) { if (kids[i].classList && kids[i].classList.contains('p28-kw-assist')) { existing = kids[i]; break; } }
+    var on = !!(w && w.keyword === true);
+    if (on) {
+      if (!existing || existing.dataset.word !== id) {
+        if (existing) removeAssist(existing, host);
+        var panel = makeAssistEl(id, ctx);
+        host.appendChild(panel);
+        host.classList.add('p28-has-kw');
+        layoutAssist(panel);
+      } else layoutAssist(existing);
+    } else if (existing) {
+      removeAssist(existing, host);
+    }
+  }
+  function decorateStudy() {
+    var body = document.getElementById('study-body'); if (!body) return;
+    var sw = body.querySelector('.study-word');
+    if (!sw) {
+      var ex = body.querySelectorAll('.p28-kw-assist');
+      for (var i = 0; i < ex.length; i++) removeAssist(ex[i], body);
+      var btns = body.querySelectorAll('.p28-kw-btn');
+      for (var j = 0; j < btns.length; j++) if (btns[j].parentNode) btns[j].parentNode.removeChild(btns[j]);
+      body.classList.remove('p28-has-kw', 'p28-side-kw');
+      return;
+    }
+    decorateCard(body, norm(sw.textContent), cardCtx(body, norm(sw.textContent)));
+  }
+  function decorateReview() {
+    var board = document.getElementById('review-board'); if (!board) return;
+    var sw = board.querySelector('.study-word');
+    var allAssist = board.querySelectorAll('.p28-kw-assist');
+    var allBtn = board.querySelectorAll('.p28-kw-btn');
+    if (!sw) {
+      for (var i = 0; i < allAssist.length; i++) removeAssist(allAssist[i], allAssist[i].parentNode);
+      for (var j = 0; j < allBtn.length; j++) if (allBtn[j].parentNode) allBtn[j].parentNode.removeChild(allBtn[j]);
+      return;
+    }
+    var item = sw.closest('.ctx-item') || board;
+    decorateCard(item, norm(sw.textContent), cardCtx(item, norm(sw.textContent)));
+    for (var k = 0; k < allAssist.length; k++) {
+      if (allAssist[k].parentNode !== item) removeAssist(allAssist[k], allAssist[k].parentNode);
+    }
+    for (var m = 0; m < allBtn.length; m++) {
+      if (!item.contains(allBtn[m]) && allBtn[m].parentNode) allBtn[m].parentNode.removeChild(allBtn[m]);
+    }
+  }
+
+  /* ==================== 五、事件委托与懒加载 ==================== */
+  function onDocClick(e) {
+    var t = e.target && e.target.closest ? e.target.closest('[data-p28]') : null;
+    if (!t) return;
+    var act = t.getAttribute('data-p28');
+    if (act === 'kw') {
+      var id = norm(t.getAttribute('data-word'));
+      if (!id) return;
+      var ctx;
+      if (t.closest('#study-body')) { var sb = t.closest('#study-body'); ctx = cardCtx(sb, id); }
+      else if (t.closest('#review-board')) { var rb = t.closest('#review-board'); ctx = cardCtx(t.closest('.ctx-item') || rb, id); }
+      else if (t.closest('#p28-side-block')) ctx = sidebarCtx(id);
+      else if (t.closest('#p28-pop-block')) ctx = popCtx(id);
+      else if (t.closest('#vocab-list')) ctx = latestSourceCtx(id);
+      else ctx = latestSourceCtx(id);
+      toggleKeyword(id, ctx);
+      return;
+    }
+    if (act === 'fold') {
+      var panel = t.closest('.p28-kw-assist'); if (!panel) return;
+      var bodyEl = panel.querySelector('.p28-ka-body'); if (!bodyEl) return;
+      var willOpen = bodyEl.hidden;
+      bodyEl.hidden = !willOpen;
+      t.textContent = willOpen ? '收起' : '展开';
+      t.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      return;
+    }
+    if (act === 'show') {
+      var p2 = t.closest('.p28-kw-assist'); var row = t.closest('.p28-ka-row');
+      if (!p2 || !row || !p2._p28) return;
+      var meta = p2._p28, pos = row.dataset.pos, kind = t.getAttribute('data-kind');
+      var key = kind + ':' + pos;
+      var out = row.querySelector('.p28-ka-out[data-out="' + kind + '"]');
+      if (!out) return;
+      if (meta.open[key]) {
+        meta.open[key] = false;
+        out.hidden = true; out.textContent = '';
+        t.classList.remove('active'); t.textContent = kind === 'word' ? '显示单词' : '显示释义';
+        t.setAttribute('aria-expanded', 'false');
+      } else {
+        meta.open[key] = true;
+        var r = meta.rows && meta.rows[pos];
+        var txt = kind === 'word' ? (r && r.forms ? r.forms : '待补充') : (r && r.mean ? r.mean : '待补充');
+        out.textContent = (kind === 'word' ? '变形：' : '释义：') + txt;
+        out.hidden = false;
+        t.classList.add('active'); t.textContent = kind === 'word' ? '收起单词' : '收起释义';
+        t.setAttribute('aria-expanded', 'true');
+        noteKwPos(pos);
+      }
+      return;
+    }
+    if (act === 'kwfilter') {
+      kwOnly = !kwOnly;
+      decorateVocab();
+      return;
+    }
+    var tr = t.closest('.p28-trace');
+    if (!tr || !tr._p28) {
+      // addcur / addsel 可能在 details 内；其它动作必须在溯源面板内
+      if (act !== 'kwfilter') return;
+    }
+    if (act === 'addcur') {
+      var meta2 = tr._p28;
+      addByTrace(meta2.id, meta2.ctx);
+      return;
+    }
+    if (act === 'addrow') {
+      var wrow = t.getAttribute('data-word');
+      addByTrace(wrow, tr._p28.ctx);
+      return;
+    }
+    if (act === 'addsel') {
+      var cbs = tr.querySelectorAll('.p28-tr-cb:checked');
+      if (!cbs.length) { toast('请先勾选要收录的词'); return; }
+      var list = [];
+      for (var ci = 0; ci < cbs.length; ci++) list.push(cbs[ci].getAttribute('data-p28word'));
+      for (var li = 0; li < list.length; li++) addByTrace(list[li], tr._p28.ctx);
+      return;
+    }
+    if (act === 'preview') {
+      var prow = t.closest('.p28-tr-row'); if (!prow) return;
+      var pv = prow.querySelector('.p28-tr-preview');
+      var pw = norm(t.getAttribute('data-word'));
+      if (!pv || !pw) return;
+      if (prow.dataset.p28pv === '1') { pv.textContent = ''; prow.dataset.p28pv = ''; t.textContent = '预览'; return; }
+      prow.dataset.p28pv = '1'; t.textContent = '收起预览';
+      pv.textContent = '查询中…';
+      infoFor(pw).then(function (hit) {
+        if (!prow.isConnected) return;
+        pv.textContent = '释义：' + (hit ? shortText(prettyEcdictEntry(hit.entry), 90) : '待补充');
+      }, function () { if (prow.isConnected) pv.textContent = '释义：待补充'; });
+      return;
+    }
+    if (act === 'save-root') {
+      var idr = tr._p28.id;
+      var input = tr.querySelector('[data-p28-root-input]');
+      var val = input ? String(input.value || '').trim() : '';
+      var roots = readRoots();
+      var ov = (roots[idr] && typeof roots[idr] === 'object') ? roots[idr] : {};
+      if (val) ov.root = val; else delete ov.root;
+      ov.at = todayStr();
+      if (ov.root || (ov.forms && Object.keys(ov.forms).length) || (ov.meaning && Object.keys(ov.meaning).length)) roots[idr] = ov; else delete roots[idr];
+      writeRoots(roots);
+      toast(val ? ('已保存词根：' + val) : '已清除手动词根');
+      reloadTrace(tr);
+      refreshKeywordViews();
+      return;
+    }
+    if (act === 'save-pos') {
+      var idp = tr._p28.id;
+      if (!idp) return;
+      var sel = tr.querySelector('[data-p28-pos-sel]');
+      var fi = tr.querySelector('[data-p28-pos-forms]');
+      var mi = tr.querySelector('[data-p28-pos-mean]');
+      var pos = sel ? sel.value : 'n';
+      var fv = fi ? String(fi.value || '').trim() : '';
+      var mv = mi ? String(mi.value || '').trim() : '';
+      var roots2 = readRoots();
+      var ov2 = (roots2[idp] && typeof roots2[idp] === 'object') ? roots2[idp] : {};
+      if (!ov2.forms || typeof ov2.forms !== 'object') ov2.forms = {};
+      if (!ov2.meaning || typeof ov2.meaning !== 'object') ov2.meaning = {};
+      if (fv) ov2.forms[pos] = fv; else delete ov2.forms[pos];
+      if (mv) ov2.meaning[pos] = mv; else delete ov2.meaning[pos];
+      ov2.at = todayStr();
+      roots2[idp] = ov2;
+      writeRoots(roots2);
+      toast('已保存「' + (POS_LABEL[pos] || pos) + '」的手动补充');
+      reloadTrace(tr);
+      refreshKeywordViews();
+      return;
+    }
+    if (act === 'ai') {
+      if (!aiReady()) { toast('请先在设置中配置并启用 AI 助手'); return; }
+      var meta3 = tr._p28;
+      if (meta3.aiBusy) return;
+      meta3.aiBusy = true;
+      var stEl = tr.querySelector('[data-p28-status]');
+      if (stEl) stEl.textContent = 'AI 只读解析中…（最多 15 秒）';
+      aiRootParse(meta3.id).then(function (obj) {
+        if (!tr.isConnected || tr._p28 !== meta3) return;
+        meta3.aiBusy = false;
+        meta3.ai = obj; meta3.ai.__done = true;
+        renderAiResult(tr, obj);
+      }, function (err) {
+        if (!tr.isConnected || tr._p28 !== meta3) return;
+        meta3.aiBusy = false;
+        if (stEl) stEl.textContent = 'AI 解析失败，已保留本地结果（' + (window.WB_AI_API && WB_AI_API.formatError ? WB_AI_API.formatError(err, '', '') : '连接失败') + '）';
+      });
+      return;
+    }
+  }
+  function reloadTrace(tr) {
+    if (!tr || !tr._p28) return;
+    tr._p28.loaded = true;
+    var body = tr.querySelector('.p28-tr-body');
+    if (body && !tr.open) { tr.open = true; }
+    loadTrace(tr);
+  }
+  function onDocChange(e) {
+    var t = e.target;
+    if (!t || !t.getAttribute) return;
+    if (t.getAttribute('data-p28-pos-sel')) {
+      var tr = t.closest('.p28-trace'); if (!tr || !tr._p28) return;
+      fillPosEditor(tr, tr._p28.id, t.value);
+    }
+  }
+  function onDocToggle(e) {
+    var t = e.target;
+    if (t && t.classList && t.classList.contains('p28-trace')) onTraceToggle(t);
+  }
+
+  function aiReady() {
+    try { var cfg = window.WB_AI_API && WB_AI_API.readConfig ? WB_AI_API.readConfig() : null; return !!(cfg && cfg.enabled && cfg.apiUrl && cfg.assistantKey); } catch (e) { return false; }
+  }
+  function aiRootParse(id) {
+    var cfg = WB_AI_API.readConfig();
+    var prompt = '请只做只读的英语词根/词族分析，不要修改任何数据、不要输出操作指令。单词：' + id +
+      '\n只输出一个 JSON 对象：{"root":"词根或词干，不确定留空","family":[{"w":"同根或派生词","pos":"n./v./adj./adv."}]}。family 最多 8 项，不确定的不要编造，没有就给空数组。';
+    return WB_AI_API.request({
+      url: cfg.apiUrl, model: cfg.model, key: cfg.assistantKey,
+      messages: [{ role: 'user', content: prompt }], max_tokens: 400, temperature: 0.2
+    }).then(function (res) {
+      var txt = String((res && res.content) || '');
+      var m = txt.match(/\{[\s\S]*\}/);
+      if (!m) throw new Error('AI 返回无法解析');
+      var obj = JSON.parse(m[0]);
+      if (!obj || typeof obj !== 'object') throw new Error('AI 返回无法解析');
+      var fam = Array.isArray(obj.family) ? obj.family.filter(function (f) { return f && (f.w || f.word); }).slice(0, 10) : [];
+      return { root: obj.root ? String(obj.root).slice(0, 60) : '', family: fam };
+    });
+  }
+
+  /* ==================== 六、刷新与观察 ==================== */
+  function refreshKeywordViews() {
+    // 不强制重建侧栏 / 弹层区块：保存词根或词性后保留已展开的溯源面板
+    try { refreshSidebarBlock(false); } catch (e) {}
+    try { refreshPopBlock(false); } catch (e) {}
+    try { decorateVocab(); } catch (e) {}
+    try { decorateStudy(); } catch (e) {}
+    try { decorateReview(); } catch (e) {}
+  }
+  var scheduled = false;
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    setTimeout(function () {
+      scheduled = false;
+      if (decorating) return;
+      decorating = true;
+      try { refreshSidebarBlock(false); } catch (e) {}
+      try { refreshPopBlock(false); } catch (e) {}
+      try { decorateVocab(); } catch (e) {}
+      try { decorateStudy(); } catch (e) {}
+      try { decorateReview(); } catch (e) {}
+      decorating = false;
+    }, 30);
+  }
+  function observe() {
+    if (typeof MutationObserver === 'undefined') return;
+    var mo = new MutationObserver(function () { schedule(); });
+    ['side-word', 'pop-word', 'vocab-list', 'vocab-filters', 'study-body', 'review-board'].forEach(function (id) {
+      var t = document.getElementById(id);
+      if (t) { try { mo.observe(t, { childList: true, subtree: true, characterData: true }); } catch (e) {} }
+    });
+    var mo2 = new MutationObserver(function () { schedule(); });
+    ['tab-vocab', 'tab-study', 'tab-review'].forEach(function (id) {
+      var t = document.getElementById(id);
+      if (t) { try { mo2.observe(t, { attributes: true, attributeFilter: ['hidden'] }); } catch (e) {} }
+    });
+  }
+  function wrapP27() {
+    if (window.WB_P27 && typeof WB_P27.onClearPersonal === 'function' && !WB_P27.__p28) {
+      var orig = WB_P27.onClearPersonal;
+      WB_P27.onClearPersonal = function () {
+        try { orig.apply(this, arguments); } catch (e) {}
+        try { localStorage.removeItem(K_ROOTS); } catch (e) {}
+        kwOnly = false;
+        traceSeq++;
+        try { refreshKeywordViews(); } catch (e) {}
+      };
+      WB_P27.__p28 = true;
+    }
+  }
+  function init() {
+    try { if (window.WB_P1 && WB_P1.reloadWords) { /* P1 已在首屏完成初始化，这里不重复重载，避免批量触发词典查询 */ } } catch (e) {}
+    try { refreshSidebarBlock(true); } catch (e) {}
+    try { refreshPopBlock(true); } catch (e) {}
+    try { decorateVocab(); } catch (e) {}
+    try { decorateStudy(); } catch (e) {}
+    try { decorateReview(); } catch (e) {}
+    try { wrapP27(); } catch (e) {}
+    try { observe(); } catch (e) {}
+    try {
+      document.addEventListener('click', onDocClick, false);
+      document.addEventListener('change', onDocChange, false);
+      document.addEventListener('toggle', onDocToggle, true);
+      document.addEventListener('click', function (e) {
+        var b = e.target && e.target.closest ? e.target.closest('#vocab-filters .btn') : null;
+        if (b && b.id !== 'p28-kw-filter') kwOnly = false;
+      }, true);
+      var rt = null;
+      window.addEventListener('resize', function () {
+        if (rt) clearTimeout(rt);
+        rt = setTimeout(function () {
+          var panels = document.querySelectorAll('.p28-kw-assist');
+          for (var i = 0; i < panels.length; i++) layoutAssist(panels[i]);
+        }, 180);
+      });
+    } catch (e) {}
+  }
+
+  init();
+
+  window.WB_P28 = {
+    version: '28',
+    traceOf: buildTrace,
+    assistData: assistData,
+    infoFor: infoFor,
+    setKeyword: setKeyword,
+    toggleKeyword: toggleKeyword,
+    addByTrace: addByTrace,
+    isKeyword: isKw,
+    roots: readRoots,
+    parseExchange: parseExchange,
+    splitMeaning: splitMeaning,
+    formsFromExchange: formsFromExchange,
+    deriveCandidates: deriveCandidates,
+    ruleStem: ruleStem,
+    quickRows: quickRows,
+    refresh: refreshKeywordViews,
+    state: function () { return { kwOnly: kwOnly }; }
+  };
 })();
 
 </script>

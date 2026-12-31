@@ -1,5 +1,5 @@
-/* 词觉中枢 P27 Service Worker：仅 http/https 下由页面注册，file:// 不注册不报错 */
-var CACHE = 'wb-cache-v1';
+/* 词觉中枢 P27/P28 Service Worker：仅 http/https 下由页面注册，file:// 不注册不报错 */
+var CACHE = 'wb-cache-v2';
 var CORE = ['./', './index.html', './dict.js', './dict/manifest.js', './articles/pack.js', './manifest.webmanifest', './favicon.svg'];
 
 self.addEventListener('install', function (e) {
