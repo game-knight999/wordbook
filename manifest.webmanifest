@@ -1,0 +1,18 @@
+{
+  "name": "词觉中枢 · 词汇记忆与抗遗忘中枢",
+  "short_name": "词觉中枢",
+  "description": "纯前端英语阅读背词与抗遗忘学习工具：划词加入生词本、内置 ECDICT 分片词库、高考真题与各省模拟文章，学习数据仅保存在本机浏览器。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f2f5fa",
+  "theme_color": "#2f5bea",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "favicon.svg", "sizes": "192x192", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "favicon.svg", "sizes": "512x512", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
